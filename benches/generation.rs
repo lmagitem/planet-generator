@@ -3,8 +3,9 @@
 //! Modelled on the `generate_example_systems` test in `src/lib.rs`: fixed seed, default
 //! settings with `use_ours` universe/galaxy, no `only_interesting` filtering.
 
-use criterion::{black_box, criterion_group, criterion_main, BatchSize, Criterion};
+use criterion::{criterion_group, criterion_main, BatchSize, Criterion};
 use planet_generator::prelude::*;
+use std::hint::black_box;
 use std::rc::Rc;
 use std::time::Duration;
 
