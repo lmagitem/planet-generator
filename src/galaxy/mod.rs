@@ -60,9 +60,10 @@ pub struct Galaxy {
     /// This field is the authoritative source when the region map is rebuilt.
     #[serde(default)]
     pub galactic_map_layers: Vec<String>,
-    /// The parsed and rasterized region-map cache. Rebuilt automatically from `galactic_map_layers` when missing.
+    /// The parsed and rasterized region-map cache. See [`rebuild_region_map`](Galaxy::rebuild_region_map) for when it is rebuilt
+    /// from `galactic_map_layers`.
     /// Note that `Debug` output includes every rasterized cell, and that a deserialized galaxy (whose cache is
-    /// `None`) compares unequal to a healed one until the first map query rebuilds it.
+    /// `None`) compares unequal to one that has it.
     #[serde(skip)]
     pub region_map: Option<GalacticRegionMap>,
     /// The non-fatal issues raised while generating this galaxy (e.g. unusable

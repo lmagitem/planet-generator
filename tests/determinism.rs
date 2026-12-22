@@ -1,4 +1,4 @@
-//! Golden-output determinism harness (Phase 0 of the cleanup campaign).
+//! Golden-output determinism harness.
 //!
 //! What this proves: for a fixed set of seeds and generation settings, the full
 //! generation pipeline (universe -> neighborhood -> galaxy -> hexes/systems ->
@@ -35,7 +35,9 @@ use planet_generator::prelude::*;
 use std::collections::BTreeMap;
 use std::rc::Rc;
 
-const GOLDEN_PATH: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/golden/determinism.txt");
+/// Relative, because Cargo runs a test in the folder of its package. `CARGO_MANIFEST_DIR` would be the folder of the
+/// build, which can be another copy of this repository if they share a target folder.
+const GOLDEN_PATH: &str = "tests/golden/determinism.txt";
 
 /// Inline SVG region map copied from the e2e test in `src/lib.rs`: the left
 /// half of the galaxy is painted Arm (#0000FF), the right half stays empty.

@@ -45,11 +45,9 @@ impl GenerationSettings {
     /// - `universe.fixed_age` / `universe.age_before` / `universe.age_after`: each, when set,
     ///   must be between 0.4 and 99999.99 inclusive (one 0.01 Gyr roll quantum below the
     ///   exclusive 100000 era bound, matching the generation clamp) and not NaN.
-    ///   Note: `age_after` is the LOWER bound ("at least younger than") and `age_before` the
-    ///   UPPER bound ("at least older than") on the rolled age — see
-    ///   `crate::universe::types::UniverseSettings`. Conflicting bounds
-    ///   (`age_after > age_before`) are NOT a validation error: generation clamps them to the
-    ///   rolled era's bounds and reports an `AgeOutOfRange` warning instead.
+    ///   Note: `age_after` is the LOWER and `age_before` the UPPER limit of the requested
+    ///   range — see `crate::universe::types::UniverseSettings`. Limits that conflict with
+    ///   each other or with an era setting are NOT a validation error.
     /// - `star.fixed_age` / `star.fixed_mass`: must not be negative or NaN.
     /// - `galaxy.fixed_age`: must not be negative or NaN. (A positive age beyond the
     ///   universe's age is not rejected here: generation falls back to a rolled age with a
@@ -99,10 +97,9 @@ impl GenerationSettings {
                 errors.push(SettingsError::InvalidUniverseAge(age));
             }
         }
-        // `age_after` is the lower bound and `age_before` the upper bound on the
-        // rolled age. Conflicting bounds (age_after > age_before) are accepted
-        // here on purpose: generation clamps them to the rolled era's bounds and
-        // reports an `AgeOutOfRange` warning (see `crate::universe::generator`).
+        // `age_after` is the lower and `age_before` the upper limit of the
+        // requested range. Conflicting limits (age_after > age_before) are
+        // accepted here on purpose (see `crate::universe::generator`).
         for age in [self.universe.age_after, self.universe.age_before]
             .into_iter()
             .flatten()
@@ -396,10 +393,8 @@ mod tests {
 
     #[test]
     fn accepts_conflicting_universe_age_bounds_at_validation() {
-        // age_after (lower bound) > age_before (upper bound) inverts the effective
-        // range, but that is NOT a validation error: generation clamps the bounds
-        // to the rolled era's full bounds and reports an `AgeOutOfRange` warning
-        // (see `conflicting_age_bounds_fall_back_to_the_era_bounds_with_a_warning`
+        // age_after (lower limit) > age_before (upper limit) is NOT a validation
+        // error (see `conflicting_age_bounds_fall_back_to_the_era_bounds_with_a_warning`
         // in crate::universe::generator).
         let settings = GenerationSettings {
             universe: UniverseSettings {

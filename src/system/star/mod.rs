@@ -162,7 +162,7 @@ impl<'a> StarGenContext<'a> {
     }
 
     /// The base settings. `generate_gas_giant` is the ONLY consumer that may
-    /// receive an overridden value; it keeps an explicit param instead (§4).
+    /// receive an overridden value; it keeps an explicit param instead.
     pub(crate) fn settings(&self) -> &'a GenerationSettings {
         self.system.settings
     }

@@ -1726,7 +1726,7 @@ mod tests {
     // Exact equality is intended: the fixed age is assigned as-is.
     #[allow(clippy::float_cmp)]
     fn fixed_age_is_honored_when_valid() {
-        // C6: a fixed age within [0, universe age] must be used as-is.
+        // A fixed age within [0, universe age] must be used as-is.
         for i in 0..100u16 {
             let settings = &GenerationSettings {
                 seed: Rc::from(i.to_string()),
@@ -1747,7 +1747,7 @@ mod tests {
 
     #[test]
     fn fixed_age_falls_back_to_a_rolled_age_when_invalid() {
-        // C6: fixed ages older than the universe or negative are rejected; the
+        // Fixed ages older than the universe or negative are rejected; the
         // usual roll applies (a rolled galaxy age is <= universe age - 0.2).
         for invalid in [20.0, -1.5] {
             for i in 0..100u16 {
@@ -1771,7 +1771,7 @@ mod tests {
 
     #[test]
     fn generate_terminates_when_all_special_traits_are_forbidden() {
-        // K9: forbidding every trait empties the candidate list; generation
+        // Forbidding every trait empties the candidate list; generation
         // must still terminate instead of spinning on un-addable rolls.
         let all_traits = vec![
             GalaxySpecialTrait::NoPeculiarity,
@@ -1833,7 +1833,7 @@ mod tests {
 
     #[test]
     fn giant_subcategories_use_the_giant_trait_weights() {
-        // K10: the "not a giant" conditions used to be always-true
+        // The "not a giant" conditions used to be always-true
         // (`sub != A || sub != B`), so every galaxy got the non-giant weight.
         let satellites = GalaxySpecialTrait::Satellites(GalaxySatellites::None);
         // Non-dominant giants fall through to the giant arm.

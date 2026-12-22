@@ -2,14 +2,19 @@
 
 How to use `planet_generator` to build universes, galaxies, sectors,
 star systems and planets. Everything starts from a seed string: the same
-seed always gives the same content, in debug and release builds alike.
+seed and settings are meant to give the same content every time (see
+"Determinism" in the [README](README.md) for the conditions and for what
+is checked).
 
 ## Install
 
 ```toml
 [dependencies]
-planet_generator = "0.0.7-pre-alpha"
+planet_generator = "0.0.8-pre-alpha"
 ```
+
+The published 0.0.8-pre-alpha doesn't pin the color parser and the
+decompressor of SVG maps yet (see "Determinism" in the README).
 
 The public API is exposed through the prelude:
 
@@ -132,8 +137,18 @@ Rules of thumb:
 - Solid fills only, with the exact colors above. No gradients, no text
   labels. Give the SVG an explicit size or viewBox; it is stretched to
   the galaxy's bounds, with the top edge being the maximum galactic y.
+- Write the colors in hex, as in the table. The color parser doesn't know
+  every other CSS notation and reads a few as another color, so a zone
+  can get the wrong region without a warning in the `diagnostics`
+  described below.
+- An embedded SVG image that can't be read (damaged compressed data,
+  for example) is skipped, and the map shows whatever is painted beneath
+  it. The log may mention it, the `diagnostics` don't.
 - Pass several layers to give the map height: first layer is the top
   (max z), last is the bottom. With one layer, z is ignored.
+- On an axis where the galaxy is one parsec long (`get_galactic_start`
+  and `get_galactic_end` are equal there), the middle of the map is used.
+  With two layers, that is the last one.
 - With no layers at all, a built-in default map for the galaxy's
   category is used instead.
 
@@ -151,14 +166,14 @@ match galaxy.get_hex(coord) {
 }
 ```
 
-Library code never panics; internal invariants surface as
+Internal invariants surface as
 `GenerationError::InternalInvariant(..)` and configuration problems are
 caught by `validate()` with a `SettingsError` per issue.
 
 ## Warnings
 
-Non-fatal problems are collected instead of stopping generation. They
-land on the object that produced them:
+Some non-fatal problems are collected as warnings instead of stopping
+generation, for example on a galaxy:
 
 ```rust
 for warning in &galaxy.diagnostics.warnings {
@@ -167,24 +182,60 @@ for warning in &galaxy.diagnostics.warnings {
 ```
 
 Typical cases: an SVG layer that failed to parse (the category's
-default map is used instead), pixels that match no palette color, an
-out-of-range age that was clamped.
+default map is used instead) and pixels that match no palette color.
 
 ## Serialization
 
-Everything generated derives `Serialize`/`Deserialize`:
+The settings and everything generated derive `Serialize`/`Deserialize`,
+except the region map and the diagnostics:
 
 ```rust
 let json = serde_json::to_string(&galaxy)?;
 let galaxy_back: Galaxy = serde_json::from_str(&json)?;
 ```
 
-Parsed caches (the region map, diagnostics) are not serialized; they
-rebuild themselves automatically on the next query. Two consequences:
-a round-tripped object can compare unequal to the original until its
-caches are rebuilt, and the first map query on a deserialized galaxy
-regenerates its region map, clearing the deserialized hex and division
-caches (they regenerate on demand, deterministically).
+With `serde_json`, enable the feature that reads finite numbers back
+exactly:
+
+```toml
+serde_json = { version = "1", features = ["float_roundtrip"] }
+```
+
+Without it, some numbers come back slightly different, and a setting that
+changed this way can change what is generated after loading.
+
+The region map and the diagnostics are not saved. On a deserialized
+galaxy that has map layers, as every generated one does, the first call
+of `get_hex`, `get_divisions_for_coord` or `get_division_at_level` with a
+valid place and level draws the region map again and clears the
+deserialized hex and division caches. They are generated again on demand,
+under the conditions given in "Determinism" in the README. The original
+warnings are gone after loading. For both reasons, a round-tripped object
+can compare unequal to the original.
+
+The map is drawn from the saved SVG layers by the crate versions and
+enabled features your application uses when it loads them. If either
+differs from what made the save, the galaxy can get other regions and
+systems. The library doesn't store the versions and features in the save
+and doesn't warn about a difference. Known differences between versions:
+
+- `svgtypes` 0.16.2 reads more CSS color notations than the versions
+  before it, which painted such a fill black and left such a stroke out.
+  Many now paint the intended color, such as `hwb(240 0% 0%)`,
+  `hsl(240deg 100% 50%)` and `rgb(0 0 255 / 1)`. Some paint another one:
+  `hsl(240deg 100 50)`, without percent signs, gives white instead of
+  blue, and `rgb(0% 0 128 / 1)`, with mixed units, gives blue instead of
+  navy. Some invalid notations, such as `rgb(0, 0, 255 / 1)`, are painted
+  too.
+- Before `miniz_oxide` 0.9.1, some damaged compressed images were still
+  drawn. 0.9.1 skips them.
+- `roxmltree`, which parses the SVG, isn't pinned. Version 0.21.3 rejects
+  some files that 0.21.2 read, such as one with two `xmlns` attributes on
+  an element. If that file is a layer, the category's default map
+  replaces all your layers. If it is an image embedded in a layer, only
+  that image is skipped, without a warning in the `diagnostics`. Version
+  0.21.3 also reads some entity declarations differently, which can change
+  a zone's color.
 
 ## Threading
 

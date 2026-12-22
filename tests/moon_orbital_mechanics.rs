@@ -1,9 +1,9 @@
-//! Seeded end-to-end probe for cleanup-campaign Batch C, fix C1: a moon's
+//! Seeded end-to-end probe: a moon's
 //! orbital period must be computed against the parent PLANET's mass, not the
 //! star's (`moon/generator.rs` passed `solar_mass_to_earth_mass(ctx.star_mass)`
 //! to the orbit-completion helpers at both call sites).
 //!
-//! Per campaign rules this is a seeded probe asserting a physical property
+//! This is a seeded probe asserting a physical property
 //! (Kepler's third law around the parent planet), never exact values. It fails
 //! on the pre-fix code: with the star's mass as the orbited mass, stored moon
 //! periods come out sqrt(M_star / M_planet) too short (e.g. ~0.05 days instead

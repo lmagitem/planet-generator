@@ -33,18 +33,24 @@ Several layers can be stacked to give the map some height, and built-in defaults
 
 ## Errors and warnings
 
-The library does not panic. Check your settings upfront, then handle errors like anywhere else in Rust:
+Check your settings upfront, then handle errors like anywhere else in Rust:
 
 ```rust
 settings.validate()?;
 let universe = Generator::generate(settings)?;
 ```
 
-Smaller problems (an SVG that couldn't be parsed, an out-of-range age that was clamped...) don't stop generation; they're collected as typed warnings on the generated objects (`universe.diagnostics`, `galaxy.diagnostics`, `system.diagnostics`) so you can show or ignore them as you see fit.
+Some smaller problems, such as a map layer that couldn't be parsed, don't stop generation; they're collected as typed warnings on the generated objects (`universe.diagnostics`, `galaxy.diagnostics`, `system.diagnostics`) so you can show or ignore them as you see fit.
 
 ## Determinism
 
-The same seed always produces the same content, in debug and release builds alike. This is checked continuously by a golden test harness.
+The same seed and settings are meant to give the same content every time, as long as the versions and enabled features of the library and its dependencies, the Rust version and the platform stay the same, and no SVG map refers to another file. There is one known exception: if `sector.hex_size` is larger than (1, 1, 1), the systems of a hex can depend on which of its coordinates you ask for first, also after loading a saved galaxy.
+
+A golden test harness checks this for a set of sample settings, with the versions in this repository's `Cargo.lock`. Its stored results were last confirmed in debug and release builds on x86-64 Linux with Rust 1.95.0; the automatic tests only run debug builds.
+
+The crates that read the colors and the compressed SVG images (SVGZ) of an SVG map (`svgtypes`, `flate2` and `miniz_oxide`) are pinned to exact versions, starting with the release after 0.0.8-pre-alpha. Other dependencies can still move with a `cargo update`, so keep your application's `Cargo.lock` under version control if existing seeds and saves must keep giving the same results.
+
+The pins have three limits. Cargo can't combine this library with a crate that needs another semver-compatible version of one of the three from crates.io. A `cargo update` doesn't bring you a newer version of the three either, not even a security fix: that normally takes a new release of this library. And if your application, or a crate it runs with, enables another backend of the same `flate2`, such as `zlib` or `zlib-rs`, that backend can also decompress the SVGZ images of your maps, instead of `miniz_oxide`.
 
 ## Development
 

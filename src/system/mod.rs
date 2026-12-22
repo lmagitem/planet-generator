@@ -167,7 +167,7 @@ impl<'a> SystemGenContext<'a> {
         self.diagnostics.borrow_mut().push_error(e);
     }
 
-    /// Keeps the field read (no dead_code) and gives phase 6 a hook.
+    /// Keeps the field read (no dead_code).
     /// Called once at the end of `generate_stars_systems`.
     pub(crate) fn report(&self) {
         let d = self.diagnostics.borrow();

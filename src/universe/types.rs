@@ -2,27 +2,28 @@ use serde::{Deserialize, Serialize};
 use smart_default::SmartDefault;
 use std::fmt::Display;
 
-/// A list of settings used to configure the [Universe] generation.
+/// A list of settings used to configure the [Universe] generation. The generated age and era can still differ from these settings, in
+/// some cases without a warning.
 #[derive(Copy, Clone, PartialEq, PartialOrd, Debug, Default, Serialize, Deserialize)]
 pub struct UniverseSettings {
-    /// The specific universe [StelliferousEra] to use if any. Will be overwritten if the age or **use_ours** is set.
+    /// The specific universe [StelliferousEra] to use if any. Will be overwritten if **fixed_age** or **use_ours** is set.
     pub fixed_era: Option<StelliferousEra>,
     /// Asks to generate a universe's [StelliferousEra] randomly, but only using eras that are older than the given one. Will be overwritten
-    /// if the age or **use_ours** is set.
+    /// if **fixed_age** or **use_ours** is set.
     pub era_before: Option<StelliferousEra>,
     /// Asks to generate a universe's [StelliferousEra] randomly, but only using eras that are younger than the given one. Will be
-    /// overwritten if the age or **use_ours** is set.
+    /// overwritten if **fixed_age** or **use_ours** is set.
     pub era_after: Option<StelliferousEra>,
     /// The specific universe age to use if any, in billions of years. **Must be between 0.4 and 99999.99 inclusive.**
     /// Will overwrite the era if set, and be overwritten if **use_ours** is set.
     pub fixed_age: Option<f32>,
-    /// Asks to generate a universe's age randomly, but no older than the given one: this is the UPPER bound on the
-    /// rolled age (the universe will be "before" this point in time). **Must be between 0.4 and 99999.99 inclusive.**
-    /// Will overwrite the era if set, and be overwritten if **use_ours** is set.
+    /// Asks to generate a universe's age randomly: this is the UPPER limit of the requested range, in billions of years.
+    /// **Must be between 0.4 and 99999.99 inclusive.**
+    /// Will be overwritten if **fixed_age** or **use_ours** is set.
     pub age_before: Option<f32>,
-    /// Asks to generate a universe's age randomly, but no younger than the given one: this is the LOWER bound on the
-    /// rolled age (the universe will be "after" this point in time). **Must be between 0.4 and 99999.99 inclusive.**
-    /// Will overwrite the era if set, and be overwritten if **use_ours** is set.
+    /// Asks to generate a universe's age randomly: this is the LOWER limit of the requested range, in billions of years.
+    /// **Must be between 0.4 and 99999.99 inclusive.**
+    /// Will be overwritten if **fixed_age** or **use_ours** is set.
     pub age_after: Option<f32>,
     /// Skip the universe generation and just uses a copy of ours. Will overwrite **fixed_era** and **fixed_age** if set.
     pub use_ours: bool,

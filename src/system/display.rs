@@ -180,7 +180,7 @@ mod tests {
     use crate::system::celestial_body::CelestialBody;
     use std::rc::Rc;
 
-    /// K14: the IcyBody arm used to pass (temperature, tidal, celsius) into a
+    /// The IcyBody arm used to pass (temperature, tidal, celsius) into a
     /// "temp: {} K ({}° C), tidal: {}" format string, so the tidal value landed
     /// in the °C slot and the celsius value in the tidal slot.
     #[test]
@@ -205,7 +205,7 @@ mod tests {
         );
     }
 
-    /// K14: the humidity figure used to be labeled with the TECTONICS level
+    /// The humidity figure used to be labeled with the TECTONICS level
     /// (e.g. "humidity: 55.00% (Extreme)"); humidity has no level vocabulary of
     /// its own and prints as a plain percentage, like hydro/cryo.
     #[test]

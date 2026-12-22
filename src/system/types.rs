@@ -191,7 +191,7 @@ pub struct SystemGenContext<'a> {
     /// Only `generate_age` needs it. `Universe` is `Copy`; an owned copy avoids
     /// borrowing `galaxy.neighborhood` for the whole pipeline.
     pub universe: Universe,
-    /// `RefCell` so `&SystemGenContext` can push diagnostics (phase 6) without
+    /// `RefCell` so `&SystemGenContext` can push diagnostics without
     /// forcing `&mut` through ~20 signatures. Single-threaded pipeline; the
     /// crate is already `!Sync` (`Rc` everywhere).
     pub diagnostics: RefCell<Diagnostics>,

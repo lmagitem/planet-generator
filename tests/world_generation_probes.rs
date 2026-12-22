@@ -1,14 +1,14 @@
-//! Seeded end-to-end probes for cleanup-campaign Batch D: fixes K4 (dice gate
-//! on the methane+oxygen atmosphere branches around M/L/T/Y stars) and K7
+//! Seeded end-to-end probes: methane and oxygen (dice gate
+//! on the methane+oxygen atmosphere branches around M/L/T/Y stars) and gas giants
 //! (proto-gas-giant conventional position spread around the snow line).
 //!
-//! Per campaign rules these are seeded probes asserting statistical properties
+//! These are seeded probes asserting statistical properties
 //! over a FIXED seed list, never exact values. Both fail on the pre-fix code:
-//! - K4: pre-fix, the `&& rng.roll(...) != k` gate only applied to Y stars
+//! - Methane and oxygen: pre-fix, the `&& rng.roll(...) != k` gate only applied to Y stars
 //!   (operator precedence), so EVERY branch hit around an M/L/T star added
 //!   methane+oxygen; post-fix roughly half to two thirds of those hits take the
 //!   carbon-dioxide arm instead, dropping the methane+oxygen fraction.
-//! - K7: pre-fix, conventional proto-giants sat at `snow_line + [0, 0.5]` AU
+//! - Gas giants: pre-fix, conventional proto-giants sat at `snow_line + [0, 0.5]` AU
 //!   (addition instead of multiplication); post-fix they spread over
 //!   `[1.0, 1.5] * snow_line`, so far more giants land in the
 //!   `(snow_line + 0.5, 1.5 * snow_line]` band.
@@ -77,7 +77,7 @@ fn is_mlt_star(star: &Star) -> bool {
     )
 }
 
-/// K4 probe: around M/L/T primaries, the methane+oxygen atmosphere branch must
+/// Around M/L/T primaries, the methane+oxygen atmosphere branch must
 /// now be gated by its dice roll, so the fraction of atmospheric worlds with
 /// BOTH methane and oxygen at notable-or-higher levels must drop well below
 /// the unconditional pre-fix rate.
@@ -124,7 +124,7 @@ fn methane_and_oxygen_is_no_longer_unconditional_around_mlt_stars() {
     }
 
     eprintln!(
-        "K4 probe: {methane_and_oxygen} methane+oxygen worlds out of \
+        "Methane+oxygen probe: {methane_and_oxygen} methane+oxygen worlds out of \
          {atmospheric_worlds} atmospheric worlds around M/L/T stars"
     );
     assert!(
@@ -136,7 +136,7 @@ fn methane_and_oxygen_is_no_longer_unconditional_around_mlt_stars() {
     // Pre-fix every branch hit around an M/L/T star added methane+oxygen (the
     // dice gate only applied to Y stars): 85/1584 atmospheric worlds (5.4%) on
     // this probe set. Post-fix the gate diverts roughly half of those hits to
-    // the carbon-dioxide arms: 48/1570 (3.1%).
+    // the carbon-dioxide arms.
     assert!(
         methane_and_oxygen * 1000 <= 40 * atmospheric_worlds,
         "methane+oxygen is still (quasi-)unconditional around M/L/T stars: \
@@ -144,7 +144,7 @@ fn methane_and_oxygen_is_no_longer_unconditional_around_mlt_stars() {
     );
 }
 
-/// K7 probe: conventional proto-gas-giants must spread over
+/// Conventional proto-gas-giants must spread over
 /// `[1.0, 1.5] * snow_line`, so the `(snow_line + 0.5, 1.5 * snow_line]` band
 /// — pre-fix only reachable by the rarer eccentric arrangement — must hold a
 /// substantial share of all gas giants.
@@ -181,7 +181,7 @@ fn conventional_gas_giants_spread_beyond_half_an_au_past_the_snow_line() {
         }
     }
 
-    eprintln!("K7 probe: {in_band} gas giants in the band out of {gas_giants} gas giants");
+    eprintln!("Gas giant probe: {in_band} gas giants in the band out of {gas_giants} gas giants");
     assert!(
         gas_giants >= 100,
         "The probe silently degraded: only {gas_giants} gas giants across the \
@@ -190,7 +190,7 @@ fn conventional_gas_giants_spread_beyond_half_an_au_past_the_snow_line() {
     );
     // Pre-fix only eccentric-arrangement giants could land in the band:
     // 24/3399 (0.7%) on this probe set. Post-fix conventional giants spread
-    // over [1.0, 1.5] * snow_line and the band count jumps to 131/3466 (3.8%)
+    // over [1.0, 1.5] * snow_line and the band count jumps
     // — most giants live outside the band on both versions (epistellar
     // close-in, eccentric anywhere, post-placement adjustments), so the
     // threshold pins the jump, not an absolute majority.
@@ -201,7 +201,7 @@ fn conventional_gas_giants_spread_beyond_half_an_au_past_the_snow_line() {
     );
 }
 
-/// Batch H smoke test: every completed telluric world across the fixed probe
+/// Smoke test: every completed telluric world across the fixed probe
 /// seeds must satisfy basic coherence invariants — percentage fields within
 /// [0, 100] (humidity may be the -1.0 "not applicable" sentinel), atmosphere
 /// shares normalized to ~100%, and a temperature category consistent with the

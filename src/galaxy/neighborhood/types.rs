@@ -89,7 +89,7 @@ mod tests {
     use super::*;
     use GalacticNeighborhoodDensity::{Cluster, Group, Void};
 
-    /// K14: each count's plural must follow its own count, a zero count must not
+    /// Each count's plural must follow its own count, a zero count must not
     /// leave a double space or a dangling separator, and the Cluster arm must
     /// print the MAJOR count in the major slot (it used to print the minor one).
     #[test]

@@ -61,7 +61,7 @@ impl Star {
     ) -> Self {
         let settings = ctx.settings;
         // Try-seed: `format!("{}{}", system_gen_try, settings.seed)` — NOT the raw
-        // `settings.seed`; both are used by different rng sites below (§6.1).
+        // `settings.seed`; both are used by different rng sites below.
         let seed: &str = &ctx.seed;
         let system_index = ctx.system_index;
         let coord = ctx.coord;

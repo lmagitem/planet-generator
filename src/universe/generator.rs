@@ -18,9 +18,8 @@ use constants::{
 };
 
 impl Universe {
-    /// Generates a brand new [Universe] using the given seed and [GenerationSettings]. If an appropriate age or era cannot be generated from
-    /// the given settings, our own universe's age and/or era will be used. Non-fatal issues (e.g. an
-    /// out-of-range requested age that gets clamped) are reported into the given [Diagnostics].
+    /// Generates a brand new [Universe] using the given [GenerationSettings] and their seed. Some non-fatal issues are reported into the
+    /// given [Diagnostics].
     pub fn generate(settings: &GenerationSettings, diagnostics: &mut Diagnostics) -> Self {
         let seed = &settings.seed.clone();
         debug!(
@@ -475,7 +474,7 @@ mod tests {
 
     #[test]
     fn conflicting_age_bounds_fall_back_to_the_era_bounds_with_a_warning() {
-        // K11: age_after > age_before leaves an inverted effective range; the
+        // age_after > age_before leaves an inverted effective range; the
         // age must be rolled within the overlapping era's full bounds (Middle
         // Stelliferous is the only era overlapping [13.5, 13.9]) and the clamp
         // must be reported, instead of violating both bounds silently.

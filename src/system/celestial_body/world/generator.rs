@@ -3960,7 +3960,7 @@ mod tests {
         SpaceCoordinates::new(1, 2, 3)
     }
 
-    /// K5: the per-peculiarity atmosphere modifiers must actually be applied to
+    /// The per-peculiarity atmosphere modifiers must actually be applied to
     /// `atmospheric_mass_modifier` (they were evaluated then dropped). Fails on
     /// the pre-fix code: the pressure bracket index comes from
     /// `rng.roll(1, 10, atmospheric_mass_modifier).min(14).max(0)`, and here the
@@ -4025,7 +4025,7 @@ mod tests {
         }
     }
 
-    /// K6: `TelluricCoreDifference::Larger` must hit the +2 core-heat arm (the
+    /// `TelluricCoreDifference::Larger` must hit the +2 core-heat arm (the
     /// third arm mistakenly re-tested `Smaller`, so Larger silently got 0). The
     /// weighted table maps `2d6 + modifier` monotonically (same seed -> same
     /// dice, modifier only shifts the total), and the inputs below keep the
@@ -4081,7 +4081,7 @@ mod tests {
         );
     }
 
-    /// K8a: a star-trait Water `Absence` (`can_have_water = false`) must not be
+    /// A star-trait Water `Absence` (`can_have_water = false`) must not be
     /// overridden by high tidal heating. Fails on the pre-fix code:
     /// `(can_have_water && core) || tidal_heating >= 5` was true from the tidal
     /// term alone. For an Ice world the chance roll is `roll(1, 1, 0) == 1`,
@@ -4138,13 +4138,13 @@ mod tests {
         );
     }
 
-    /// K8b: in the "oceans aren't primarily made of water" humidity arm, the
+    /// In the "oceans aren't primarily made of water" humidity arm, the
     /// ocean term must use `ocean_humidity` (it used `ice_humidity`). Fails on
     /// the pre-fix code: at 300K ocean is 75.0 and ice is 57.5, so the expected
     /// value only matches once the right term is used. The test replays the
     /// exact roll sequence of the arm (land roll, then ocean-water percentage,
     /// then ice-water percentage) — a regression pin on a direct unit call with
-    /// synthetic inputs, per campaign rules.
+    /// synthetic inputs.
     #[test]
     #[allow(clippy::cast_precision_loss)] // mirrors the generator's own roll scaling
     fn humidity_ocean_term_uses_ocean_humidity_not_ice_humidity() {

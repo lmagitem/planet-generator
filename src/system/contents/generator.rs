@@ -126,7 +126,7 @@ fn generate_orbits_and_bodies(
     if let AstronomicalObject::Star(star) = &star_orbital_point.object {
         let gas_giant_arrangement = generate_gas_giant_arrangement(ctx, *major_bodies_left, star);
         // Per-star snapshot, built AFTER `generate_number_of_bodies` has run (it may
-        // push `CircumstellarDisk` into `star.special_traits`, §6.3) and after the
+        // push `CircumstellarDisk` into `star.special_traits`) and after the
         // arrangement roll. Star fields are OWNED clones: the star lives inside
         // `star_orbital_point`, borrowed mutably throughout the orbit loops.
         let star_ctx = StarGenContext::new(

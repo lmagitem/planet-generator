@@ -14,7 +14,8 @@ pub struct Diagnostics {
 #[derive(Clone, PartialEq, PartialOrd, Debug)]
 #[non_exhaustive]
 pub enum GenerationWarning {
-    /// The SVG galactic map layer at the given index could not be parsed and was skipped.
+    /// The SVG galactic map layer at the given index could not be parsed. A galaxy then uses its category's default layers instead of all
+    /// the given ones.
     SvgLayerParseFailed {
         /// Index of the offending layer in `galactic_map_layers`.
         layer_index: usize,

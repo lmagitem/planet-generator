@@ -242,11 +242,14 @@ impl Galaxy {
     /// failure, falls back to the category's default map; if that also fails, clears
     /// `galactic_map_layers` (no map will be used) and logs an error.
     ///
-    /// Note that this also runs automatically on the first map query of a galaxy whose
-    /// region map is missing (e.g. freshly deserialized, since the cache is not
-    /// serialized): the deserialized division and hex caches are cleared and their
-    /// content is regenerated on demand. Regeneration is deterministic, but any
-    /// consumer-side mutation of cached systems is discarded.
+    /// Note that a call of [`get_hex`](Self::get_hex),
+    /// [`get_divisions_for_coord`](Self::get_divisions_for_coord) or
+    /// [`get_division_at_level`](Self::get_division_at_level) with a valid place and level also
+    /// runs this if the galaxy has map layers but no region map (e.g. freshly deserialized,
+    /// since the cache is not serialized): the deserialized division and hex caches are cleared and their
+    /// content is regenerated on demand, so any consumer-side mutation of cached systems
+    /// is discarded. If a hex spans several coordinates, its new systems can differ when
+    /// another of them is asked for first.
     pub fn rebuild_region_map(&mut self) {
         let start = self.get_galactic_start();
         let end = self.get_galactic_end();
