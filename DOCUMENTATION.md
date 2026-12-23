@@ -147,8 +147,9 @@ Rules of thumb:
 - Pass several layers to give the map height: first layer is the top
   (max z), last is the bottom. With one layer, z is ignored.
 - On an axis where the galaxy is one parsec long (`get_galactic_start`
-  and `get_galactic_end` are equal there), the middle of the map is used.
-  With two layers, that is the last one.
+  and `get_galactic_end` are equal there), the middle of the map along
+  that axis is used. If that axis is z and there are two layers, the
+  second one is used.
 - With no layers at all, a built-in default map for the galaxy's
   category is used instead.
 
