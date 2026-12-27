@@ -9,11 +9,15 @@
 //! them to a single FNV-1a (u64) hash, compared against a blessed golden file
 //! (`tests/golden/determinism.txt`).
 //!
+//! A hash only says that something changed. `tests/golden_parts/parts.txt` lists
+//! the same output field by field, so that a failing test can name the fields.
+//!
 //! Blessing: run `BLESS_GOLDEN=1 cargo test --test determinism` to (re)write
-//! the golden file with the current hashes. Blessing is ONLY legitimate right
-//! after an intentional behavior change, and that re-bless must be called out
-//! explicitly in the commit message. Any other hash change is a determinism
-//! regression: do not bless it, fix the change instead.
+//! the golden file with the current hashes, together with the list of parts.
+//! Blessing is ONLY legitimate right after an intentional behavior change, and
+//! that re-bless must be called out explicitly in the commit message. Any other
+//! hash change is a determinism regression: do not bless it, fix the change
+//! instead.
 //!
 //! The harness also regenerates the `default_pipeline` case twice from scratch
 //! within the same run and asserts identical hashes, guarding against
@@ -31,6 +35,9 @@
 //! integer literal exponents on pipeline values — non-integer exponents stay
 //! libm calls in both profiles and are fine.
 
+mod golden_parts;
+
+use golden_parts::{describe_changes, format_table, parse_table, Parts, PartsBuilder, PARTS_PATH};
 use planet_generator::prelude::*;
 use std::collections::BTreeMap;
 use std::rc::Rc;
@@ -51,12 +58,28 @@ fn fnv1a(bytes: &[u8]) -> u64 {
     })
 }
 
-/// Serializes one artifact to JSON and folds it into the case's hash input.
-fn push_artifact<T: serde::Serialize>(input: &mut String, artifact: &T) {
-    input.push_str(
-        &serde_json::to_string(artifact).expect("Generated artifacts should serialize to JSON."),
-    );
-    input.push('\n');
+/// Everything one case generated: the exact text behind its golden hash, and the
+/// same values listed by part.
+#[derive(Default)]
+struct CaseOutput {
+    hash_input: String,
+    parts: PartsBuilder,
+}
+
+impl CaseOutput {
+    fn finish(self) -> (u64, Parts) {
+        (fnv1a(self.hash_input.as_bytes()), self.parts.finish())
+    }
+}
+
+/// Serializes one artifact to JSON and adds it to the case's output. The name
+/// only serves to list its parts; it is not hashed.
+fn push_artifact<T: serde::Serialize>(output: &mut CaseOutput, name: &str, artifact: &T) {
+    let json =
+        serde_json::to_string(artifact).expect("Generated artifacts should serialize to JSON.");
+    output.parts.add(name, &json);
+    output.hash_input.push_str(&json);
+    output.hash_input.push('\n');
 }
 
 /// A generated galaxy plus everything the case pulled out of it.
@@ -113,15 +136,15 @@ fn run_pipeline(
     }
 }
 
-/// Hashes a pipeline output: every artifact, caches included, in a fixed order.
-fn hash_pipeline_output(output: &PipelineOutput) -> u64 {
-    let mut input = String::new();
-    push_artifact(&mut input, &output.universe);
-    push_artifact(&mut input, &output.neighborhood);
-    push_artifact(&mut input, &output.galaxy);
-    push_artifact(&mut input, &output.hexes);
-    push_artifact(&mut input, &output.divisions);
-    fnv1a(input.as_bytes())
+/// Records a pipeline output: every artifact, caches included, in a fixed order.
+fn record_pipeline_output(output: &PipelineOutput) -> CaseOutput {
+    let mut input = CaseOutput::default();
+    push_artifact(&mut input, "universe", &output.universe);
+    push_artifact(&mut input, "neighborhood", &output.neighborhood);
+    push_artifact(&mut input, "galaxy", &output.galaxy);
+    push_artifact(&mut input, "hex", &output.hexes);
+    push_artifact(&mut input, "division", &output.divisions);
+    input
 }
 
 /// Default settings, seed "golden-default", five hexes across the galaxy.
@@ -129,12 +152,12 @@ fn hash_pipeline_output(output: &PipelineOutput) -> u64 {
 /// hexes (no star systems) for this seed; (100, 100, 0) and (-500, -500, 0)
 /// each generate a system with two stars, so the default pipeline also covers
 /// system generation and binary relations.
-fn case_default_pipeline() -> u64 {
+fn case_default_pipeline() -> CaseOutput {
     let settings = GenerationSettings {
         seed: Rc::from("golden-default"),
         ..Default::default()
     };
-    hash_pipeline_output(&run_pipeline(
+    record_pipeline_output(&run_pipeline(
         &settings,
         0,
         &[
@@ -155,7 +178,7 @@ fn case_default_pipeline() -> u64 {
 /// generates one system. The universe and neighborhood are identical for both
 /// galaxies (same settings), so they are hashed once, before each galaxy's
 /// (galaxy, hexes, divisions) triple.
-fn case_ours_pipeline() -> u64 {
+fn case_ours_pipeline() -> CaseOutput {
     let settings = GenerationSettings {
         seed: Rc::from("golden-ours"),
         universe: UniverseSettings {
@@ -169,24 +192,24 @@ fn case_ours_pipeline() -> u64 {
         ..Default::default()
     };
 
-    let mut input = String::new();
+    let mut input = CaseOutput::default();
     let milky_way = run_pipeline(&settings, 0, &[(0, 0, 0), (500, 200, 0)]);
-    push_artifact(&mut input, &milky_way.universe);
-    push_artifact(&mut input, &milky_way.neighborhood);
-    push_artifact(&mut input, &milky_way.galaxy);
-    push_artifact(&mut input, &milky_way.hexes);
-    push_artifact(&mut input, &milky_way.divisions);
+    push_artifact(&mut input, "universe", &milky_way.universe);
+    push_artifact(&mut input, "neighborhood", &milky_way.neighborhood);
+    push_artifact(&mut input, "galaxy", &milky_way.galaxy);
+    push_artifact(&mut input, "hex", &milky_way.hexes);
+    push_artifact(&mut input, "division", &milky_way.divisions);
 
     let lmc = run_pipeline(&settings, 4, &[(0, 0, 0), (1000, -1000, 0)]);
-    push_artifact(&mut input, &lmc.galaxy);
-    push_artifact(&mut input, &lmc.hexes);
-    push_artifact(&mut input, &lmc.divisions);
+    push_artifact(&mut input, "galaxy", &lmc.galaxy);
+    push_artifact(&mut input, "hex", &lmc.hexes);
+    push_artifact(&mut input, "division", &lmc.divisions);
 
-    fnv1a(input.as_bytes())
+    input
 }
 
 /// Only "interesting" systems are kept, seed "golden-interesting".
-fn case_interesting_systems() -> u64 {
+fn case_interesting_systems() -> CaseOutput {
     let settings = GenerationSettings {
         seed: Rc::from("golden-interesting"),
         system: SystemSettings {
@@ -195,12 +218,12 @@ fn case_interesting_systems() -> u64 {
         },
         ..Default::default()
     };
-    hash_pipeline_output(&run_pipeline(&settings, 0, &[(0, 0, 0)]))
+    record_pipeline_output(&run_pipeline(&settings, 0, &[(0, 0, 0)]))
 }
 
 /// A fixed-size irregular galaxy with a user-provided single-layer SVG region
 /// map (left half Arm, right half empty), seed "golden-svg".
-fn case_svg_region_map() -> u64 {
+fn case_svg_region_map() -> CaseOutput {
     let settings = GenerationSettings {
         seed: Rc::from("golden-svg"),
         galaxy: GalaxySettings {
@@ -210,13 +233,13 @@ fn case_svg_region_map() -> u64 {
         },
         ..Default::default()
     };
-    hash_pipeline_output(&run_pipeline(&settings, 0, &[(-200, 0, 0), (200, 0, 0)]))
+    record_pipeline_output(&run_pipeline(&settings, 0, &[(-200, 0, 0), (200, 0, 0)]))
 }
 
 /// A fixed-size irregular galaxy painted entirely with the Exile region color
 /// (#808080), seed "golden-exile". This is the only case exercising the Exile
 /// arm of the stellar-neighborhood age modifiers.
-fn case_exile_region_map() -> u64 {
+fn case_exile_region_map() -> CaseOutput {
     let settings = GenerationSettings {
         seed: Rc::from("golden-exile"),
         galaxy: GalaxySettings {
@@ -226,7 +249,7 @@ fn case_exile_region_map() -> u64 {
         },
         ..Default::default()
     };
-    hash_pipeline_output(&run_pipeline(&settings, 0, &[(0, 0, 0), (100, 100, 0)]))
+    record_pipeline_output(&run_pipeline(&settings, 0, &[(0, 0, 0), (100, 100, 0)]))
 }
 
 /// A fixed Cluster neighborhood (1 dominant, 2 major, 5 minor galaxies), seed
@@ -236,7 +259,7 @@ fn case_exile_region_map() -> u64 {
 /// covering multi-galaxy generation and the dominant/is_major branches of the
 /// galaxy category and size tables (dominant galaxies roll on the
 /// DominantElliptical-flavored weights).
-fn case_cluster_dominant() -> u64 {
+fn case_cluster_dominant() -> CaseOutput {
     let settings = GenerationSettings {
         seed: Rc::from("golden-cluster"),
         galaxy: GalaxySettings {
@@ -283,13 +306,13 @@ fn case_cluster_dominant() -> u64 {
         );
     }
 
-    let mut input = String::new();
-    push_artifact(&mut input, &universe);
-    push_artifact(&mut input, &neighborhood);
-    push_artifact(&mut input, &galaxies);
-    push_artifact(&mut input, &hex);
-    push_artifact(&mut input, &divisions);
-    fnv1a(input.as_bytes())
+    let mut input = CaseOutput::default();
+    push_artifact(&mut input, "universe", &universe);
+    push_artifact(&mut input, "neighborhood", &neighborhood);
+    push_artifact(&mut input, "galaxy", &galaxies);
+    push_artifact(&mut input, "hex", &hex);
+    push_artifact(&mut input, "division", &divisions);
+    input
 }
 
 /// One galaxy per `GalaxyCategory` variant (all 7), each pinned through
@@ -300,7 +323,7 @@ fn case_cluster_dominant() -> u64 {
 /// by each (galaxy, hexes, divisions) triple in variant order. This covers the
 /// per-category default region maps and sub-category tables end to end. Some
 /// center hexes may legitimately be empty; that is part of the blessed output.
-fn case_category_sweep() -> u64 {
+fn case_category_sweep() -> CaseOutput {
     const CATEGORIES: [GalaxyCategory; 7] = [
         GalaxyCategory::Intergalactic(1000, 3000, 1000),
         GalaxyCategory::Irregular(3000, 3000, 2000),
@@ -311,7 +334,7 @@ fn case_category_sweep() -> u64 {
         GalaxyCategory::DominantElliptical(300000),
     ];
 
-    let mut input = String::new();
+    let mut input = CaseOutput::default();
     for (position, category) in CATEGORIES.iter().enumerate() {
         let settings = GenerationSettings {
             seed: Rc::from("golden-category"),
@@ -323,18 +346,18 @@ fn case_category_sweep() -> u64 {
         };
         let output = run_pipeline(&settings, 0, &[(0, 0, 0)]);
         if position == 0 {
-            push_artifact(&mut input, &output.universe);
-            push_artifact(&mut input, &output.neighborhood);
+            push_artifact(&mut input, "universe", &output.universe);
+            push_artifact(&mut input, "neighborhood", &output.neighborhood);
         }
-        push_artifact(&mut input, &output.galaxy);
-        push_artifact(&mut input, &output.hexes);
-        push_artifact(&mut input, &output.divisions);
+        push_artifact(&mut input, "galaxy", &output.galaxy);
+        push_artifact(&mut input, "hex", &output.hexes);
+        push_artifact(&mut input, "division", &output.divisions);
     }
-    fnv1a(input.as_bytes())
+    input
 }
 
 /// One galaxy + one hex at (0, 0, 0) under a universe pinned to the given era.
-fn era_case(era: StelliferousEra, seed: &'static str) -> u64 {
+fn era_case(era: StelliferousEra, seed: &'static str) -> CaseOutput {
     let settings = GenerationSettings {
         seed: Rc::from(seed),
         universe: UniverseSettings {
@@ -343,14 +366,14 @@ fn era_case(era: StelliferousEra, seed: &'static str) -> u64 {
         },
         ..Default::default()
     };
-    hash_pipeline_output(&run_pipeline(&settings, 0, &[(0, 0, 0)]))
+    record_pipeline_output(&run_pipeline(&settings, 0, &[(0, 0, 0)]))
 }
 
 /// Universe pinned to the Late Stelliferous era (age in [50, 2000) billion
 /// years), seed "golden-late-era" — chosen so the Older-trait roll in
 /// `add_age_related_traits` fires (the galaxy gets [Older, ActiveNucleus]).
 /// Also covers the late-era neighborhood weights.
-fn case_late_stelliferous_era() -> u64 {
+fn case_late_stelliferous_era() -> CaseOutput {
     era_case(StelliferousEra::LateStelliferous, "golden-late-era")
 }
 
@@ -359,7 +382,7 @@ fn case_late_stelliferous_era() -> u64 {
 /// enough (age 91635 > 50000) that BOTH age-related trait paths fire: the
 /// galaxy gets [Older, Dead, Expansive(75)]. Also covers the end-era
 /// neighborhood weights (no minor galaxies in clusters).
-fn case_end_stelliferous_era() -> u64 {
+fn case_end_stelliferous_era() -> CaseOutput {
     era_case(StelliferousEra::EndStelliferous, "golden-dead-galaxy")
 }
 
@@ -376,7 +399,7 @@ fn case_end_stelliferous_era() -> u64 {
 /// the FIRST probe (100, 100, 0) is accepted: it lands in a dense central
 /// region and generates 2462 systems in a single hex — exactly the behavior
 /// `max_one_system_per_hex: false` + per-parsec density unlock.
-fn case_non_default_sector() -> u64 {
+fn case_non_default_sector() -> CaseOutput {
     const PROBES: &[(i64, i64, i64)] = &[
         (100, 100, 0),
         (-500, -500, 0),
@@ -404,7 +427,7 @@ fn case_non_default_sector() -> u64 {
         };
         let output = run_pipeline(&settings, 0, &[(x, y, z)]);
         if !output.hexes[0].contents.is_empty() {
-            return hash_pipeline_output(&output);
+            return record_pipeline_output(&output);
         }
     }
 
@@ -426,7 +449,7 @@ fn star_count(system: &StarSystem) -> usize {
 /// Probes a FIXED list of (seed, coord) candidates until one yields a system
 /// with at least two stars, so the binary-relations code paths are covered.
 /// The probe list must stay stable: changing it re-rolls the case.
-fn case_multi_star() -> u64 {
+fn case_multi_star() -> CaseOutput {
     const PROBES: &[(&str, (i64, i64, i64))] = &[
         ("golden-multi-0", (0, 0, 0)),
         ("golden-multi-1", (0, 0, 0)),
@@ -455,14 +478,14 @@ fn case_multi_star() -> u64 {
                 star_count(system) >= 2,
                 "The multi-star case silently degraded to a single-star system."
             );
-            let mut input = String::new();
-            push_artifact(&mut input, &output.universe);
-            push_artifact(&mut input, &output.neighborhood);
-            push_artifact(&mut input, &output.galaxy);
-            push_artifact(&mut input, &output.hexes);
-            push_artifact(&mut input, &output.divisions);
-            push_artifact(&mut input, system);
-            return fnv1a(input.as_bytes());
+            let mut input = CaseOutput::default();
+            push_artifact(&mut input, "universe", &output.universe);
+            push_artifact(&mut input, "neighborhood", &output.neighborhood);
+            push_artifact(&mut input, "galaxy", &output.galaxy);
+            push_artifact(&mut input, "hex", &output.hexes);
+            push_artifact(&mut input, "division", &output.divisions);
+            push_artifact(&mut input, "system", system);
+            return input;
         }
     }
 
@@ -472,21 +495,24 @@ fn case_multi_star() -> u64 {
     );
 }
 
-/// Computes the hash of every case, in a fixed order.
-fn compute_all_cases() -> BTreeMap<&'static str, u64> {
-    let mut hashes = BTreeMap::new();
-    hashes.insert("category_sweep", case_category_sweep());
-    hashes.insert("cluster_dominant", case_cluster_dominant());
-    hashes.insert("default_pipeline", case_default_pipeline());
-    hashes.insert("end_stelliferous_era", case_end_stelliferous_era());
-    hashes.insert("exile_region_map", case_exile_region_map());
-    hashes.insert("interesting_systems", case_interesting_systems());
-    hashes.insert("late_stelliferous_era", case_late_stelliferous_era());
-    hashes.insert("multi_star", case_multi_star());
-    hashes.insert("non_default_sector", case_non_default_sector());
-    hashes.insert("ours_pipeline", case_ours_pipeline());
-    hashes.insert("svg_region_map", case_svg_region_map());
-    hashes
+/// Computes the output of every case, in a fixed order.
+fn compute_all_cases() -> BTreeMap<&'static str, (u64, Parts)> {
+    let mut cases = BTreeMap::new();
+    cases.insert("category_sweep", case_category_sweep().finish());
+    cases.insert("cluster_dominant", case_cluster_dominant().finish());
+    cases.insert("default_pipeline", case_default_pipeline().finish());
+    cases.insert("end_stelliferous_era", case_end_stelliferous_era().finish());
+    cases.insert("exile_region_map", case_exile_region_map().finish());
+    cases.insert("interesting_systems", case_interesting_systems().finish());
+    cases.insert(
+        "late_stelliferous_era",
+        case_late_stelliferous_era().finish(),
+    );
+    cases.insert("multi_star", case_multi_star().finish());
+    cases.insert("non_default_sector", case_non_default_sector().finish());
+    cases.insert("ours_pipeline", case_ours_pipeline().finish());
+    cases.insert("svg_region_map", case_svg_region_map().finish());
+    cases
 }
 
 fn parse_golden_file(contents: &str) -> BTreeMap<String, u64> {
@@ -511,14 +537,16 @@ fn parse_golden_file(contents: &str) -> BTreeMap<String, u64> {
 
 #[test]
 fn generated_output_is_stable_within_a_run() {
-    let first = case_default_pipeline();
-    let second = case_default_pipeline();
+    let (first, first_parts) = case_default_pipeline().finish();
+    let (second, second_parts) = case_default_pipeline().finish();
     assert_eq!(
-        first, second,
+        first,
+        second,
         "NONDETERMINISM: default_pipeline produced different hashes when generated twice \
          from scratch in the same run (first: {first:#018x}, second: {second:#018x}). \
          This points at HashMap-iteration-order or float-formatting nondeterminism in the \
-         pipeline itself and must be investigated, not blessed."
+         pipeline itself and must be investigated, not blessed.\n{}",
+        describe_changes(&first_parts, &second_parts)
     );
 }
 
@@ -533,11 +561,16 @@ fn generated_output_matches_golden_hashes() {
              # Only bless after an INTENTIONAL behavior change, and call the\n\
              # re-bless out in the commit message. Anything else is a regression.\n",
         );
-        for (name, hash) in &actual {
+        for (name, (hash, _)) in &actual {
             contents.push_str(&format!("{name} = {hash:#018x}\n"));
         }
         std::fs::write(GOLDEN_PATH, contents).expect("Should write the golden file.");
-        eprintln!("BLESS_GOLDEN set: rewrote {GOLDEN_PATH} with current hashes.");
+        let parts = actual
+            .into_iter()
+            .map(|(name, (_, parts))| (name.to_string(), parts))
+            .collect();
+        std::fs::write(PARTS_PATH, format_table(&parts)).expect("Should write the parts file.");
+        eprintln!("BLESS_GOLDEN set: rewrote {GOLDEN_PATH} and {PARTS_PATH} from current output.");
         return;
     }
 
@@ -548,13 +581,24 @@ fn generated_output_matches_golden_hashes() {
         )
     });
     let expected = parse_golden_file(&golden_contents);
+    let expected_parts = std::fs::read_to_string(PARTS_PATH)
+        .map(|table| parse_table(&table))
+        .unwrap_or_else(|e| panic!("Could not read the parts file {PARTS_PATH}: {e}."));
+    let no_parts = Parts::new();
 
     let mut mismatches = Vec::new();
-    for (name, actual_hash) in &actual {
+    let mut outdated_parts = Vec::new();
+    for (name, (actual_hash, actual_parts)) in &actual {
+        let expected_parts = expected_parts.get(*name).unwrap_or(&no_parts);
         match expected.get(*name) {
-            Some(expected_hash) if expected_hash == actual_hash => {}
+            Some(expected_hash) if expected_hash == actual_hash => {
+                if expected_parts != actual_parts {
+                    outdated_parts.push(*name);
+                }
+            }
             Some(expected_hash) => mismatches.push(format!(
-                "- {name} = {expected_hash:#018x} (expected)\n+ {name} = {actual_hash:#018x} (actual)"
+                "- {name} = {expected_hash:#018x} (expected)\n+ {name} = {actual_hash:#018x} (actual)\n{}",
+                describe_changes(expected_parts, actual_parts)
             )),
             None => mismatches
                 .push(format!("+ {name} = {actual_hash:#018x} (missing from golden file)")),
@@ -572,5 +616,12 @@ fn generated_output_matches_golden_hashes() {
          intentional, re-bless with `BLESS_GOLDEN=1 cargo test --test determinism` and call \
          the re-bless out in the commit message. Otherwise this is a determinism regression.",
         mismatches.join("\n")
+    );
+    assert!(
+        outdated_parts.is_empty(),
+        "The generated output is unchanged, but {PARTS_PATH} does not describe it for: {}. \
+         Rewrite it with `BLESS_GOLDEN=1 cargo test --test determinism`, which must leave \
+         {GOLDEN_PATH} as it is.",
+        outdated_parts.join(", ")
     );
 }
