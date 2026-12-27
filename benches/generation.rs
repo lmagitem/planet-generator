@@ -130,6 +130,55 @@ fn bench_system_generation(c: &mut Criterion) {
     group.finish();
 }
 
+/// The whole path of a game that shows one system: from the settings to a finished system with
+/// planets, nothing built beforehand.
+/// - `all_galaxies`: `Generator::generate`, which builds every galaxy of the neighborhood (38 with
+///   `use_ours`), then one hex of the first galaxy.
+/// - `one_galaxy`: the same hex, with only its own galaxy built.
+fn bench_nothing_to_system(c: &mut Criterion) {
+    // The body-rich binary of `SYSTEM_COORDS`.
+    let coord = SpaceCoordinates::new(25, -75, 0);
+    let system_in = |galaxy: &mut Galaxy| {
+        let hex = galaxy
+            .get_hex(black_box(coord))
+            .expect("Should have returned an hex.");
+        assert!(
+            hex.contents[0].all_objects.len() > 1,
+            "The benched hex should contain a system with planets."
+        );
+        black_box(hex);
+    };
+
+    let mut group = c.benchmark_group("nothing_to_system");
+    group.bench_function("all_galaxies", |b| {
+        b.iter_batched(
+            bench_settings,
+            |settings| {
+                let mut generated =
+                    Generator::generate(settings).expect("The bench settings should be valid.");
+                system_in(&mut generated.galaxies[0]);
+                generated
+            },
+            BatchSize::SmallInput,
+        )
+    });
+    group.bench_function("one_galaxy", |b| {
+        b.iter_batched(
+            bench_settings,
+            |settings| {
+                settings
+                    .validate()
+                    .expect("The bench settings should be valid.");
+                let mut galaxy = build_galaxy(&settings);
+                system_in(&mut galaxy);
+                galaxy
+            },
+            BatchSize::SmallInput,
+        )
+    });
+    group.finish();
+}
+
 fn bench_region_map(c: &mut Criterion) {
     let start = SpaceCoordinates::new(-10000, -10000, -50);
     let end = SpaceCoordinates::new(10000, 10000, 50);
@@ -163,6 +212,7 @@ criterion_group! {
         .sample_size(10)
         .measurement_time(Duration::from_secs(2))
         .warm_up_time(Duration::from_millis(500));
-    targets = bench_galaxy_generation, bench_hex_generation, bench_system_generation, bench_region_map
+    targets = bench_galaxy_generation, bench_hex_generation, bench_system_generation, bench_region_map,
+        bench_nothing_to_system
 }
 criterion_main!(benches);
