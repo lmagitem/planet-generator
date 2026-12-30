@@ -86,6 +86,23 @@ fn moon_orbital_periods_are_computed_against_the_planet_mass() {
         ("golden-moon-7", (0, 0, 0)),
         ("golden-moon-8", (0, 0, 0)),
         ("golden-moon-9", (0, 0, 0)),
+        ("golden-moon-11", (0, 0, 0)),
+        ("golden-moon-12", (0, 0, 0)),
+        ("golden-moon-13", (0, 0, 0)),
+        ("golden-moon-14", (0, 0, 0)),
+        ("golden-moon-15", (0, 0, 0)),
+        ("golden-moon-16", (0, 0, 0)),
+        ("golden-moon-17", (0, 0, 0)),
+        ("golden-moon-18", (0, 0, 0)),
+        ("golden-moon-19", (0, 0, 0)),
+        ("golden-moon-20", (0, 0, 0)),
+        ("golden-moon-21", (0, 0, 0)),
+        ("golden-moon-22", (0, 0, 0)),
+        ("golden-moon-23", (0, 0, 0)),
+        ("golden-moon-24", (0, 0, 0)),
+        ("golden-moon-25", (0, 0, 0)),
+        ("golden-moon-26", (0, 0, 0)),
+        ("golden-moon-27", (0, 0, 0)),
     ];
 
     let mut moons = Vec::new();
