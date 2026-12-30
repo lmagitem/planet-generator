@@ -1,3 +1,4 @@
+mod basics;
 pub mod generator;
 #[cfg(test)]
 mod made_up_worlds;

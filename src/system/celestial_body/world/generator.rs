@@ -1,6 +1,4 @@
 use crate::diagnostics::types::GenerationError;
-use crate::galaxy::map::hex::types::SpaceCoordinates;
-use crate::generator::types::GenerationSettings;
 use crate::life::types::LifeLevel;
 use crate::system::celestial_body::moon::generator::get_major_moons;
 use crate::system::celestial_body::telluric::types::TelluricBodyComposition;
@@ -13,6 +11,7 @@ use crate::system::celestial_body::traits::types::TideLockTarget;
 use crate::system::celestial_body::traits::CelestialBodySpecialTrait;
 use crate::system::celestial_body::types::CelestialBodyDetails;
 use crate::system::celestial_body::types::CelestialBodySize;
+use crate::system::celestial_body::world::basics::WorldBasics;
 use crate::system::celestial_body::world::types::CelestialBodyCoreHeat;
 use crate::system::celestial_body::world::types::CelestialBodyWorldType;
 use crate::system::celestial_body::world::types::MagneticFieldStrength;
@@ -46,7 +45,6 @@ use seeded_dice_roller::{
 };
 use std::cmp::Ordering;
 use std::collections::HashMap;
-use std::fmt::Write as _;
 use std::mem::discriminant;
 use std::rc::Rc;
 
@@ -126,15 +124,6 @@ impl WorldGenerator {
         tidal_heating: u32,
         is_moon: bool,
     ) -> OrbitalPoint {
-        let coord = ctx.system.coord;
-        let system_traits = ctx.system.system_traits;
-        let system_index = ctx.system.system_index;
-        let star_id = ctx.star_id;
-        let star_age = ctx.star_age;
-        let star_type = &ctx.star_type;
-        let star_class = &ctx.star_class;
-        let star_traits = &ctx.star_traits;
-        let settings = ctx.settings();
         let CelestialBody {
             name,
             orbit,
@@ -181,188 +170,91 @@ impl WorldGenerator {
             }
         };
 
-        let is_ribbon_world = Self::check_if_ribbon_world(&special_traits);
-
-        let core_heat: CelestialBodyCoreHeat = Self::generate_core_heat(
-            coord,
-            system_index,
-            star_id,
-            star_age,
-            orbital_point_id,
-            &own_orbit,
-            size,
-            density,
-            body_type,
-            world_type,
-            &special_traits,
-            tidal_heating,
-            settings,
+        let basics = WorldBasics {
+            ctx,
+            id: orbital_point_id,
+            own_orbit: &own_orbit,
+            moons,
             distance_from_star,
-        );
-
-        let magnetic_field = Self::generate_magnetic_field(
-            coord,
-            system_index,
-            star_id,
-            orbital_point_id,
-            &own_orbit,
-            density,
             size,
-            core_heat,
-            &special_traits,
-            settings,
-        );
-
-        let mut hydrosphere = Self::generate_hydrosphere(
-            &coord,
-            &system_index,
-            &star_id,
-            &orbital_point_id,
-            settings,
-            size,
-            world_type,
-            &special_traits,
-            tidal_heating,
-            magnetic_field,
+            mass,
             density,
-        );
-        world_type = Self::set_as_ocean_if_too_much_water(world_type, hydrosphere);
-
-        let volcanism = Self::generate_volcanism(
-            &coord,
-            &system_index,
-            &star_id,
-            star_age,
-            &orbital_point_id,
-            moons,
-            tidal_heating,
-            settings,
             gravity,
-            size,
-            world_type,
-            &special_traits,
-            core_heat,
-        );
+            body_type,
+            tidal_heating,
+            is_moon,
+        };
+        let is_ribbon_world = check_if_ribbon_world(&special_traits);
 
-        let tectonics = Self::generate_tectonic_activity(
-            &coord,
-            &system_index,
-            &star_id,
-            &orbital_point_id,
-            moons,
-            settings,
-            size,
+        let core_heat = generate_core_heat(&basics, world_type, &special_traits);
+
+        let magnetic_field = generate_magnetic_field(&basics, &special_traits, core_heat);
+
+        let mut hydrosphere =
+            generate_hydrosphere(&basics, world_type, &special_traits, magnetic_field);
+        world_type = set_as_ocean_if_too_much_water(world_type, hydrosphere);
+
+        let volcanism = generate_volcanism(&basics, world_type, &special_traits, core_heat);
+
+        let tectonics = generate_tectonic_activity(
+            &basics,
             world_type,
             &special_traits,
             core_heat,
             hydrosphere,
             volcanism,
         );
-        world_type = Self::set_as_geoactive_if_extreme(world_type, volcanism, tectonics);
+        world_type = set_as_geoactive_if_extreme(world_type, volcanism, tectonics);
 
-        let mut atmospheric_pressure = generate_atmosphere(
-            coord,
-            system_index,
-            star_id,
-            star_age,
-            star_type,
-            star_class,
-            star_traits,
-            orbital_point_id,
-            &own_orbit,
-            size,
-            mass,
-            body_type,
-            world_type,
-            volcanism + tectonics,
-            hydrosphere,
-            is_moon,
-            settings,
-        );
+        let mut atmospheric_pressure =
+            generate_atmospheric_pressure(&basics, world_type, volcanism + tectonics, hydrosphere);
 
-        blackbody_temperature = Self::adjust_blackbody_temperature(
-            &coord,
-            &system_index,
-            &star_id,
-            &orbital_point_id,
-            settings,
+        blackbody_temperature = adjust_blackbody_temperature(
+            &basics,
             blackbody_temperature,
-            size,
             world_type,
             hydrosphere,
             atmospheric_pressure,
-            star_age,
-            tidal_heating,
         );
         let temperature_category = get_category_from_temperature(blackbody_temperature);
 
-        let changed_hydrosphere_and_pressure = Self::compute_oceans(
-            coord,
-            system_index,
-            star_id,
-            star_traits,
-            orbital_point_id,
-            settings,
+        (hydrosphere, atmospheric_pressure) = compute_oceans(
+            &basics,
             world_type,
             blackbody_temperature,
             &mut special_traits,
             hydrosphere,
             atmospheric_pressure,
         );
-        hydrosphere = changed_hydrosphere_and_pressure.0;
-        atmospheric_pressure = changed_hydrosphere_and_pressure.1;
-        world_type = Self::set_ocean_as_terrestrial_if_too_little_water(world_type, hydrosphere);
+        world_type = set_ocean_as_terrestrial_if_too_little_water(world_type, hydrosphere);
 
-        Self::compute_subsurface_oceans(
-            coord,
-            system_index,
-            star_id,
-            star_traits,
-            orbital_point_id,
-            settings,
-            &mut special_traits,
-            world_type,
-            core_heat,
-            tidal_heating,
-            density,
-        );
+        compute_subsurface_oceans(&basics, world_type, core_heat, &mut special_traits);
 
         let (
             is_there_surface_water,
             _is_there_underground_water,
             is_there_something_else_than_water,
-        ) = Self::check_for_volatiles_presence(&special_traits);
+        ) = check_for_volatiles_presence(&special_traits);
 
-        let hydrosphere_and_cryosphere = Self::generate_cryosphere_and_adjust_hydrosphere(
-            coord,
-            system_index,
-            star_id,
-            orbital_point_id,
-            settings,
+        let ice_over_water;
+        let ice_over_land;
+        (hydrosphere, ice_over_water, ice_over_land) = generate_cryosphere_and_adjust_hydrosphere(
+            &basics,
             world_type,
-            special_traits.clone(),
             is_ribbon_world,
             is_there_something_else_than_water,
             hydrosphere,
             temperature_category,
         );
-        hydrosphere = hydrosphere_and_cryosphere.0;
-        let ice_over_water = hydrosphere_and_cryosphere.1;
-        let ice_over_land = hydrosphere_and_cryosphere.2;
         let cryosphere = ice_over_water + ice_over_land;
         // Clamped at 0: on worlds whose surface liquid isn't water (ammonia, methane...),
         // the liquid and the water ice are accounted separately and can legitimately
         // exceed 100% together in this model — in that case there is simply no land left.
         let land_area_percentage = (100.0 - hydrosphere - cryosphere).max(0.0);
 
-        let humidity = Self::generate_relative_humidity(
-            coord,
-            system_index,
-            star_id,
-            orbital_point_id,
-            settings,
+        let humidity = generate_relative_humidity(
+            &basics,
             blackbody_temperature,
-            &special_traits,
             is_there_surface_water,
             is_there_something_else_than_water,
             hydrosphere,
@@ -373,14 +265,8 @@ impl WorldGenerator {
 
         // TODO: Planetary imbalances
         {
-            let mut rng = ctx.system.with_step(&settings.seed, |step| {
-                let _ = write!(
-                    step,
-                    "sys_{}_{}_str_{}_bdy{}_cmp",
-                    coord, system_index, star_id, orbital_point_id
-                );
-            });
-            for special_trait in star_traits {
+            let mut rng = basics.dice("cmp");
+            for special_trait in &ctx.star_traits {
                 if let StarPeculiarity::UnusualElementPresence(component_and_occurrence) =
                     special_trait
                 {
@@ -445,7 +331,7 @@ impl WorldGenerator {
                     ZoneType::InnerLimit => -2,
                     ZoneType::InnerZone => -1,
                     _ => 0,
-                } * match star_type {
+                } * match ctx.star_type {
                     StarSpectralType::WR(_) | StarSpectralType::O(_) | StarSpectralType::B(_) => 3,
                     StarSpectralType::A(_) | StarSpectralType::F(_) => 2,
                     _ => 1,
@@ -469,15 +355,10 @@ impl WorldGenerator {
                 Vec::new();
             let _final_composition: Vec<(f32, ChemicalComponent)> = Vec::new();
             if atmospheric_pressure > 0.0 {
-                let mut rng = ctx.system.with_step(&settings.seed, |step| {
-                    let _ = write!(
-                        step,
-                        "sys_{}_{}_str_{}_bdy{}_atcmp",
-                        coord, system_index, star_id, orbital_point_id
-                    );
-                });
+                let mut rng = basics.dice("atcmp");
+                let star_type = &ctx.star_type;
                 let mut carbon_system = false;
-                for special_trait in system_traits {
+                for special_trait in ctx.system.system_traits {
                     if special_trait == &SystemPeculiarity::CarbonRich {
                         carbon_system = true;
                     }
@@ -1537,13 +1418,7 @@ impl WorldGenerator {
 
                 // Flavor components
                 if add_other_flavor_components {
-                    let mut rng = ctx.system.with_step(&settings.seed, |step| {
-                        let _ = write!(
-                            step,
-                            "sys_{}_{}_str_{}_bdy{}_atcmp_flavor",
-                            coord, system_index, star_id, orbital_point_id
-                        );
-                    });
+                    let mut rng = basics.dice("atcmp_flavor");
                     let number_of_elements = rng.roll(1, 3, 0);
                     for _number_of_element in 0..number_of_elements {
                         let picked_element = MOST_COMMON_ELEMENTS
@@ -1654,13 +1529,7 @@ impl WorldGenerator {
                 index += 1;
             }
 
-            let mut rng = ctx.system.with_step(&settings.seed, |step| {
-                let _ = write!(
-                    step,
-                    "sys_{}_{}_str_{}_bdy{}_atcmp_perct",
-                    coord, system_index, star_id, orbital_point_id
-                );
-            });
+            let mut rng = basics.dice("atcmp_perct");
 
             guess_composition.sort_by(|a, b| a.0.cmp(&b.0));
             let mut rolled_composition: Vec<(f32, ChemicalComponent)> = vec![];
@@ -1721,10 +1590,7 @@ impl WorldGenerator {
             LifeLevel::Sentient
         };
 
-        let climate = Self::generate_climate(
-            coord,
-            system_index,
-            settings,
+        let climate = generate_climate(
             blackbody_temperature,
             world_type,
             is_ribbon_world,
@@ -2481,1240 +2347,1136 @@ impl WorldGenerator {
             }
         }
     }
+}
 
-    fn set_as_geoactive_if_extreme(
-        world_type: CelestialBodyWorldType,
-        volcanism: f32,
-        tectonics: f32,
-    ) -> CelestialBodyWorldType {
-        if world_type != CelestialBodyWorldType::Ocean
-            && world_type != CelestialBodyWorldType::Terrestrial
-            && world_type != CelestialBodyWorldType::ProtoWorld
-            && (volcanism > 55.0 || tectonics > 55.0)
-        {
-            CelestialBodyWorldType::GeoActive
-        } else {
-            world_type
+fn set_as_geoactive_if_extreme(
+    world_type: CelestialBodyWorldType,
+    volcanism: f32,
+    tectonics: f32,
+) -> CelestialBodyWorldType {
+    if world_type != CelestialBodyWorldType::Ocean
+        && world_type != CelestialBodyWorldType::Terrestrial
+        && world_type != CelestialBodyWorldType::ProtoWorld
+        && (volcanism > 55.0 || tectonics > 55.0)
+    {
+        CelestialBodyWorldType::GeoActive
+    } else {
+        world_type
+    }
+}
+
+fn generate_climate(
+    blackbody_temperature: u32,
+    world_type: CelestialBodyWorldType,
+    is_ribbon_world: bool,
+    hydrosphere: f32,
+    cryosphere: f32,
+    humidity: f32,
+    is_moon: bool,
+    life_level: LifeLevel,
+) -> WorldClimateType {
+    let mut climate = None;
+
+    if world_type != CelestialBodyWorldType::Terrestrial
+        && world_type != CelestialBodyWorldType::Ocean
+    {
+        climate = Some(WorldClimateType::Dead)
+    }
+
+    if climate.is_none() {
+        if is_ribbon_world && !is_moon {
+            climate = Some(WorldClimateType::Ribbon);
         }
     }
 
-    fn generate_climate(
-        _coord: SpaceCoordinates,
-        _system_index: u16,
-        _settings: &GenerationSettings,
-        blackbody_temperature: u32,
-        world_type: CelestialBodyWorldType,
-        is_ribbon_world: bool,
-        hydrosphere: f32,
-        cryosphere: f32,
-        humidity: f32,
-        is_moon: bool,
-        life_level: LifeLevel,
-    ) -> WorldClimateType {
-        let mut climate = None;
+    if climate.is_none() {
+        let humidity_rating = if humidity < 35.0 {
+            0 // Low
+        } else if humidity < 75.0 {
+            2 // Moderate
+        } else {
+            3 // High
+        };
+        let hydrosphere_rating = if hydrosphere < 35.0 {
+            0 // Low
+        } else if hydrosphere < 50.0 {
+            1 // Moderate-
+        } else if hydrosphere < 75.0 {
+            2 // Moderate+
+        } else if hydrosphere < 90.0 {
+            3 // High
+        } else {
+            4 // Ocean
+        };
+        let cryosphere_rating = if cryosphere < 10.0 {
+            0 // Low
+        } else if cryosphere < 30.0 {
+            2 // Moderate
+        } else {
+            3 // High
+        };
 
-        if world_type != CelestialBodyWorldType::Terrestrial
-            && world_type != CelestialBodyWorldType::Ocean
+        if climate.is_none() && humidity_rating <= 0 {
+            // Low humidity
+            if hydrosphere_rating <= 0 && cryosphere_rating <= 1 {
+                climate = Some(WorldClimateType::Desert);
+            }
+        }
+        if climate.is_none()
+            && humidity >= 65.0
+            && cryosphere_rating <= 0
+            && life_level.as_u8() >= LifeLevel::PlantLike.as_u8()
         {
-            climate = Some(WorldClimateType::Dead)
-        }
-
-        if climate.is_none() {
-            if is_ribbon_world && !is_moon {
-                climate = Some(WorldClimateType::Ribbon);
+            // Fairly high humidity, enough for forests between seas
+            if hydrosphere_rating == 1 {
+                climate = Some(WorldClimateType::Jungle);
+            } else if hydrosphere_rating == 2 {
+                climate = Some(WorldClimateType::Tropical);
             }
         }
-
-        if climate.is_none() {
-            let humidity_rating = if humidity < 35.0 {
-                0 // Low
-            } else if humidity < 75.0 {
-                2 // Moderate
-            } else {
-                3 // High
-            };
-            let hydrosphere_rating = if hydrosphere < 35.0 {
-                0 // Low
-            } else if hydrosphere < 50.0 {
-                1 // Moderate-
-            } else if hydrosphere < 75.0 {
-                2 // Moderate+
-            } else if hydrosphere < 90.0 {
-                3 // High
-            } else {
-                4 // Ocean
-            };
-            let cryosphere_rating = if cryosphere < 10.0 {
-                0 // Low
-            } else if cryosphere < 30.0 {
-                2 // Moderate
-            } else {
-                3 // High
-            };
-
-            if climate.is_none() && humidity_rating <= 0 {
-                // Low humidity
-                if hydrosphere_rating <= 0 && cryosphere_rating <= 1 {
-                    climate = Some(WorldClimateType::Desert);
+        if climate.is_none() && humidity_rating <= 2 {
+            // Moderate humidity
+            if climate.is_none() && hydrosphere_rating <= 0 && cryosphere_rating <= 2 {
+                if blackbody_temperature < 291 && life_level.as_u8() >= LifeLevel::PlantLike.as_u8()
+                {
+                    climate = Some(WorldClimateType::Steppe);
+                } else if life_level.as_u8() >= LifeLevel::PlantLike.as_u8() {
+                    climate = Some(WorldClimateType::Savanna);
                 }
             }
-            if climate.is_none()
-                && humidity >= 65.0
-                && cryosphere_rating <= 0
-                && life_level.as_u8() >= LifeLevel::PlantLike.as_u8()
-            {
-                // Fairly high humidity, enough for forests between seas
-                if hydrosphere_rating == 1 {
-                    climate = Some(WorldClimateType::Jungle);
-                } else if hydrosphere_rating == 2 {
-                    climate = Some(WorldClimateType::Tropical);
+            if climate.is_none() && hydrosphere_rating <= 2 {
+                if cryosphere_rating <= 2 {
+                    climate = Some(WorldClimateType::Terrestrial);
+                } else if blackbody_temperature <= 278
+                    && life_level.as_u8() >= LifeLevel::PlantLike.as_u8()
+                {
+                    climate = Some(WorldClimateType::Taiga);
                 }
             }
-            if climate.is_none() && humidity_rating <= 2 {
-                // Moderate humidity
-                if climate.is_none() && hydrosphere_rating <= 0 && cryosphere_rating <= 2 {
-                    if blackbody_temperature < 291
-                        && life_level.as_u8() >= LifeLevel::PlantLike.as_u8()
-                    {
-                        climate = Some(WorldClimateType::Steppe);
-                    } else if life_level.as_u8() >= LifeLevel::PlantLike.as_u8() {
-                        climate = Some(WorldClimateType::Savanna);
-                    }
-                }
-                if climate.is_none() && hydrosphere_rating <= 2 {
-                    if cryosphere_rating <= 2 {
-                        climate = Some(WorldClimateType::Terrestrial);
-                    } else if blackbody_temperature <= 278
-                        && life_level.as_u8() >= LifeLevel::PlantLike.as_u8()
-                    {
-                        climate = Some(WorldClimateType::Taiga);
-                    }
-                }
-            }
-            if climate.is_none() && humidity_rating <= 10 {
-                // High humidity
-                if climate.is_none() && hydrosphere_rating <= 0 {
-                    if blackbody_temperature <= 267 {
-                        climate = Some(WorldClimateType::Tundra);
-                    } else {
-                        climate = Some(WorldClimateType::MudBall);
-                    }
-                }
-                if climate.is_none() && hydrosphere_rating <= 3 {
-                    if cryosphere_rating <= 1 && life_level.as_u8() >= LifeLevel::PlantLike.as_u8()
-                    {
-                        climate = Some(WorldClimateType::Rainforest);
-                    }
-                }
-                if climate.is_none() && blackbody_temperature <= 263 {
-                    climate = Some(WorldClimateType::Arctic);
-                }
-                if climate.is_none() && hydrosphere_rating >= 4 {
-                    climate = Some(WorldClimateType::Ocean);
-                }
-                if climate.is_none() && hydrosphere_rating <= 1 {
+        }
+        if climate.is_none() && humidity_rating <= 10 {
+            // High humidity
+            if climate.is_none() && hydrosphere_rating <= 0 {
+                if blackbody_temperature <= 267 {
+                    climate = Some(WorldClimateType::Tundra);
+                } else {
                     climate = Some(WorldClimateType::MudBall);
                 }
             }
-        }
-
-        climate.unwrap_or_default()
-    }
-
-    fn check_for_volatiles_presence(
-        special_traits: &Vec<CelestialBodySpecialTrait>,
-    ) -> (bool, bool, bool) {
-        let mut is_there_surface_water = false;
-        let mut is_there_underground_water = false;
-        let mut is_there_something_else_than_water = false;
-        for special_trait in special_traits {
-            if let CelestialBodySpecialTrait::Oceans(peculiar_component)
-            | CelestialBodySpecialTrait::Lakes(peculiar_component)
-            | CelestialBodySpecialTrait::SubSurfaceOceans(peculiar_component) = special_trait
-            {
-                if peculiar_component == &ChemicalComponent::Water {
-                    if special_trait
-                        == &CelestialBodySpecialTrait::SubSurfaceOceans(*peculiar_component)
-                    {
-                        is_there_underground_water = true;
-                    } else {
-                        is_there_surface_water = true;
-                    }
-                } else {
-                    is_there_something_else_than_water = true;
+            if climate.is_none() && hydrosphere_rating <= 3 {
+                if cryosphere_rating <= 1 && life_level.as_u8() >= LifeLevel::PlantLike.as_u8() {
+                    climate = Some(WorldClimateType::Rainforest);
                 }
             }
-        }
-        (
-            is_there_surface_water,
-            is_there_underground_water,
-            is_there_something_else_than_water,
-        )
-    }
-
-    fn set_ocean_as_terrestrial_if_too_little_water(
-        world_type: CelestialBodyWorldType,
-        hydrosphere: f32,
-    ) -> CelestialBodyWorldType {
-        if hydrosphere < 87.5 && world_type == CelestialBodyWorldType::Ocean {
-            CelestialBodyWorldType::Terrestrial
-        } else {
-            world_type
-        }
-    }
-
-    fn set_as_ocean_if_too_much_water(
-        world_type: CelestialBodyWorldType,
-        hydrosphere: f32,
-    ) -> CelestialBodyWorldType {
-        if hydrosphere >= 90.0 && world_type == CelestialBodyWorldType::Terrestrial {
-            CelestialBodyWorldType::Ocean
-        } else {
-            world_type
-        }
-    }
-
-    fn check_if_ribbon_world(special_traits: &Vec<CelestialBodySpecialTrait>) -> bool {
-        let mut is_ribbon_world = false;
-        for special_trait in special_traits {
-            if let CelestialBodySpecialTrait::TideLocked(target) = special_trait {
-                if *target == TideLockTarget::Orbited {
-                    is_ribbon_world = true;
-                }
+            if climate.is_none() && blackbody_temperature <= 263 {
+                climate = Some(WorldClimateType::Arctic);
+            }
+            if climate.is_none() && hydrosphere_rating >= 4 {
+                climate = Some(WorldClimateType::Ocean);
+            }
+            if climate.is_none() && hydrosphere_rating <= 1 {
+                climate = Some(WorldClimateType::MudBall);
             }
         }
-        is_ribbon_world
     }
 
-    fn generate_relative_humidity(
-        coord: SpaceCoordinates,
-        system_index: u16,
-        star_id: u32,
-        orbital_point_id: u32,
-        settings: &GenerationSettings,
-        blackbody_temperature: u32,
-        _special_traits: &Vec<CelestialBodySpecialTrait>,
-        is_there_water: bool,
-        is_there_something_else_than_water: bool,
-        hydrosphere: f32,
-        atmospheric_pressure: f32,
-        cryosphere: f32,
-        land_area_percentage: f32,
-    ) -> f32 {
-        if blackbody_temperature > 223 && atmospheric_pressure > 0.01 {
-            let mut rng = SeededDiceRoller::new(
-                &settings.seed,
-                &format!(
-                    "sys_{}_{}_str_{}_bdy{}_hmdt",
-                    coord, system_index, star_id, orbital_point_id
-                ),
-            );
+    climate.unwrap_or_default()
+}
 
-            let ocean_humidity = {
-                if blackbody_temperature <= 223 {
-                    80.0
-                } else if blackbody_temperature <= 243 {
-                    75.0
-                } else if blackbody_temperature <= 273 {
-                    80.0
-                } else if blackbody_temperature <= 303 {
-                    75.0
-                } else if blackbody_temperature <= 313 {
-                    70.0
-                } else if blackbody_temperature <= 323 {
-                    65.0
-                } else if blackbody_temperature <= 333 {
-                    60.0
-                } else if blackbody_temperature <= 343 {
-                    55.0
-                } else if blackbody_temperature <= 363 {
-                    45.0
+fn check_for_volatiles_presence(
+    special_traits: &[CelestialBodySpecialTrait],
+) -> (bool, bool, bool) {
+    let mut is_there_surface_water = false;
+    let mut is_there_underground_water = false;
+    let mut is_there_something_else_than_water = false;
+    for special_trait in special_traits {
+        if let CelestialBodySpecialTrait::Oceans(peculiar_component)
+        | CelestialBodySpecialTrait::Lakes(peculiar_component)
+        | CelestialBodySpecialTrait::SubSurfaceOceans(peculiar_component) = special_trait
+        {
+            if peculiar_component == &ChemicalComponent::Water {
+                if special_trait
+                    == &CelestialBodySpecialTrait::SubSurfaceOceans(*peculiar_component)
+                {
+                    is_there_underground_water = true;
                 } else {
-                    35.0
+                    is_there_surface_water = true;
                 }
-            };
-            let ice_humidity = {
-                if blackbody_temperature <= 163 {
-                    100.0
-                } else if blackbody_temperature <= 173 {
-                    95.0
-                } else if blackbody_temperature <= 183 {
-                    90.0
-                } else if blackbody_temperature <= 193 {
-                    85.0
-                } else if blackbody_temperature <= 203 {
-                    80.0
-                } else if blackbody_temperature <= 213 {
-                    85.0
-                } else if blackbody_temperature <= 223 {
-                    82.5
-                } else if blackbody_temperature <= 253 {
-                    80.0
-                } else if blackbody_temperature <= 263 {
-                    77.5
-                } else if blackbody_temperature <= 273 {
-                    72.5
-                } else if blackbody_temperature <= 283 {
-                    67.5
-                } else if blackbody_temperature <= 293 {
-                    62.5
-                } else if blackbody_temperature <= 303 {
-                    57.5
-                } else if blackbody_temperature <= 313 {
-                    52.5
-                } else if blackbody_temperature <= 323 {
-                    47.5
-                } else if blackbody_temperature <= 333 {
-                    42.5
-                } else if blackbody_temperature <= 343 {
-                    37.5
-                } else {
-                    32.5
-                }
-            };
-
-            let land_humidity = if hydrosphere >= 0.01 && is_there_water {
-                (((rng.roll(1, 1000, 0) as f32 / 10.0) + hydrosphere) / 2.0)
-                    .min(100.0)
-                    .max(0.0)
             } else {
-                (rng.roll(1, 15000, -10000) as f32 / 10000.0)
-                    .min(10.0)
-                    .max(0.0)
-            };
-
-            if is_there_water || cryosphere <= 0.01 {
-                // The sum of relative humidity everywhere
-                ((hydrosphere / 100.0) * ocean_humidity)
-                    + ((cryosphere / 100.0) * ice_humidity)
-                    + (land_area_percentage / 100.0) * land_humidity
-            } else if is_there_something_else_than_water || cryosphere <= 0.01 {
-                let ocean_water_percentage = (rng.roll(1, 1000, -500) as f32 / 100.0).max(0.0);
-                let ice_water_percentage = rng.roll(1, 1000, 0) as f32 / 100.0;
-
-                // The sum of relative humidity everywhere, taking into account that oceans aren't primarily made of water, and ice might not be either
-                ((ocean_water_percentage / 100.0) * ocean_humidity)
-                    + ((ice_water_percentage / 100.0) * ice_humidity)
-                    + (land_area_percentage / 100.0) * land_humidity
-            } else {
-                let ice_water_percentage = rng.roll(1, 1000, 0) as f32 / 100.0;
-
-                // The sum of relative humidity everywhere, taking into account that ices aren't primarily made of water
-                ((ice_water_percentage / 100.0) * ice_humidity)
-                    + (land_area_percentage / 100.0) * 0.0
+                is_there_something_else_than_water = true;
             }
-        } else {
-            -1.0
         }
     }
+    (
+        is_there_surface_water,
+        is_there_underground_water,
+        is_there_something_else_than_water,
+    )
+}
 
-    fn generate_cryosphere_and_adjust_hydrosphere(
-        coord: SpaceCoordinates,
-        system_index: u16,
-        star_id: u32,
-        orbital_point_id: u32,
-        settings: &GenerationSettings,
-        world_type: CelestialBodyWorldType,
-        _special_traits: Vec<CelestialBodySpecialTrait>,
-        is_ribbon_world: bool,
-        was_there_something_else_than_water: bool,
-        hydrosphere: f32,
-        temperature_category: WorldTemperatureCategory,
-    ) -> (f32, f32, f32) {
-        let mut cryosphere;
-        let mut ice_over_water = 0.0;
-        let ice_over_land;
-        let mut hydrosphere = hydrosphere;
-        let mut rng = SeededDiceRoller::new(
-            &settings.seed,
-            &format!(
-                "sys_{}_{}_str_{}_bdy{}_cryo",
-                coord, system_index, star_id, orbital_point_id
-            ),
-        );
+fn set_ocean_as_terrestrial_if_too_little_water(
+    world_type: CelestialBodyWorldType,
+    hydrosphere: f32,
+) -> CelestialBodyWorldType {
+    if hydrosphere < 87.5 && world_type == CelestialBodyWorldType::Ocean {
+        CelestialBodyWorldType::Terrestrial
+    } else {
+        world_type
+    }
+}
 
-        let to_roll = match world_type {
-            CelestialBodyWorldType::Greenhouse
-            | CelestialBodyWorldType::Chthonian
-            | CelestialBodyWorldType::VolatilesGiant
-            | CelestialBodyWorldType::ProtoWorld => (0, 0, 0, 0),
-            CelestialBodyWorldType::Ice | CelestialBodyWorldType::Hadean => {
-                (10000, 7000, 6500, 10000)
+fn set_as_ocean_if_too_much_water(
+    world_type: CelestialBodyWorldType,
+    hydrosphere: f32,
+) -> CelestialBodyWorldType {
+    if hydrosphere >= 90.0 && world_type == CelestialBodyWorldType::Terrestrial {
+        CelestialBodyWorldType::Ocean
+    } else {
+        world_type
+    }
+}
+
+fn check_if_ribbon_world(special_traits: &[CelestialBodySpecialTrait]) -> bool {
+    let mut is_ribbon_world = false;
+    for special_trait in special_traits {
+        if let CelestialBodySpecialTrait::TideLocked(target) = special_trait {
+            if *target == TideLockTarget::Orbited {
+                is_ribbon_world = true;
             }
-            CelestialBodyWorldType::DirtySnowball => (10000, 3000, 2000, 10000),
-            CelestialBodyWorldType::GeoActive => match temperature_category {
-                WorldTemperatureCategory::Frozen
-                | WorldTemperatureCategory::VeryCold
-                | WorldTemperatureCategory::Cold
-                | WorldTemperatureCategory::Chilly => (20000, -10000, 0, 10000),
-                _ => (0, 0, 0, 0),
-            },
-            CelestialBodyWorldType::Ammonia => match temperature_category {
-                WorldTemperatureCategory::Frozen
-                | WorldTemperatureCategory::VeryCold
-                | WorldTemperatureCategory::Cold
-                | WorldTemperatureCategory::Chilly
-                | WorldTemperatureCategory::Cool
-                | WorldTemperatureCategory::Temperate
-                | WorldTemperatureCategory::Warm => (10000, 1000, 0, 10000),
-                _ => (0, 0, 0, 0),
-            },
-            CelestialBodyWorldType::Rock => match temperature_category {
-                WorldTemperatureCategory::Frozen
-                | WorldTemperatureCategory::VeryCold
-                | WorldTemperatureCategory::Cold
-                | WorldTemperatureCategory::Chilly => (10000, -5000, 0, 6000),
-                _ => (0, 0, 0, 0),
-            },
-            CelestialBodyWorldType::Ocean | CelestialBodyWorldType::Terrestrial => {
-                match temperature_category {
-                    WorldTemperatureCategory::Frozen => (7000, 7000, 6000, 10000),
-                    WorldTemperatureCategory::VeryCold => (7500, 3500, 3000, 10000),
-                    WorldTemperatureCategory::Cold => (5000, 2500, 2000, 9000),
-                    WorldTemperatureCategory::Chilly => (4000, 1500, 1000, 7000),
-                    WorldTemperatureCategory::Cool => (3000, 1000, 500, 5000),
-                    WorldTemperatureCategory::Temperate => (2500, 450, 300, 3000),
-                    WorldTemperatureCategory::Warm => (1500, 350, 0, 2000),
-                    WorldTemperatureCategory::Hot => (500, 250, 0, 1000),
-                    WorldTemperatureCategory::VeryHot => (0, 0, 0, 0),
-                    WorldTemperatureCategory::Scorching => (0, 0, 0, 0),
-                    WorldTemperatureCategory::Infernal => (0, 0, 0, 0),
-                }
+        }
+    }
+    is_ribbon_world
+}
+
+fn generate_relative_humidity(
+    basics: &WorldBasics,
+    blackbody_temperature: u32,
+    is_there_water: bool,
+    is_there_something_else_than_water: bool,
+    hydrosphere: f32,
+    atmospheric_pressure: f32,
+    cryosphere: f32,
+    land_area_percentage: f32,
+) -> f32 {
+    if blackbody_temperature > 223 && atmospheric_pressure > 0.01 {
+        let mut rng = basics.dice("hmdt");
+
+        let ocean_humidity = {
+            if blackbody_temperature <= 223 {
+                80.0
+            } else if blackbody_temperature <= 243 {
+                75.0
+            } else if blackbody_temperature <= 273 {
+                80.0
+            } else if blackbody_temperature <= 303 {
+                75.0
+            } else if blackbody_temperature <= 313 {
+                70.0
+            } else if blackbody_temperature <= 323 {
+                65.0
+            } else if blackbody_temperature <= 333 {
+                60.0
+            } else if blackbody_temperature <= 343 {
+                55.0
+            } else if blackbody_temperature <= 363 {
+                45.0
+            } else {
+                35.0
             }
         };
-        cryosphere = if to_roll.0 == 0 {
-            0.0
-        } else {
-            rng.roll(1, to_roll.0, to_roll.1)
-                .max(to_roll.2)
-                .min(to_roll.3) as f32
-                / 100.0
+        let ice_humidity = {
+            if blackbody_temperature <= 163 {
+                100.0
+            } else if blackbody_temperature <= 173 {
+                95.0
+            } else if blackbody_temperature <= 183 {
+                90.0
+            } else if blackbody_temperature <= 193 {
+                85.0
+            } else if blackbody_temperature <= 203 {
+                80.0
+            } else if blackbody_temperature <= 213 {
+                85.0
+            } else if blackbody_temperature <= 223 {
+                82.5
+            } else if blackbody_temperature <= 253 {
+                80.0
+            } else if blackbody_temperature <= 263 {
+                77.5
+            } else if blackbody_temperature <= 273 {
+                72.5
+            } else if blackbody_temperature <= 283 {
+                67.5
+            } else if blackbody_temperature <= 293 {
+                62.5
+            } else if blackbody_temperature <= 303 {
+                57.5
+            } else if blackbody_temperature <= 313 {
+                52.5
+            } else if blackbody_temperature <= 323 {
+                47.5
+            } else if blackbody_temperature <= 333 {
+                42.5
+            } else if blackbody_temperature <= 343 {
+                37.5
+            } else {
+                32.5
+            }
         };
 
-        cryosphere -= cryosphere / 2.0;
-        cryosphere += cryosphere * (hydrosphere / 75.0);
-
-        if is_ribbon_world && cryosphere <= 30.0 && cryosphere > 0.001 {
-            cryosphere += rng.roll(1, 2000, 0) as f32 / 100.0;
-        } else if is_ribbon_world && cryosphere >= 50.0 {
-            cryosphere -= rng.roll(1, 2000, 0) as f32 / 100.0;
-        }
-
-        // Add some digits if round number
-        if cryosphere > 0.01 {
-            cryosphere += rng.roll(1, 101, -51) as f32 / 100.0;
-        }
-        cryosphere = cryosphere.min(100.0).max(0.0);
-
-        if was_there_something_else_than_water {
-            ice_over_land = cryosphere;
+        let land_humidity = if hydrosphere >= 0.01 && is_there_water {
+            (((rng.roll(1, 1000, 0) as f32 / 10.0) + hydrosphere) / 2.0)
+                .min(100.0)
+                .max(0.0)
         } else {
-            // Remove proportionally from land and oceans to make room for ices
-            let land_prop = (100.0 - hydrosphere) / 100.0;
-            let water_prop = hydrosphere / 100.0;
-            ice_over_land = cryosphere * land_prop;
-            ice_over_water = cryosphere * water_prop;
-            hydrosphere = hydrosphere - ice_over_water;
-        }
+            (rng.roll(1, 15000, -10000) as f32 / 10000.0)
+                .min(10.0)
+                .max(0.0)
+        };
 
-        (hydrosphere, ice_over_water, ice_over_land)
+        if is_there_water || cryosphere <= 0.01 {
+            // The sum of relative humidity everywhere
+            ((hydrosphere / 100.0) * ocean_humidity)
+                + ((cryosphere / 100.0) * ice_humidity)
+                + (land_area_percentage / 100.0) * land_humidity
+        } else if is_there_something_else_than_water || cryosphere <= 0.01 {
+            let ocean_water_percentage = (rng.roll(1, 1000, -500) as f32 / 100.0).max(0.0);
+            let ice_water_percentage = rng.roll(1, 1000, 0) as f32 / 100.0;
+
+            // The sum of relative humidity everywhere, taking into account that oceans aren't primarily made of water, and ice might not be either
+            ((ocean_water_percentage / 100.0) * ocean_humidity)
+                + ((ice_water_percentage / 100.0) * ice_humidity)
+                + (land_area_percentage / 100.0) * land_humidity
+        } else {
+            let ice_water_percentage = rng.roll(1, 1000, 0) as f32 / 100.0;
+
+            // The sum of relative humidity everywhere, taking into account that ices aren't primarily made of water
+            ((ice_water_percentage / 100.0) * ice_humidity) + (land_area_percentage / 100.0) * 0.0
+        }
+    } else {
+        -1.0
+    }
+}
+
+fn generate_cryosphere_and_adjust_hydrosphere(
+    basics: &WorldBasics,
+    world_type: CelestialBodyWorldType,
+    is_ribbon_world: bool,
+    was_there_something_else_than_water: bool,
+    hydrosphere: f32,
+    temperature_category: WorldTemperatureCategory,
+) -> (f32, f32, f32) {
+    let mut cryosphere;
+    let mut ice_over_water = 0.0;
+    let ice_over_land;
+    let mut hydrosphere = hydrosphere;
+    let mut rng = basics.dice("cryo");
+
+    let to_roll = match world_type {
+        CelestialBodyWorldType::Greenhouse
+        | CelestialBodyWorldType::Chthonian
+        | CelestialBodyWorldType::VolatilesGiant
+        | CelestialBodyWorldType::ProtoWorld => (0, 0, 0, 0),
+        CelestialBodyWorldType::Ice | CelestialBodyWorldType::Hadean => (10000, 7000, 6500, 10000),
+        CelestialBodyWorldType::DirtySnowball => (10000, 3000, 2000, 10000),
+        CelestialBodyWorldType::GeoActive => match temperature_category {
+            WorldTemperatureCategory::Frozen
+            | WorldTemperatureCategory::VeryCold
+            | WorldTemperatureCategory::Cold
+            | WorldTemperatureCategory::Chilly => (20000, -10000, 0, 10000),
+            _ => (0, 0, 0, 0),
+        },
+        CelestialBodyWorldType::Ammonia => match temperature_category {
+            WorldTemperatureCategory::Frozen
+            | WorldTemperatureCategory::VeryCold
+            | WorldTemperatureCategory::Cold
+            | WorldTemperatureCategory::Chilly
+            | WorldTemperatureCategory::Cool
+            | WorldTemperatureCategory::Temperate
+            | WorldTemperatureCategory::Warm => (10000, 1000, 0, 10000),
+            _ => (0, 0, 0, 0),
+        },
+        CelestialBodyWorldType::Rock => match temperature_category {
+            WorldTemperatureCategory::Frozen
+            | WorldTemperatureCategory::VeryCold
+            | WorldTemperatureCategory::Cold
+            | WorldTemperatureCategory::Chilly => (10000, -5000, 0, 6000),
+            _ => (0, 0, 0, 0),
+        },
+        CelestialBodyWorldType::Ocean | CelestialBodyWorldType::Terrestrial => {
+            match temperature_category {
+                WorldTemperatureCategory::Frozen => (7000, 7000, 6000, 10000),
+                WorldTemperatureCategory::VeryCold => (7500, 3500, 3000, 10000),
+                WorldTemperatureCategory::Cold => (5000, 2500, 2000, 9000),
+                WorldTemperatureCategory::Chilly => (4000, 1500, 1000, 7000),
+                WorldTemperatureCategory::Cool => (3000, 1000, 500, 5000),
+                WorldTemperatureCategory::Temperate => (2500, 450, 300, 3000),
+                WorldTemperatureCategory::Warm => (1500, 350, 0, 2000),
+                WorldTemperatureCategory::Hot => (500, 250, 0, 1000),
+                WorldTemperatureCategory::VeryHot => (0, 0, 0, 0),
+                WorldTemperatureCategory::Scorching => (0, 0, 0, 0),
+                WorldTemperatureCategory::Infernal => (0, 0, 0, 0),
+            }
+        }
+    };
+    cryosphere = if to_roll.0 == 0 {
+        0.0
+    } else {
+        rng.roll(1, to_roll.0, to_roll.1)
+            .max(to_roll.2)
+            .min(to_roll.3) as f32
+            / 100.0
+    };
+
+    cryosphere -= cryosphere / 2.0;
+    cryosphere += cryosphere * (hydrosphere / 75.0);
+
+    if is_ribbon_world && cryosphere <= 30.0 && cryosphere > 0.001 {
+        cryosphere += rng.roll(1, 2000, 0) as f32 / 100.0;
+    } else if is_ribbon_world && cryosphere >= 50.0 {
+        cryosphere -= rng.roll(1, 2000, 0) as f32 / 100.0;
     }
 
-    fn compute_oceans(
-        coord: SpaceCoordinates,
-        system_index: u16,
-        star_id: u32,
-        star_traits: &Vec<StarPeculiarity>,
-        orbital_point_id: u32,
-        settings: &GenerationSettings,
-        world_type: CelestialBodyWorldType,
-        blackbody_temperature: u32,
-        special_traits: &mut Vec<CelestialBodySpecialTrait>,
-        mut hydrosphere: f32,
-        mut atmospheric_pressure: f32,
-    ) -> (f32, f32) {
-        if hydrosphere > 0.001 {
-            let mut chosen_component = None;
+    // Add some digits if round number
+    if cryosphere > 0.01 {
+        cryosphere += rng.roll(1, 101, -51) as f32 / 100.0;
+    }
+    cryosphere = cryosphere.min(100.0).max(0.0);
 
-            if world_type == CelestialBodyWorldType::Terrestrial
-                || world_type == CelestialBodyWorldType::Ocean
-            {
-                chosen_component = Some(ChemicalComponent::Water);
-            } else if let Some(components) =
-                ChemicalComponent::components_liquid_at(blackbody_temperature, atmospheric_pressure)
-            {
-                if !components.is_empty() {
-                    // Pick the most likely component to be the majority of liquid
-                    let mut candidates: Vec<(ChemicalComponent, f64)> = vec![];
-                    for &component in &components {
-                        let score = liquid_majority_composition_likelihood(component, star_traits);
-                        if score > 0.0 {
-                            candidates.push((component, score));
-                        }
+    if was_there_something_else_than_water {
+        ice_over_land = cryosphere;
+    } else {
+        // Remove proportionally from land and oceans to make room for ices
+        let land_prop = (100.0 - hydrosphere) / 100.0;
+        let water_prop = hydrosphere / 100.0;
+        ice_over_land = cryosphere * land_prop;
+        ice_over_water = cryosphere * water_prop;
+        hydrosphere = hydrosphere - ice_over_water;
+    }
+
+    (hydrosphere, ice_over_water, ice_over_land)
+}
+
+fn compute_oceans(
+    basics: &WorldBasics,
+    world_type: CelestialBodyWorldType,
+    blackbody_temperature: u32,
+    special_traits: &mut Vec<CelestialBodySpecialTrait>,
+    mut hydrosphere: f32,
+    mut atmospheric_pressure: f32,
+) -> (f32, f32) {
+    let star_traits = &basics.ctx.star_traits;
+    if hydrosphere > 0.001 {
+        let mut chosen_component = None;
+
+        if world_type == CelestialBodyWorldType::Terrestrial
+            || world_type == CelestialBodyWorldType::Ocean
+        {
+            chosen_component = Some(ChemicalComponent::Water);
+        } else if let Some(components) =
+            ChemicalComponent::components_liquid_at(blackbody_temperature, atmospheric_pressure)
+        {
+            if !components.is_empty() {
+                // Pick the most likely component to be the majority of liquid
+                let mut candidates: Vec<(ChemicalComponent, f64)> = vec![];
+                for &component in &components {
+                    let score = liquid_majority_composition_likelihood(component, star_traits);
+                    if score > 0.0 {
+                        candidates.push((component, score));
                     }
-                    candidates.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(Ordering::Equal));
-                    chosen_component = candidates.first().map(|s| s.0);
+                }
+                candidates.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(Ordering::Equal));
+                chosen_component = candidates.first().map(|s| s.0);
 
-                    if let Some(chosen) = chosen_component {
-                        // If only one component was available, and not at the current pressure, modify the current pressure.
-                        if !chosen.can_exist_as_liquid(blackbody_temperature, atmospheric_pressure)
-                        {
-                            if let Some((_, triple_point_pressure)) = chosen.triple_point() {
-                                if triple_point_pressure <= 1.0 {
-                                    let mut rng = SeededDiceRoller::new(
-                                        &settings.seed,
-                                        &format!(
-                                            "sys_{}_{}_str_{}_bdy{}_ocean",
-                                            coord, system_index, star_id, orbital_point_id
-                                        ),
-                                    );
-                                    atmospheric_pressure = triple_point_pressure as f32
-                                        + rng.roll(1, 200, -1) as f32 / 100.0;
-                                } else {
-                                    chosen_component = None;
-                                }
+                if let Some(chosen) = chosen_component {
+                    // If only one component was available, and not at the current pressure, modify the current pressure.
+                    if !chosen.can_exist_as_liquid(blackbody_temperature, atmospheric_pressure) {
+                        if let Some((_, triple_point_pressure)) = chosen.triple_point() {
+                            if triple_point_pressure <= 1.0 {
+                                let mut rng = basics.dice("ocean");
+                                atmospheric_pressure = triple_point_pressure as f32
+                                    + rng.roll(1, 200, -1) as f32 / 100.0;
+                            } else {
+                                chosen_component = None;
                             }
                         }
                     }
                 }
             }
+        }
 
-            // Then add lakes or oceans to the body
-            if let Some(chosen) = chosen_component {
-                if hydrosphere > 0.001 && hydrosphere < 50.0 {
-                    special_traits.push(CelestialBodySpecialTrait::Lakes(chosen));
-                } else if hydrosphere >= 50.0 {
-                    special_traits.push(CelestialBodySpecialTrait::Oceans(chosen));
-                }
-            }
-
-            if chosen_component.is_none() {
-                // Nothing can be liquid so remove the hydrosphere
-                hydrosphere = 0.0;
+        // Then add lakes or oceans to the body
+        if let Some(chosen) = chosen_component {
+            if hydrosphere > 0.001 && hydrosphere < 50.0 {
+                special_traits.push(CelestialBodySpecialTrait::Lakes(chosen));
+            } else if hydrosphere >= 50.0 {
+                special_traits.push(CelestialBodySpecialTrait::Oceans(chosen));
             }
         }
-        (hydrosphere, atmospheric_pressure)
+
+        if chosen_component.is_none() {
+            // Nothing can be liquid so remove the hydrosphere
+            hydrosphere = 0.0;
+        }
     }
+    (hydrosphere, atmospheric_pressure)
+}
 
-    fn compute_subsurface_oceans(
-        coord: SpaceCoordinates,
-        system_index: u16,
-        star_id: u32,
-        star_traits: &Vec<StarPeculiarity>,
-        orbital_point_id: u32,
-        settings: &GenerationSettings,
-        special_traits: &mut Vec<CelestialBodySpecialTrait>,
-        world_type: CelestialBodyWorldType,
-        core_heat: CelestialBodyCoreHeat,
-        tidal_heating: u32,
-        density: f32,
-    ) {
-        let mut rng = SeededDiceRoller::new(
-            &settings.seed,
-            &format!(
-                "sys_{}_{}_str_{}_bdy{}_sbocean",
-                coord, system_index, star_id, orbital_point_id
-            ),
-        );
+fn compute_subsurface_oceans(
+    basics: &WorldBasics,
+    world_type: CelestialBodyWorldType,
+    core_heat: CelestialBodyCoreHeat,
+    special_traits: &mut Vec<CelestialBodySpecialTrait>,
+) {
+    let &WorldBasics {
+        ctx,
+        density,
+        tidal_heating,
+        ..
+    } = basics;
+    let mut rng = basics.dice("sbocean");
 
-        let mut can_have_water = true;
-        let mut random_chance = 1;
-        let mut random_chance_for_other_types = 6;
-        for peculiarity in star_traits {
-            if let StarPeculiarity::UnusualElementPresence((peculiar_component, occurrence)) =
-                peculiarity
-            {
-                if *peculiar_component == ChemicalComponent::Water {
-                    match occurrence {
-                        ElementPresenceOccurrence::Absence => {
-                            can_have_water = false;
-                        }
-                        ElementPresenceOccurrence::VeryLow => {
-                            random_chance = 3;
-                            random_chance_for_other_types = 24;
-                        }
-                        ElementPresenceOccurrence::Low => {
-                            random_chance = 2;
-                            random_chance_for_other_types = 12
-                        }
-                        ElementPresenceOccurrence::Normal => {}
-                        ElementPresenceOccurrence::High => {
-                            random_chance_for_other_types = 3;
-                        }
-                        ElementPresenceOccurrence::VeryHigh => {
-                            random_chance_for_other_types = 2;
-                        }
-                        ElementPresenceOccurrence::Omnipresence => {
-                            random_chance_for_other_types = 1;
-                        }
+    let mut can_have_water = true;
+    let mut random_chance = 1;
+    let mut random_chance_for_other_types = 6;
+    for peculiarity in &ctx.star_traits {
+        if let StarPeculiarity::UnusualElementPresence((peculiar_component, occurrence)) =
+            peculiarity
+        {
+            if *peculiar_component == ChemicalComponent::Water {
+                match occurrence {
+                    ElementPresenceOccurrence::Absence => {
+                        can_have_water = false;
+                    }
+                    ElementPresenceOccurrence::VeryLow => {
+                        random_chance = 3;
+                        random_chance_for_other_types = 24;
+                    }
+                    ElementPresenceOccurrence::Low => {
+                        random_chance = 2;
+                        random_chance_for_other_types = 12
+                    }
+                    ElementPresenceOccurrence::Normal => {}
+                    ElementPresenceOccurrence::High => {
+                        random_chance_for_other_types = 3;
+                    }
+                    ElementPresenceOccurrence::VeryHigh => {
+                        random_chance_for_other_types = 2;
+                    }
+                    ElementPresenceOccurrence::Omnipresence => {
+                        random_chance_for_other_types = 1;
                     }
                 }
             }
         }
-        if (can_have_water
-            && (core_heat == CelestialBodyCoreHeat::ActiveCore
-                || core_heat == CelestialBodyCoreHeat::IntenseCore
-                || tidal_heating >= 5))
-            && ((world_type == CelestialBodyWorldType::Ice && rng.roll(1, random_chance, 0) == 1)
-                || ((world_type == CelestialBodyWorldType::Ammonia
-                    || world_type == CelestialBodyWorldType::Hadean
-                    || world_type == CelestialBodyWorldType::DirtySnowball)
-                    && density < 5.0
-                    && rng.roll(1, random_chance_for_other_types, 0) == 1))
-        {
-            special_traits.push(CelestialBodySpecialTrait::SubSurfaceOceans(
-                ChemicalComponent::Water,
-            ));
-        }
+    }
+    if (can_have_water
+        && (core_heat == CelestialBodyCoreHeat::ActiveCore
+            || core_heat == CelestialBodyCoreHeat::IntenseCore
+            || tidal_heating >= 5))
+        && ((world_type == CelestialBodyWorldType::Ice && rng.roll(1, random_chance, 0) == 1)
+            || ((world_type == CelestialBodyWorldType::Ammonia
+                || world_type == CelestialBodyWorldType::Hadean
+                || world_type == CelestialBodyWorldType::DirtySnowball)
+                && density < 5.0
+                && rng.roll(1, random_chance_for_other_types, 0) == 1))
+    {
+        special_traits.push(CelestialBodySpecialTrait::SubSurfaceOceans(
+            ChemicalComponent::Water,
+        ));
+    }
+}
+
+fn adjust_blackbody_temperature(
+    basics: &WorldBasics,
+    blackbody_temperature: u32,
+    world_type: CelestialBodyWorldType,
+    hydrosphere: f32,
+    atmospheric_pressure: f32,
+) -> u32 {
+    let &WorldBasics {
+        ctx,
+        size,
+        tidal_heating,
+        ..
+    } = basics;
+    let star_age = ctx.star_age;
+    let mut rng = basics.dice("temp");
+
+    if world_type == CelestialBodyWorldType::ProtoWorld {
+        return 950 + (rng.roll(2, 600, 0) as f32 / star_age.max(1.0)) as u32 + tidal_heating * 10;
     }
 
-    fn adjust_blackbody_temperature(
-        coord: &SpaceCoordinates,
-        system_index: &u16,
-        star_id: &u32,
-        orbital_point_id: &u32,
-        settings: &GenerationSettings,
-        blackbody_temperature: u32,
-        size: CelestialBodySize,
-        world_type: CelestialBodyWorldType,
-        hydrosphere: f32,
-        atmospheric_pressure: f32,
-        star_age: f32,
-        tidal_heating: u32,
-    ) -> u32 {
-        let mut rng = SeededDiceRoller::new(
-            &settings.seed,
-            &format!(
-                "sys_{}_{}_str_{}_bdy{}_temp",
-                coord, system_index, star_id, orbital_point_id
-            ),
-        );
-
-        if world_type == CelestialBodyWorldType::ProtoWorld {
-            return 950
-                + (rng.roll(2, 600, 0) as f32 / star_age.max(1.0)) as u32
-                + tidal_heating * 10;
+    let absorption_factor = match world_type {
+        CelestialBodyWorldType::Ice | CelestialBodyWorldType::DirtySnowball => {
+            if size == CelestialBodySize::Standard || size == CelestialBodySize::Large {
+                0.86
+            } else if size == CelestialBodySize::Small {
+                0.93
+            } else {
+                0.86
+            }
         }
+        CelestialBodyWorldType::Ammonia => 0.84,
+        CelestialBodyWorldType::GeoActive => 0.77,
+        CelestialBodyWorldType::Hadean => 0.67,
+        CelestialBodyWorldType::Rock => {
+            if size == CelestialBodySize::Standard || size == CelestialBodySize::Large {
+                0.95
+            } else if size == CelestialBodySize::Small {
+                0.96
+            } else {
+                0.97
+            }
+        }
+        CelestialBodyWorldType::Ocean | CelestialBodyWorldType::Terrestrial => {
+            if hydrosphere <= 20.0 {
+                0.95
+            } else if hydrosphere <= 50.0 {
+                0.92
+            } else if hydrosphere <= 90.0 {
+                0.88
+            } else {
+                0.84
+            }
+        }
+        CelestialBodyWorldType::Greenhouse => 0.77,
+        CelestialBodyWorldType::Chthonian => 0.97,
+        _ => 0.97,
+    };
+    let greenhouse_factor = if atmospheric_pressure <= 1.0 {
+        0.16 * atmospheric_pressure
+    } else if atmospheric_pressure < 92.0 {
+        0.16 + atmospheric_pressure * 0.0202
+    } else {
+        0.16 + 92.0 * 0.0202 + (0.001 * (atmospheric_pressure - 92.0))
+    };
+    let adjusted = blackbody_temperature as f32 * (absorption_factor * (1.0 + greenhouse_factor));
+    (adjusted as u32).max(SPACE_TEMPERATURE)
+}
 
-        let absorption_factor = match world_type {
-            CelestialBodyWorldType::Ice | CelestialBodyWorldType::DirtySnowball => {
-                if size == CelestialBodySize::Standard || size == CelestialBodySize::Large {
-                    0.86
-                } else if size == CelestialBodySize::Small {
-                    0.93
-                } else {
-                    0.86
-                }
-            }
-            CelestialBodyWorldType::Ammonia => 0.84,
-            CelestialBodyWorldType::GeoActive => 0.77,
-            CelestialBodyWorldType::Hadean => 0.67,
-            CelestialBodyWorldType::Rock => {
-                if size == CelestialBodySize::Standard || size == CelestialBodySize::Large {
-                    0.95
-                } else if size == CelestialBodySize::Small {
-                    0.96
-                } else {
-                    0.97
-                }
-            }
-            CelestialBodyWorldType::Ocean | CelestialBodyWorldType::Terrestrial => {
-                if hydrosphere <= 20.0 {
-                    0.95
-                } else if hydrosphere <= 50.0 {
-                    0.92
-                } else if hydrosphere <= 90.0 {
-                    0.88
-                } else {
-                    0.84
-                }
-            }
-            CelestialBodyWorldType::Greenhouse => 0.77,
-            CelestialBodyWorldType::Chthonian => 0.97,
-            _ => 0.97,
-        };
-        let greenhouse_factor = if atmospheric_pressure <= 1.0 {
-            0.16 * atmospheric_pressure
-        } else if atmospheric_pressure < 92.0 {
-            0.16 + atmospheric_pressure * 0.0202
-        } else {
-            0.16 + 92.0 * 0.0202 + (0.001 * (atmospheric_pressure - 92.0))
-        };
-        let adjusted =
-            blackbody_temperature as f32 * (absorption_factor * (1.0 + greenhouse_factor));
-        (adjusted as u32).max(SPACE_TEMPERATURE)
+fn generate_volcanism(
+    basics: &WorldBasics,
+    world_type: CelestialBodyWorldType,
+    special_traits: &[CelestialBodySpecialTrait],
+    core_heat: CelestialBodyCoreHeat,
+) -> f32 {
+    let &WorldBasics {
+        ctx,
+        moons,
+        size,
+        gravity,
+        tidal_heating,
+        ..
+    } = basics;
+    let star_age = ctx.star_age;
+    if world_type == CelestialBodyWorldType::ProtoWorld {
+        return 100.0;
     }
 
-    fn generate_volcanism(
-        coord: &SpaceCoordinates,
-        system_index: &u16,
-        star_id: &u32,
-        star_age: f32,
-        orbital_point_id: &u32,
-        moons: &Vec<OrbitalPoint>,
-        tidal_heating: u32,
-        settings: &GenerationSettings,
-        gravity: f32,
-        size: CelestialBodySize,
-        world_type: CelestialBodyWorldType,
-        special_traits: &Vec<CelestialBodySpecialTrait>,
-        core_heat: CelestialBodyCoreHeat,
-    ) -> f32 {
-        if world_type == CelestialBodyWorldType::ProtoWorld {
-            return 100.0;
-        }
+    let mut rng = basics.dice("vol");
 
-        let mut rng = SeededDiceRoller::new(
-            &settings.seed,
-            &format!(
-                "sys_{}_{}_str_{}_bdy{}_vol",
-                coord, system_index, star_id, orbital_point_id
-            ),
-        );
-
-        let mut modifier = if size == CelestialBodySize::Puny {
+    let mut modifier = if size == CelestialBodySize::Puny {
+        -500
+    } else {
+        (((gravity / star_age) * 20.0) as i32) - 16
+    };
+    modifier += if core_heat == CelestialBodyCoreHeat::IntenseCore {
+        15
+    } else if core_heat == CelestialBodyCoreHeat::ActiveCore {
+        10
+    } else if core_heat == CelestialBodyCoreHeat::WarmCore {
+        5
+    } else {
+        0
+    };
+    modifier +=
+        if special_traits.contains(&CelestialBodySpecialTrait::SpecificGeologicActivity(
+            TelluricGeologicActivity::GeologicallyDead,
+        )) || special_traits.contains(&CelestialBodySpecialTrait::SpecificGeologicActivity(
+            TelluricGeologicActivity::GeologicallyExtinct,
+        )) {
             -500
+        } else if special_traits.contains(&CelestialBodySpecialTrait::SpecificGeologicActivity(
+            TelluricGeologicActivity::GeologicallyActive,
+        )) {
+            20
         } else {
-            (((gravity / star_age) * 20.0) as i32) - 16
+            0
         };
-        modifier += if core_heat == CelestialBodyCoreHeat::IntenseCore {
-            15
-        } else if core_heat == CelestialBodyCoreHeat::ActiveCore {
-            10
-        } else if core_heat == CelestialBodyCoreHeat::WarmCore {
+    modifier += (tidal_heating * 4) as i32;
+    modifier += (get_major_moons(moons).count() * 5) as i32;
+
+    let mut roll = (rng.roll(3, 6, modifier) as f32).max(0.0).min(100.0);
+    if roll > 0.01 {
+        roll = (roll + (rng.roll(1, 201, -101) as f32) / 100.0)
+            .max(0.0)
+            .min(100.0);
+    }
+
+    roll
+}
+
+fn generate_tectonic_activity(
+    basics: &WorldBasics,
+    world_type: CelestialBodyWorldType,
+    special_traits: &[CelestialBodySpecialTrait],
+    core_heat: CelestialBodyCoreHeat,
+    hydrosphere: f32,
+    volcanism: f32,
+) -> f32 {
+    let &WorldBasics { moons, size, .. } = basics;
+    if world_type == CelestialBodyWorldType::ProtoWorld {
+        return 100.0;
+    }
+
+    let mut rng = basics.dice("tct");
+
+    let mut modifier = if size == CelestialBodySize::Puny {
+        -500
+    } else if size == CelestialBodySize::Tiny && core_heat != CelestialBodyCoreHeat::FrozenCore {
+        -26
+    } else if size == CelestialBodySize::Small && core_heat != CelestialBodyCoreHeat::FrozenCore {
+        -18
+    } else {
+        -6
+    };
+    modifier +=
+        if special_traits.contains(&CelestialBodySpecialTrait::SpecificGeologicActivity(
+            TelluricGeologicActivity::GeologicallyDead,
+        )) || special_traits.contains(&CelestialBodySpecialTrait::SpecificGeologicActivity(
+            TelluricGeologicActivity::GeologicallyExtinct,
+        )) {
+            -500
+        } else if special_traits.contains(&CelestialBodySpecialTrait::SpecificGeologicActivity(
+            TelluricGeologicActivity::GeologicallyActive,
+        )) {
             5
         } else {
             0
         };
-        modifier +=
-            if special_traits.contains(&CelestialBodySpecialTrait::SpecificGeologicActivity(
-                TelluricGeologicActivity::GeologicallyDead,
-            )) || special_traits.contains(&CelestialBodySpecialTrait::SpecificGeologicActivity(
-                TelluricGeologicActivity::GeologicallyExtinct,
-            )) {
-                -500
-            } else if special_traits.contains(&CelestialBodySpecialTrait::SpecificGeologicActivity(
-                TelluricGeologicActivity::GeologicallyActive,
-            )) {
-                20
-            } else {
-                0
-            };
-        modifier += (tidal_heating * 4) as i32;
-        modifier += (get_major_moons(moons).count() * 5) as i32;
+    modifier += if volcanism < 0.01 {
+        -8
+    } else if volcanism <= 4.0 {
+        -4
+    } else if volcanism <= 19.0 {
+        0
+    } else if volcanism <= 54.0 {
+        4
+    } else {
+        8
+    };
+    modifier += if hydrosphere <= 0.0 {
+        -4
+    } else if hydrosphere < 50.0 {
+        -2
+    } else {
+        0
+    };
+    modifier += if get_major_moons(moons).count() > 1 {
+        4
+    } else if get_major_moons(moons).count() > 0 {
+        2
+    } else {
+        0
+    };
 
-        let mut roll = (rng.roll(3, 6, modifier) as f32).max(0.0).min(100.0);
-        if roll > 0.01 {
-            roll = (roll + (rng.roll(1, 201, -101) as f32) / 100.0)
-                .max(0.0)
-                .min(100.0);
-        }
-
-        roll
+    let mut roll = (rng.roll(3, 6, modifier) as f32 * 4.0).max(0.0).min(100.0);
+    if roll > 0.01 {
+        roll = (roll + (rng.roll(1, 801, -401) as f32) / 100.0)
+            .max(0.0)
+            .min(100.0);
     }
 
-    fn generate_tectonic_activity(
-        coord: &SpaceCoordinates,
-        system_index: &u16,
-        star_id: &u32,
-        orbital_point_id: &u32,
-        moons: &Vec<OrbitalPoint>,
-        settings: &GenerationSettings,
-        size: CelestialBodySize,
-        world_type: CelestialBodyWorldType,
-        special_traits: &Vec<CelestialBodySpecialTrait>,
-        core_heat: CelestialBodyCoreHeat,
-        hydrosphere: f32,
-        volcanism: f32,
-    ) -> f32 {
-        if world_type == CelestialBodyWorldType::ProtoWorld {
-            return 100.0;
+    roll
+}
+
+fn generate_hydrosphere(
+    basics: &WorldBasics,
+    world_type: CelestialBodyWorldType,
+    special_traits: &[CelestialBodySpecialTrait],
+    magnetic_field: MagneticFieldStrength,
+) -> f32 {
+    let &WorldBasics {
+        size,
+        density,
+        tidal_heating,
+        ..
+    } = basics;
+    let mut rng = basics.dice("hydr");
+
+    let mut hydrosphere = {
+        let mut modifier = match magnetic_field {
+            MagneticFieldStrength::None => -3000,
+            MagneticFieldStrength::Weak => -1500,
+            MagneticFieldStrength::Moderate => 0,
+            MagneticFieldStrength::Strong => 1000,
+            MagneticFieldStrength::VeryStrong => 2000,
+            MagneticFieldStrength::Extreme => 3000,
+        };
+        modifier += if special_traits.contains(&CelestialBodySpecialTrait::UnusualVolatileDensity(
+            TelluricVolatileDensityDifference::Poor,
+        )) {
+            -2000
+        } else if special_traits.contains(&CelestialBodySpecialTrait::UnusualVolatileDensity(
+            TelluricVolatileDensityDifference::Rich,
+        )) {
+            2000
+        } else {
+            0
+        };
+        modifier += if tidal_heating < 1 {
+            -1000
+        } else if tidal_heating < 3 {
+            0
+        } else if tidal_heating < 5 {
+            1000
+        } else {
+            2000
+        };
+        match world_type {
+            CelestialBodyWorldType::Ice => {
+                if size == CelestialBodySize::Small {
+                    (rng.roll(1, 6000, 2499 + modifier) as f32 / 100.0)
+                        .min(85.0)
+                        .max(0.0)
+                } else if size == CelestialBodySize::Standard || size == CelestialBodySize::Large {
+                    (rng.roll(2, 6000, -10000 + modifier) as f32 / 100.0)
+                        .min(20.0)
+                        .max(0.0)
+                } else {
+                    0.0
+                }
+            }
+            CelestialBodyWorldType::Greenhouse => {
+                if size == CelestialBodySize::Standard || size == CelestialBodySize::Large {
+                    (rng.roll(2, 6000, -7000 + modifier) as f32 / 100.0)
+                        .min(50.0)
+                        .max(0.0)
+                } else {
+                    0.0
+                }
+            }
+            CelestialBodyWorldType::Ammonia => {
+                if size == CelestialBodySize::Standard || size == CelestialBodySize::Large {
+                    (rng.roll(2, 5001, 1998 + modifier) as f32 / 100.0)
+                        .min(100.0)
+                        .max(20.0)
+                } else {
+                    0.0
+                }
+            }
+            CelestialBodyWorldType::Ocean => (rng.roll(1, 2250, 8249 + modifier) as f32 / 100.0)
+                .min(100.0)
+                .max(if density < 1.5 {
+                    97.5
+                } else if density < 1.9 {
+                    95.0
+                } else if density < 2.5 {
+                    90.0
+                } else {
+                    87.5
+                }),
+            CelestialBodyWorldType::Terrestrial => (rng.roll(1, 9001, 99 + modifier) as f32
+                / 100.0)
+                .min(if density < 1.9 {
+                    100.0
+                } else if density < 2.5 {
+                    95.0
+                } else {
+                    90.0
+                })
+                .max(if density < 1.5 {
+                    95.0
+                } else if density < 1.9 {
+                    70.0
+                } else if density < 2.5 {
+                    50.5
+                } else {
+                    9.8
+                }),
+            _ => 0.0,
         }
+    };
 
-        let mut rng = SeededDiceRoller::new(
-            &settings.seed,
-            &format!(
-                "sys_{}_{}_str_{}_bdy{}_tct",
-                coord, system_index, star_id, orbital_point_id
-            ),
-        );
+    if hydrosphere > 0.01 {
+        hydrosphere += rng.roll(1, 101, -51) as f32 / 100.0;
+    }
 
-        let mut modifier = if size == CelestialBodySize::Puny {
-            -500
-        } else if size == CelestialBodySize::Tiny && core_heat != CelestialBodyCoreHeat::FrozenCore
-        {
-            -26
-        } else if size == CelestialBodySize::Small && core_heat != CelestialBodyCoreHeat::FrozenCore
-        {
-            -18
-        } else {
-            -6
-        };
-        modifier +=
-            if special_traits.contains(&CelestialBodySpecialTrait::SpecificGeologicActivity(
-                TelluricGeologicActivity::GeologicallyDead,
-            )) || special_traits.contains(&CelestialBodySpecialTrait::SpecificGeologicActivity(
-                TelluricGeologicActivity::GeologicallyExtinct,
-            )) {
-                -500
-            } else if special_traits.contains(&CelestialBodySpecialTrait::SpecificGeologicActivity(
-                TelluricGeologicActivity::GeologicallyActive,
-            )) {
-                5
-            } else {
-                0
-            };
-        modifier += if volcanism < 0.01 {
-            -8
-        } else if volcanism <= 4.0 {
-            -4
-        } else if volcanism <= 19.0 {
-            0
-        } else if volcanism <= 54.0 {
-            4
-        } else {
-            8
-        };
-        modifier += if hydrosphere <= 0.0 {
-            -4
-        } else if hydrosphere < 50.0 {
+    hydrosphere.min(100.0).max(0.0)
+}
+
+fn generate_magnetic_field(
+    basics: &WorldBasics,
+    special_traits: &[CelestialBodySpecialTrait],
+    core_heat: CelestialBodyCoreHeat,
+) -> MagneticFieldStrength {
+    let &WorldBasics {
+        own_orbit,
+        density,
+        size,
+        ..
+    } = basics;
+    let mut rng = basics.dice("mag");
+
+    let mut modifier = if size == CelestialBodySize::Puny {
+        -12
+    } else if size == CelestialBodySize::Tiny {
+        -6
+    } else if size == CelestialBodySize::Small {
+        -3
+    } else if size == CelestialBodySize::Standard {
+        0
+    } else if size == CelestialBodySize::Large {
+        3
+    } else {
+        18
+    };
+    modifier += if special_traits.contains(&CelestialBodySpecialTrait::UnusualMagneticField(
+        TelluricMagneticFieldDifference::MuchStronger,
+    )) {
+        12
+    } else if special_traits.contains(&CelestialBodySpecialTrait::UnusualMagneticField(
+        TelluricMagneticFieldDifference::Stronger,
+    )) {
+        6
+    } else if special_traits.contains(&CelestialBodySpecialTrait::UnusualMagneticField(
+        TelluricMagneticFieldDifference::Weaker,
+    )) {
+        -6
+    } else if special_traits.contains(&CelestialBodySpecialTrait::UnusualMagneticField(
+        TelluricMagneticFieldDifference::MuchWeaker,
+    )) {
+        -12
+    } else {
+        0
+    };
+    modifier += get_rotation_modifier(own_orbit);
+    modifier += if density >= 10.0 {
+        5
+    } else if density >= 7.0 {
+        3
+    } else if density >= 5.0 {
+        1
+    } else {
+        0
+    };
+    modifier += if core_heat == CelestialBodyCoreHeat::IntenseCore {
+        9
+    } else if core_heat == CelestialBodyCoreHeat::ActiveCore {
+        3
+    } else if core_heat == CelestialBodyCoreHeat::WarmCore {
+        0
+    } else {
+        -6
+    };
+    let roll = rng.roll(3, 6, modifier);
+
+    let magnetic_field;
+    if roll <= 2 {
+        magnetic_field = MagneticFieldStrength::None;
+    } else if roll <= 8 {
+        magnetic_field = MagneticFieldStrength::Weak;
+    } else if roll <= 16 {
+        magnetic_field = MagneticFieldStrength::Moderate;
+    } else {
+        magnetic_field = MagneticFieldStrength::Strong;
+    }
+
+    magnetic_field
+}
+
+/// The faster a world turns, the more it stirs its core. The rotation is given in days, and is
+/// negative for a world that turns backwards.
+fn get_rotation_modifier(own_orbit: &Orbit) -> i32 {
+    let days_per_turn = own_orbit.rotation.abs();
+    if days_per_turn <= 0.3 {
+        5
+    } else if days_per_turn <= 0.7 {
+        3
+    } else if days_per_turn <= 1.1 {
+        1
+    } else {
+        0
+    }
+}
+
+fn generate_core_heat(
+    basics: &WorldBasics,
+    world_type: CelestialBodyWorldType,
+    special_traits: &[CelestialBodySpecialTrait],
+) -> CelestialBodyCoreHeat {
+    let &WorldBasics {
+        ctx,
+        own_orbit,
+        distance_from_star,
+        size,
+        density,
+        body_type,
+        tidal_heating,
+        ..
+    } = basics;
+    let star_age = ctx.star_age;
+    if size == CelestialBodySize::Tiny {
+        CelestialBodyCoreHeat::FrozenCore
+    } else if world_type == CelestialBodyWorldType::ProtoWorld {
+        CelestialBodyCoreHeat::IntenseCore
+    } else {
+        let mut rng = basics.dice("core");
+        let mut core_heat_modifier = 0;
+        core_heat_modifier += if size == CelestialBodySize::Puny {
+            -100
+        } else if size == CelestialBodySize::Tiny {
+            -5
+        } else if size == CelestialBodySize::Small {
             -2
+        } else if size == CelestialBodySize::Standard {
+            2
+        } else if size == CelestialBodySize::Large {
+            3
         } else {
-            0
+            5
         };
-        modifier += if get_major_moons(moons).count() > 1 {
-            4
-        } else if get_major_moons(moons).count() > 0 {
+        core_heat_modifier += if special_traits.iter().any(|x| {
+            matches!(
+                x,
+                CelestialBodySpecialTrait::UnusualCore(TelluricCoreDifference::Coreless)
+            )
+        }) {
+            -100
+        } else if special_traits.iter().any(|x| {
+            matches!(
+                x,
+                CelestialBodySpecialTrait::UnusualCore(TelluricCoreDifference::Smaller)
+            )
+        }) {
+            -2
+        } else if special_traits.iter().any(|x| {
+            matches!(
+                x,
+                CelestialBodySpecialTrait::UnusualCore(TelluricCoreDifference::Larger)
+            )
+        }) {
             2
         } else {
             0
         };
-
-        let mut roll = (rng.roll(3, 6, modifier) as f32 * 4.0).max(0.0).min(100.0);
-        if roll > 0.01 {
-            roll = (roll + (rng.roll(1, 801, -401) as f32) / 100.0)
-                .max(0.0)
-                .min(100.0);
-        }
-
-        roll
-    }
-
-    fn generate_hydrosphere(
-        coord: &SpaceCoordinates,
-        system_index: &u16,
-        star_id: &u32,
-        orbital_point_id: &u32,
-        settings: &GenerationSettings,
-        size: CelestialBodySize,
-        world_type: CelestialBodyWorldType,
-        special_traits: &Vec<CelestialBodySpecialTrait>,
-        tidal_heating: u32,
-        magnetic_field: MagneticFieldStrength,
-        density: f32,
-    ) -> f32 {
-        let mut rng = SeededDiceRoller::new(
-            &settings.seed,
-            &format!(
-                "sys_{}_{}_str_{}_bdy{}_hydr",
-                coord, system_index, star_id, orbital_point_id
-            ),
-        );
-
-        let mut hydrosphere = {
-            let mut modifier = match magnetic_field {
-                MagneticFieldStrength::None => -3000,
-                MagneticFieldStrength::Weak => -1500,
-                MagneticFieldStrength::Moderate => 0,
-                MagneticFieldStrength::Strong => 1000,
-                MagneticFieldStrength::VeryStrong => 2000,
-                MagneticFieldStrength::Extreme => 3000,
-            };
-            modifier += if special_traits.contains(
-                &CelestialBodySpecialTrait::UnusualVolatileDensity(
-                    TelluricVolatileDensityDifference::Poor,
-                ),
-            ) {
-                -2000
-            } else if special_traits.contains(&CelestialBodySpecialTrait::UnusualVolatileDensity(
-                TelluricVolatileDensityDifference::Rich,
-            )) {
-                2000
-            } else {
-                0
-            };
-            modifier += if tidal_heating < 1 {
-                -1000
-            } else if tidal_heating < 3 {
-                0
-            } else if tidal_heating < 5 {
-                1000
-            } else {
-                2000
-            };
-            match world_type {
-                CelestialBodyWorldType::Ice => {
-                    if size == CelestialBodySize::Small {
-                        (rng.roll(1, 6000, 2499 + modifier) as f32 / 100.0)
-                            .min(85.0)
-                            .max(0.0)
-                    } else if size == CelestialBodySize::Standard
-                        || size == CelestialBodySize::Large
-                    {
-                        (rng.roll(2, 6000, -10000 + modifier) as f32 / 100.0)
-                            .min(20.0)
-                            .max(0.0)
-                    } else {
-                        0.0
-                    }
-                }
-                CelestialBodyWorldType::Greenhouse => {
-                    if size == CelestialBodySize::Standard || size == CelestialBodySize::Large {
-                        (rng.roll(2, 6000, -7000 + modifier) as f32 / 100.0)
-                            .min(50.0)
-                            .max(0.0)
-                    } else {
-                        0.0
-                    }
-                }
-                CelestialBodyWorldType::Ammonia => {
-                    if size == CelestialBodySize::Standard || size == CelestialBodySize::Large {
-                        (rng.roll(2, 5001, 1998 + modifier) as f32 / 100.0)
-                            .min(100.0)
-                            .max(20.0)
-                    } else {
-                        0.0
-                    }
-                }
-                CelestialBodyWorldType::Ocean => (rng.roll(1, 2250, 8249 + modifier) as f32
-                    / 100.0)
-                    .min(100.0)
-                    .max(if density < 1.5 {
-                        97.5
-                    } else if density < 1.9 {
-                        95.0
-                    } else if density < 2.5 {
-                        90.0
-                    } else {
-                        87.5
-                    }),
-                CelestialBodyWorldType::Terrestrial => (rng.roll(1, 9001, 99 + modifier) as f32
-                    / 100.0)
-                    .min(if density < 1.9 {
-                        100.0
-                    } else if density < 2.5 {
-                        95.0
-                    } else {
-                        90.0
-                    })
-                    .max(if density < 1.5 {
-                        95.0
-                    } else if density < 1.9 {
-                        70.0
-                    } else if density < 2.5 {
-                        50.5
-                    } else {
-                        9.8
-                    }),
-                _ => 0.0,
-            }
+        core_heat_modifier += if special_traits.iter().any(|x| {
+            matches!(
+                x,
+                CelestialBodySpecialTrait::SpecificGeologicActivity(
+                    TelluricGeologicActivity::GeologicallyExtinct
+                ) | CelestialBodySpecialTrait::SpecificGeologicActivity(
+                    TelluricGeologicActivity::GeologicallyDead
+                )
+            )
+        }) {
+            -100
+        } else if special_traits.iter().any(|x| {
+            matches!(
+                x,
+                CelestialBodySpecialTrait::SpecificGeologicActivity(
+                    TelluricGeologicActivity::GeologicallyActive
+                )
+            )
+        }) {
+            5
+        } else {
+            0
         };
-
-        if hydrosphere > 0.01 {
-            hydrosphere += rng.roll(1, 101, -51) as f32 / 100.0;
-        }
-
-        hydrosphere.min(100.0).max(0.0)
-    }
-
-    fn generate_magnetic_field(
-        coord: SpaceCoordinates,
-        system_index: u16,
-        star_id: u32,
-        orbital_point_id: u32,
-        own_orbit: &Orbit,
-        density: f32,
-        size: CelestialBodySize,
-        core_heat: CelestialBodyCoreHeat,
-        special_traits: &Vec<CelestialBodySpecialTrait>,
-        settings: &GenerationSettings,
-    ) -> MagneticFieldStrength {
-        let mut rng = SeededDiceRoller::new(
-            &settings.seed,
-            &format!(
-                "sys_{}_{}_str_{}_bdy{}_mag",
-                coord, system_index, star_id, orbital_point_id
-            ),
-        );
-
-        let mut modifier = if size == CelestialBodySize::Puny {
-            -12
-        } else if size == CelestialBodySize::Tiny {
-            -6
-        } else if size == CelestialBodySize::Small {
+        core_heat_modifier += if star_age < 0.703 {
+            5
+        } else if star_age < 1.251 {
+            3
+        } else if star_age < 1.6 {
+            1
+        } else if star_age < 2.0 {
+            0
+        } else if star_age < 5.730 {
+            -1
+        } else if star_age < 7.0 {
+            -2
+        } else if star_age < 10.0 {
             -3
-        } else if size == CelestialBodySize::Standard {
-            0
-        } else if size == CelestialBodySize::Large {
-            3
-        } else {
-            18
-        };
-        modifier += if special_traits.contains(&CelestialBodySpecialTrait::UnusualMagneticField(
-            TelluricMagneticFieldDifference::MuchStronger,
-        )) {
-            12
-        } else if special_traits.contains(&CelestialBodySpecialTrait::UnusualMagneticField(
-            TelluricMagneticFieldDifference::Stronger,
-        )) {
-            6
-        } else if special_traits.contains(&CelestialBodySpecialTrait::UnusualMagneticField(
-            TelluricMagneticFieldDifference::Weaker,
-        )) {
+        } else if star_age < 14.05 {
+            -4
+        } else if star_age < 20.0 {
+            -5
+        } else if star_age < 25.0 {
             -6
-        } else if special_traits.contains(&CelestialBodySpecialTrait::UnusualMagneticField(
-            TelluricMagneticFieldDifference::MuchWeaker,
-        )) {
-            -12
+        } else if star_age < 30.0 {
+            -7
+        } else if star_age < 35.0 {
+            -8
         } else {
-            0
+            -9
         };
-        modifier += Self::get_rotation_modifier(own_orbit);
-        modifier += if density >= 10.0 {
-            5
-        } else if density >= 7.0 {
-            3
-        } else if density >= 5.0 {
+        core_heat_modifier += if body_type == TelluricBodyComposition::Metallic {
+            1
+        } else if body_type == TelluricBodyComposition::Rocky {
+            0
+        } else {
+            -1
+        };
+        core_heat_modifier += if density < 3.0 {
+            -1
+        } else if density > 5.0 {
             1
         } else {
             0
         };
-        modifier += if core_heat == CelestialBodyCoreHeat::IntenseCore {
-            9
-        } else if core_heat == CelestialBodyCoreHeat::ActiveCore {
-            3
-        } else if core_heat == CelestialBodyCoreHeat::WarmCore {
+        core_heat_modifier += if distance_from_star <= 0.1 {
+            2
+        } else if distance_from_star <= 0.5 {
+            1
+        } else if distance_from_star <= 1.5 {
             0
+        } else if distance_from_star <= 5.0 {
+            -1
         } else {
-            -6
+            -2
         };
-        let roll = rng.roll(3, 6, modifier);
-
-        let magnetic_field;
-        if roll <= 2 {
-            magnetic_field = MagneticFieldStrength::None;
-        } else if roll <= 8 {
-            magnetic_field = MagneticFieldStrength::Weak;
-        } else if roll <= 16 {
-            magnetic_field = MagneticFieldStrength::Moderate;
-        } else {
-            magnetic_field = MagneticFieldStrength::Strong;
-        }
-
-        magnetic_field
-    }
-
-    /// The faster a world turns, the more it stirs its core. The rotation is given in days, and is
-    /// negative for a world that turns backwards.
-    fn get_rotation_modifier(own_orbit: &Orbit) -> i32 {
-        let days_per_turn = own_orbit.rotation.abs();
-        if days_per_turn <= 0.3 {
-            5
-        } else if days_per_turn <= 0.7 {
-            3
-        } else if days_per_turn <= 1.1 {
+        core_heat_modifier += get_rotation_modifier(own_orbit);
+        core_heat_modifier += if own_orbit.eccentricity > 0.3 {
+            2
+        } else if own_orbit.eccentricity >= 0.1 {
             1
         } else {
             0
-        }
-    }
-
-    fn generate_core_heat(
-        coord: SpaceCoordinates,
-        system_index: u16,
-        star_id: u32,
-        star_age: f32,
-        orbital_point_id: u32,
-        own_orbit: &Orbit,
-        size: CelestialBodySize,
-        density: f32,
-        body_type: TelluricBodyComposition,
-        world_type: CelestialBodyWorldType,
-        special_traits: &Vec<CelestialBodySpecialTrait>,
-        tidal_heating: u32,
-        settings: &GenerationSettings,
-        distance_from_star: f64,
-    ) -> CelestialBodyCoreHeat {
-        if size == CelestialBodySize::Tiny {
-            CelestialBodyCoreHeat::FrozenCore
-        } else if world_type == CelestialBodyWorldType::ProtoWorld {
-            CelestialBodyCoreHeat::IntenseCore
-        } else {
-            let mut rng = SeededDiceRoller::new(
-                &settings.seed,
-                &format!(
-                    "sys_{}_{}_str_{}_bdy{}_core",
-                    coord, system_index, star_id, orbital_point_id
-                ),
-            );
-            let mut core_heat_modifier = 0;
-            core_heat_modifier += if size == CelestialBodySize::Puny {
-                -100
-            } else if size == CelestialBodySize::Tiny {
-                -5
-            } else if size == CelestialBodySize::Small {
-                -2
-            } else if size == CelestialBodySize::Standard {
-                2
-            } else if size == CelestialBodySize::Large {
-                3
-            } else {
-                5
-            };
-            core_heat_modifier += if special_traits.iter().any(|x| {
-                matches!(
-                    x,
-                    CelestialBodySpecialTrait::UnusualCore(TelluricCoreDifference::Coreless)
-                )
-            }) {
-                -100
-            } else if special_traits.iter().any(|x| {
-                matches!(
-                    x,
-                    CelestialBodySpecialTrait::UnusualCore(TelluricCoreDifference::Smaller)
-                )
-            }) {
-                -2
-            } else if special_traits.iter().any(|x| {
-                matches!(
-                    x,
-                    CelestialBodySpecialTrait::UnusualCore(TelluricCoreDifference::Larger)
-                )
-            }) {
-                2
-            } else {
-                0
-            };
-            core_heat_modifier += if special_traits.iter().any(|x| {
-                matches!(
-                    x,
-                    CelestialBodySpecialTrait::SpecificGeologicActivity(
-                        TelluricGeologicActivity::GeologicallyExtinct
-                    ) | CelestialBodySpecialTrait::SpecificGeologicActivity(
-                        TelluricGeologicActivity::GeologicallyDead
-                    )
-                )
-            }) {
-                -100
-            } else if special_traits.iter().any(|x| {
-                matches!(
-                    x,
-                    CelestialBodySpecialTrait::SpecificGeologicActivity(
-                        TelluricGeologicActivity::GeologicallyActive
-                    )
-                )
-            }) {
-                5
-            } else {
-                0
-            };
-            core_heat_modifier += if star_age < 0.703 {
-                5
-            } else if star_age < 1.251 {
-                3
-            } else if star_age < 1.6 {
-                1
-            } else if star_age < 2.0 {
-                0
-            } else if star_age < 5.730 {
-                -1
-            } else if star_age < 7.0 {
-                -2
-            } else if star_age < 10.0 {
-                -3
-            } else if star_age < 14.05 {
-                -4
-            } else if star_age < 20.0 {
-                -5
-            } else if star_age < 25.0 {
-                -6
-            } else if star_age < 30.0 {
-                -7
-            } else if star_age < 35.0 {
-                -8
-            } else {
-                -9
-            };
-            core_heat_modifier += if body_type == TelluricBodyComposition::Metallic {
-                1
-            } else if body_type == TelluricBodyComposition::Rocky {
-                0
-            } else {
-                -1
-            };
-            core_heat_modifier += if density < 3.0 {
-                -1
-            } else if density > 5.0 {
-                1
-            } else {
-                0
-            };
-            core_heat_modifier += if distance_from_star <= 0.1 {
-                2
-            } else if distance_from_star <= 0.5 {
-                1
-            } else if distance_from_star <= 1.5 {
-                0
-            } else if distance_from_star <= 5.0 {
-                -1
-            } else {
-                -2
-            };
-            core_heat_modifier += Self::get_rotation_modifier(own_orbit);
-            core_heat_modifier += if own_orbit.eccentricity > 0.3 {
-                2
-            } else if own_orbit.eccentricity >= 0.1 {
-                1
-            } else {
-                0
-            };
-            core_heat_modifier += (tidal_heating / 5) as i32;
-            // TODO: Lower the results, not enough active cores in systems as old as ours
-            let table = CopyableRollToProcess::new(
-                vec![
-                    CopyableWeightedResult::new(CelestialBodyCoreHeat::FrozenCore, 1),
-                    CopyableWeightedResult::new(CelestialBodyCoreHeat::WarmCore, 4),
-                    CopyableWeightedResult::new(CelestialBodyCoreHeat::ActiveCore, 6),
-                    CopyableWeightedResult::new(CelestialBodyCoreHeat::IntenseCore, 1),
-                ],
-                RollMethod::PreparedRoll(PreparedRoll::new(2, 6, core_heat_modifier)),
-            );
-            // Unreachable fallback (hardcoded non-empty table): first entry.
-            rng.get_result(&table)
-                .unwrap_or(table.possible_results[0].result)
-        }
+        };
+        core_heat_modifier += (tidal_heating / 5) as i32;
+        // TODO: Lower the results, not enough active cores in systems as old as ours
+        let table = CopyableRollToProcess::new(
+            vec![
+                CopyableWeightedResult::new(CelestialBodyCoreHeat::FrozenCore, 1),
+                CopyableWeightedResult::new(CelestialBodyCoreHeat::WarmCore, 4),
+                CopyableWeightedResult::new(CelestialBodyCoreHeat::ActiveCore, 6),
+                CopyableWeightedResult::new(CelestialBodyCoreHeat::IntenseCore, 1),
+            ],
+            RollMethod::PreparedRoll(PreparedRoll::new(2, 6, core_heat_modifier)),
+        );
+        // Unreachable fallback (hardcoded non-empty table): first entry.
+        rng.get_result(&table)
+            .unwrap_or(table.possible_results[0].result)
     }
 }
 
-fn generate_atmosphere(
-    coord: SpaceCoordinates,
-    system_index: u16,
-    star_id: u32,
-    star_age: f32,
-    star_type: &StarSpectralType,
-    star_class: &StarLuminosityClass,
-    star_traits: &Vec<StarPeculiarity>,
-    orbital_point_id: u32,
-    own_orbit: &Orbit,
-    size: CelestialBodySize,
-    mass: f64,
-    body_type: TelluricBodyComposition,
+fn generate_atmospheric_pressure(
+    basics: &WorldBasics,
     world_type: CelestialBodyWorldType,
     volcanism_and_tectonics: f32,
     hydrosphere: f32,
-    is_moon: bool,
-    settings: &GenerationSettings,
 ) -> f32 {
+    let &WorldBasics {
+        ctx,
+        own_orbit,
+        size,
+        mass,
+        body_type,
+        is_moon,
+        ..
+    } = basics;
+    let star_age = ctx.star_age;
     let mut atmospheric_mass_modifier = 0;
     atmospheric_mass_modifier += if own_orbit.average_distance <= 0.2 {
         -2
@@ -3770,13 +3532,13 @@ fn generate_atmosphere(
     } else {
         5
     };
-    atmospheric_mass_modifier += match star_type {
+    atmospheric_mass_modifier += match ctx.star_type {
         StarSpectralType::WR(_) => -5,
         StarSpectralType::O(_) => -4,
         StarSpectralType::B(_) => -3,
         _ => 0,
     };
-    atmospheric_mass_modifier += match star_class {
+    atmospheric_mass_modifier += match ctx.star_class {
         StarLuminosityClass::O => -5,
         StarLuminosityClass::Ia => -5,
         StarLuminosityClass::Ib => -5,
@@ -3791,14 +3553,9 @@ fn generate_atmosphere(
         0
     };
     atmospheric_mass_modifier += if is_moon { -2 } else { 0 };
-    // Star peculiarities STACK on purpose: a star with several
-    // atmosphere-relevant peculiarities applies each modifier. No clamp is
-    // needed on the accumulated value: the pressure roll below clamps its
-    // RESULT with `.min(14).max(0)`, so any modifier — however large — still
-    // yields a valid bracket index (a large negative stack pins the world to
-    // the near-vacuum bracket, exactly what the pre-existing WR/O-class/
-    // Chthonian/moon stack already does).
-    for peculiarity in star_traits {
+    // The peculiarities of a star add up. However low the modifier gets, the roll below stays inside
+    // the table.
+    for peculiarity in &ctx.star_traits {
         atmospheric_mass_modifier +=
             if let StarPeculiarity::UnusualMetallicity(metallicity_difference) = peculiarity {
                 if discriminant(metallicity_difference)
@@ -3826,13 +3583,7 @@ fn generate_atmosphere(
                 0
             };
     }
-    let mut rng = SeededDiceRoller::new(
-        &settings.seed,
-        &format!(
-            "sys_{}_{}_str_{}_bdy{}_atmo",
-            coord, system_index, star_id, orbital_point_id
-        ),
-    );
+    let mut rng = basics.dice("atmo");
     let mut atmospheric_pressure = if size == CelestialBodySize::Puny {
         0.0
     } else if hydrosphere > 0.1 && world_type != CelestialBodyWorldType::Greenhouse {
@@ -3949,249 +3700,139 @@ fn generate_atmosphere(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::system::celestial_body::world::basics::with_ordinary_world;
 
-    fn test_settings() -> GenerationSettings {
-        GenerationSettings {
-            seed: Rc::from("batch-d-unit"),
-            ..Default::default()
-        }
-    }
-
-    fn test_coord() -> SpaceCoordinates {
-        SpaceCoordinates::new(1, 2, 3)
-    }
-
-    /// The per-peculiarity atmosphere modifiers must actually be applied to
-    /// `atmospheric_mass_modifier` (they were evaluated then dropped). Fails on
-    /// the pre-fix code: the pressure bracket index comes from
-    /// `rng.roll(1, 10, atmospheric_mass_modifier).min(14).max(0)`, and here the
-    /// inputs are chosen so the base modifier alone is +13 — always the top
-    /// bracket — while eleven stacked atmosphere-stripping traits (-2 each, the
-    /// stacking is intended) drag it to -9, always one of the two lowest
-    /// brackets, no matter the dice.
     #[test]
-    fn star_trait_atmosphere_modifiers_are_applied_and_stack() {
-        let settings = test_settings();
-        let call = |star_traits: &Vec<StarPeculiarity>| {
-            generate_atmosphere(
-                test_coord(),
-                0,
-                1,
-                0.05, // young star: +1
-                &StarSpectralType::M(5),
-                &StarLuminosityClass::V,
-                star_traits,
-                7,
-                &Orbit {
-                    average_distance: 3.0, // beyond 2.0: 0
-                    ..Default::default()
-                },
-                CelestialBodySize::Standard,  // 0
-                25.0,                         // mass >= 20: +5
-                TelluricBodyComposition::Icy, // +2
-                CelestialBodyWorldType::Terrestrial,
-                150.0, // volcanism >= 100: +5
-                0.0,   // no hydrosphere shortcut
-                false, // not a moon
-                &settings,
-            )
+    fn each_peculiarity_of_a_star_strips_away_some_air() {
+        let pressure = |star_traits| {
+            with_ordinary_world(star_traits, |basics| {
+                let heavy_world = WorldBasics {
+                    mass: 25.0,
+                    body_type: TelluricBodyComposition::Icy,
+                    ..*basics
+                };
+                let (volcanism_and_tectonics, hydrosphere) = (150.0, 0.0);
+                generate_atmospheric_pressure(
+                    &heavy_world,
+                    CelestialBodyWorldType::Terrestrial,
+                    volcanism_and_tectonics,
+                    hydrosphere,
+                )
+            })
         };
 
-        // Setup check: without traits the modifier is +13, the roll is always
-        // clamped to the last index of the terrestrial table: [1.2, 1.5).
-        let without_traits = call(&Vec::new());
+        // A heavy, icy world with this much volcanism has the thickest air a terrestrial world can
+        // have, whatever it rolls.
+        let around_a_quiet_star = pressure(Vec::new());
         assert!(
-            (1.2..1.5).contains(&without_traits),
-            "setup check failed: without traits the top pressure bracket [1.2, 1.5) \
-             is expected, got {without_traits}"
+            (1.2..1.5).contains(&around_a_quiet_star),
+            "{around_a_quiet_star}"
         );
 
-        // With the stacked traits the modifier is -9, so the clamped roll index
-        // is 0 or 1: brackets (0.5, 0.8) — always strictly below 1.2.
-        let traits = vec![StarPeculiarity::ExcessiveRadiation; 11];
-        let with_traits = call(&traits);
+        // One peculiarity takes 2 off the roll. Eleven of them always give the thinnest air.
+        let around_a_violent_star = pressure(vec![StarPeculiarity::ExcessiveRadiation; 11]);
         assert!(
-            with_traits < 1.2,
-            "star-trait atmosphere modifiers were dropped: expected pressure < 1.2 \
-             (bottom brackets), got {with_traits}"
+            (0.5..0.8).contains(&around_a_violent_star),
+            "{around_a_violent_star}"
         );
     }
 
-    fn core_heat_ordinal(heat: CelestialBodyCoreHeat) -> u8 {
-        match heat {
-            CelestialBodyCoreHeat::FrozenCore => 0,
-            CelestialBodyCoreHeat::WarmCore => 1,
-            CelestialBodyCoreHeat::ActiveCore => 2,
-            CelestialBodyCoreHeat::IntenseCore => 3,
-        }
-    }
-
-    /// `TelluricCoreDifference::Larger` must hit the +2 core-heat arm (the
-    /// third arm mistakenly re-tested `Smaller`, so Larger silently got 0). The
-    /// weighted table maps `2d6 + modifier` monotonically (same seed -> same
-    /// dice, modifier only shifts the total), and the inputs below keep the
-    /// total modifier <= 0 so the +2 can never push the roll past the table's
-    /// top range into the fallback. Fails on the pre-fix code: Larger then gets
-    /// the same 0 as no trait and the results are always equal.
     #[test]
-    fn larger_core_gets_the_plus_two_core_heat_modifier() {
-        let settings = test_settings();
-        let larger = vec![CelestialBodySpecialTrait::UnusualCore(
+    fn a_larger_core_is_hotter() {
+        let core_heats =
+            |special_traits: &[CelestialBodySpecialTrait]| -> Vec<CelestialBodyCoreHeat> {
+                with_ordinary_world(Vec::new(), |basics| {
+                    (0..50)
+                        .map(|id| {
+                            let small_world = WorldBasics {
+                                id,
+                                size: CelestialBodySize::Small,
+                                density: 4.0,
+                                ..*basics
+                            };
+                            generate_core_heat(
+                                &small_world,
+                                CelestialBodyWorldType::Rock,
+                                special_traits,
+                            )
+                        })
+                        .collect()
+                })
+            };
+
+        let ordinary = core_heats(&[]);
+        let larger = core_heats(&[CelestialBodySpecialTrait::UnusualCore(
             TelluricCoreDifference::Larger,
-        )];
-        let no_core_trait: Vec<CelestialBodySpecialTrait> = Vec::new();
-        let heat = |orbital_point_id: u32, traits: &Vec<CelestialBodySpecialTrait>| {
-            WorldGenerator::generate_core_heat(
-                test_coord(),
-                0,
-                1,
-                4.0, // star age: -1
-                orbital_point_id,
-                &Orbit {
-                    eccentricity: 0.05, // 0
-                    rotation: 1.0,      // +1
-                    ..Default::default()
-                },
-                CelestialBodySize::Small,       // -2
-                4.0,                            // density: 0
-                TelluricBodyComposition::Rocky, // 0
-                CelestialBodyWorldType::Rock,
-                traits,
-                0, // tidal heating: 0
-                &settings,
-                1.0, // distance from star: 0
-            )
-        };
+        )]);
 
-        let mut strictly_hotter = 0;
-        for orbital_point_id in 1..=12 {
-            let with_larger = core_heat_ordinal(heat(orbital_point_id, &larger));
-            let baseline = core_heat_ordinal(heat(orbital_point_id, &no_core_trait));
-            assert!(
-                with_larger >= baseline,
-                "a Larger core must never cool the roll: point {orbital_point_id} \
-                 gave {with_larger} < {baseline}"
-            );
-            if with_larger > baseline {
-                strictly_hotter += 1;
-            }
-        }
-        assert!(
-            strictly_hotter > 0,
-            "the Larger-core +2 arm never fired across 12 seeds — the arm is dead"
-        );
+        assert!(larger.iter().zip(&ordinary).all(|(l, o)| l >= o));
+        assert!(larger.iter().zip(&ordinary).any(|(l, o)| l > o));
     }
 
-    /// A star-trait Water `Absence` (`can_have_water = false`) must not be
-    /// overridden by high tidal heating. Fails on the pre-fix code:
-    /// `(can_have_water && core) || tidal_heating >= 5` was true from the tidal
-    /// term alone. For an Ice world the chance roll is `roll(1, 1, 0) == 1`,
-    /// always true, so this is fully deterministic.
     #[test]
-    fn water_absence_blocks_subsurface_oceans_even_with_tidal_heating() {
-        let settings = test_settings();
-        let water_absence = vec![StarPeculiarity::UnusualElementPresence((
+    fn tides_only_melt_an_ocean_under_the_ice_if_there_is_water() {
+        let has_subsurface_ocean = |star_traits| {
+            with_ordinary_world(star_traits, |basics| {
+                let kneaded_world = WorldBasics {
+                    tidal_heating: 5,
+                    density: 3.0,
+                    ..*basics
+                };
+                let mut special_traits = Vec::new();
+                compute_subsurface_oceans(
+                    &kneaded_world,
+                    CelestialBodyWorldType::Ice,
+                    CelestialBodyCoreHeat::FrozenCore,
+                    &mut special_traits,
+                );
+                special_traits.contains(&CelestialBodySpecialTrait::SubSurfaceOceans(
+                    ChemicalComponent::Water,
+                ))
+            })
+        };
+        let no_water = StarPeculiarity::UnusualElementPresence((
             ChemicalComponent::Water,
             ElementPresenceOccurrence::Absence,
-        ))];
+        ));
 
-        let mut special_traits = Vec::new();
-        WorldGenerator::compute_subsurface_oceans(
-            test_coord(),
-            0,
-            1,
-            &water_absence,
-            7,
-            &settings,
-            &mut special_traits,
-            CelestialBodyWorldType::Ice,
-            CelestialBodyCoreHeat::FrozenCore,
-            5, // tidal heating >= 5 must NOT override the Absence
-            3.0,
-        );
-        assert!(
-            !special_traits
-                .iter()
-                .any(|t| matches!(t, CelestialBodySpecialTrait::SubSurfaceOceans(_))),
-            "tidal heating overrode a star-trait Water Absence: {special_traits:?}"
-        );
-
-        // Control: without the Absence, the same world does get its ocean.
-        let mut control_traits = Vec::new();
-        WorldGenerator::compute_subsurface_oceans(
-            test_coord(),
-            0,
-            1,
-            &Vec::new(),
-            7,
-            &settings,
-            &mut control_traits,
-            CelestialBodyWorldType::Ice,
-            CelestialBodyCoreHeat::FrozenCore,
-            5,
-            3.0,
-        );
-        assert!(
-            control_traits
-                .iter()
-                .any(|t| matches!(t, CelestialBodySpecialTrait::SubSurfaceOceans(_))),
-            "control failed: tidal heating alone should allow the subsurface ocean"
-        );
+        assert!(has_subsurface_ocean(Vec::new()));
+        assert!(!has_subsurface_ocean(vec![no_water]));
     }
 
-    /// In the "oceans aren't primarily made of water" humidity arm, the
-    /// ocean term must use `ocean_humidity` (it used `ice_humidity`). Fails on
-    /// the pre-fix code: at 300K ocean is 75.0 and ice is 57.5, so the expected
-    /// value only matches once the right term is used. The test replays the
-    /// exact roll sequence of the arm (land roll, then ocean-water percentage,
-    /// then ice-water percentage) — a regression pin on a direct unit call with
-    /// synthetic inputs.
+    /// Other liquids than water still hold a little water, which evaporates like that of an ocean
+    /// and not like ice.
     #[test]
-    #[allow(clippy::cast_precision_loss)] // mirrors the generator's own roll scaling
-    fn humidity_ocean_term_uses_ocean_humidity_not_ice_humidity() {
-        let settings = test_settings();
-        let (coord, system_index, star_id, orbital_point_id) = (test_coord(), 0, 1, 7);
-        let result = WorldGenerator::generate_relative_humidity(
-            coord,
-            system_index,
-            star_id,
-            orbital_point_id,
-            &settings,
-            300, // ocean_humidity = 75.0, ice_humidity = 57.5
-            &Vec::new(),
-            false, // no water...
-            true,  // ...but something else can be liquid
-            50.0,
-            1.0,
-            20.0, // cryosphere > 0.01, so the first arm is skipped
-            30.0, // land area percentage
-        );
+    fn oceans_of_other_liquids_are_as_humid_as_their_share_of_water() {
+        with_ordinary_world(Vec::new(), |basics| {
+            let (hydrosphere, atmospheric_pressure, cryosphere, land) = (50.0, 1.0, 20.0, 30.0);
+            let humidity = generate_relative_humidity(
+                basics,
+                300,
+                false,
+                true,
+                hydrosphere,
+                atmospheric_pressure,
+                cryosphere,
+                land,
+            );
 
-        let mut rng = SeededDiceRoller::new(
-            &settings.seed,
-            &format!("sys_{coord}_{system_index}_str_{star_id}_bdy{orbital_point_id}_hmdt"),
-        );
-        let land_humidity = (rng.roll(1, 15000, -10000) as f32 / 10000.0).clamp(0.0, 10.0);
-        let ocean_water_percentage = (rng.roll(1, 1000, -500) as f32 / 100.0).max(0.0);
-        let ice_water_percentage = rng.roll(1, 1000, 0) as f32 / 100.0;
-        let expected = ((ocean_water_percentage / 100.0) * 75.0)
-            + ((ice_water_percentage / 100.0) * 57.5)
-            + (30.0_f32 / 100.0) * land_humidity;
+            let mut rng = basics.dice("hmdt");
+            let land_humidity = (rng.roll(1, 15000, -10000) as f32 / 10000.0).clamp(0.0, 10.0);
+            let water_in_oceans = (rng.roll(1, 1000, -500) as f32 / 100.0).max(0.0);
+            let water_in_ice = rng.roll(1, 1000, 0) as f32 / 100.0;
+            // At 300 K, the air above an ocean has a humidity of 75 %, above ice of 57.5 %.
+            let expected = water_in_oceans / 100.0 * 75.0
+                + water_in_ice / 100.0 * 57.5
+                + land / 100.0 * land_humidity;
 
-        assert!(
-            (result - expected).abs() < 1e-4,
-            "the ocean term should use ocean_humidity (75.0 at 300K): expected \
-             {expected}, got {result}"
-        );
+            assert!((humidity - expected).abs() < 1e-4, "{humidity}, {expected}");
+        });
     }
 
     #[test]
     fn jungles_and_tropical_worlds_need_a_fairly_high_humidity() {
         let climate = |humidity, hydrosphere, cryosphere, life_level| {
-            WorldGenerator::generate_climate(
-                test_coord(),
-                0,
-                &test_settings(),
+            generate_climate(
                 300,
                 CelestialBodyWorldType::Terrestrial,
                 false,
@@ -4228,25 +3869,22 @@ mod tests {
 
     /// The humidity of 200 worlds of 300 K that only differ by their dice.
     fn humidities(is_there_water: bool, hydrosphere: f32, cryosphere: f32, land: f32) -> Vec<f32> {
-        (0..200)
-            .map(|orbital_point_id| {
-                WorldGenerator::generate_relative_humidity(
-                    test_coord(),
-                    0,
-                    1,
-                    orbital_point_id,
-                    &test_settings(),
-                    300,
-                    &Vec::new(),
-                    is_there_water,
-                    !is_there_water,
-                    hydrosphere,
-                    1.0,
-                    cryosphere,
-                    land,
-                )
-            })
-            .collect()
+        with_ordinary_world(Vec::new(), |basics| {
+            (0..200)
+                .map(|id| {
+                    generate_relative_humidity(
+                        &WorldBasics { id, ..*basics },
+                        300,
+                        is_there_water,
+                        !is_there_water,
+                        hydrosphere,
+                        1.0,
+                        cryosphere,
+                        land,
+                    )
+                })
+                .collect()
+        })
     }
 
     #[test]
@@ -4293,25 +3931,21 @@ mod tests {
     #[test]
     fn more_volcanism_means_more_tectonics() {
         let average_tectonics = |volcanism| {
-            let total: f32 = (0..200)
-                .map(|orbital_point_id| {
-                    WorldGenerator::generate_tectonic_activity(
-                        &test_coord(),
-                        &0,
-                        &1,
-                        &orbital_point_id,
-                        &Vec::new(),
-                        &test_settings(),
-                        CelestialBodySize::Standard,
-                        CelestialBodyWorldType::Rock,
-                        &Vec::new(),
-                        CelestialBodyCoreHeat::ActiveCore,
-                        50.0,
-                        volcanism,
-                    )
-                })
-                .sum();
-            total / 200.0
+            with_ordinary_world(Vec::new(), |basics| {
+                let total: f32 = (0..200)
+                    .map(|id| {
+                        generate_tectonic_activity(
+                            &WorldBasics { id, ..*basics },
+                            CelestialBodyWorldType::Rock,
+                            &[],
+                            CelestialBodyCoreHeat::ActiveCore,
+                            50.0,
+                            volcanism,
+                        )
+                    })
+                    .sum();
+                total / 200.0
+            })
         };
 
         let averages = [0.0, 2.0, 10.0, 30.0, 60.0].map(average_tectonics);
@@ -4322,50 +3956,28 @@ mod tests {
     #[test]
     fn fast_worlds_have_hotter_cores_and_stronger_fields() {
         let count_strong_fields_and_intense_cores = |rotation| {
-            let own_orbit = Orbit {
+            let own_orbit = &Orbit {
                 rotation,
                 ..Default::default()
             };
-            let settings = test_settings();
-            let strong_fields = (0..200)
-                .map(|orbital_point_id| {
-                    WorldGenerator::generate_magnetic_field(
-                        test_coord(),
-                        0,
-                        1,
-                        orbital_point_id,
-                        &own_orbit,
-                        5.5,
-                        CelestialBodySize::Standard,
-                        CelestialBodyCoreHeat::ActiveCore,
-                        &Vec::new(),
-                        &settings,
-                    )
-                })
-                .filter(|field| *field == MagneticFieldStrength::Strong)
-                .count();
-            let intense_cores = (0..200)
-                .map(|orbital_point_id| {
-                    WorldGenerator::generate_core_heat(
-                        test_coord(),
-                        0,
-                        1,
-                        4.5,
-                        orbital_point_id,
-                        &own_orbit,
-                        CelestialBodySize::Standard,
-                        5.5,
-                        TelluricBodyComposition::Rocky,
-                        CelestialBodyWorldType::Rock,
-                        &Vec::new(),
-                        0,
-                        &settings,
-                        1.0,
-                    )
-                })
-                .filter(|heat| *heat == CelestialBodyCoreHeat::IntenseCore)
-                .count();
-            (strong_fields, intense_cores)
+            with_ordinary_world(Vec::new(), |basics| {
+                let worlds = (0..200).map(|id| WorldBasics {
+                    id,
+                    own_orbit,
+                    ..*basics
+                });
+                let core_heat = CelestialBodyCoreHeat::ActiveCore;
+                let strong_fields = worlds
+                    .clone()
+                    .map(|world| generate_magnetic_field(&world, &[], core_heat))
+                    .filter(|field| *field == MagneticFieldStrength::Strong)
+                    .count();
+                let intense_cores = worlds
+                    .map(|world| generate_core_heat(&world, CelestialBodyWorldType::Rock, &[]))
+                    .filter(|heat| *heat == CelestialBodyCoreHeat::IntenseCore)
+                    .count();
+                (strong_fields, intense_cores)
+            })
         };
 
         let fast = count_strong_fields_and_intense_cores(0.25);
