@@ -43,7 +43,7 @@ galaxy.divisions[][][].x 70:97447973 10:6b632c20 24:798d6603 10:dc4e0ed2 13:b524
 galaxy.divisions[][][].y 70:ee2c2885 10:6b632c20 24:d41be618 10:dc4e0ed2 13:b524db63 10:c52fa295 10:66d1ff51 4000:a50e6dbb 19526:bd0ed5e6 10:c327dd35 10:686c156c 29:b8935e0e 14:de5c6a43
 galaxy.divisions[][][].z 70:cb574841 10:60808f30 24:34cb111a 10:6f221bb5 13:b52614ed 10:e17634bb 10:31c44d3a 4000:fac24105 19526:1c87c372 10:dac06576 10:13667d09 29:ccac88d7 14:7a7a1d97
 galaxy.galactic_map_layers[] 7:9aef9851 8:dae2891d 1:9693d5ed 1:01dfca9a 1:b3d14316 1:01dfca9a 1:766a7746 40:4cc965ae 100:3f43a992 1:8fd1f8c9 1:766a7746 2:77bf6a6b 1:fcf39e1d
-galaxy.hexes 7:fea254ba 8:85cc2d6f 1:f5f3f60f 1:8930917a 1:b209ec17 1:1ddbfd31 1:a68f710f 40:c5b04b26 100:643f207b 1:8263ae2f 1:81a81dcc 2:e3da5437 1:c5bcca5f
+galaxy.hexes 7:24db05fb 8:85cc2d6f 1:f5f3f60f 1:8930917a 1:b209ec17 1:1ddbfd31 1:a68f710f 40:fb8a6374 100:f1a10381 1:8263ae2f 1:f31103c8 2:e3da5437 1:c5bcca5f
 galaxy.index 7:1fb2a9a0 8:3ecb496c 1:a1bf5fdf 1:a1bf5fdf 1:a1bf5fdf 1:a1bf5fdf 1:a1bf5fdf 40:bd9a753b 100:1459bef1 1:a1bf5fdf 1:a1bf5fdf 2:195bc09c 1:a1bf5fdf
 galaxy.is_dominant 7:ba835c2b 8:7475b8ad 1:2e61fe9b 1:2e61fe9b 1:6675e023 1:2e61fe9b 1:6675e023 40:dd8e2374 100:5e45b460 1:2e61fe9b 1:2e61fe9b 2:cd63730c 1:2e61fe9b
 galaxy.is_major 7:dc969470 8:42f85b20 1:2e61fe9b 1:6675e023 1:6675e023 1:6675e023 1:6675e023 40:652ec488 100:fffb2ed2 1:6675e023 1:6675e023 2:5cbf206e 1:2e61fe9b
@@ -138,7 +138,7 @@ hex.contents[].all_objects[].object.GaseousBody.details.Gaseous.special_traits[]
 hex.contents[].all_objects[].object.GaseousBody.details.Gaseous.special_traits[].UnusualRotation - - - - - - - 6:acffd884 9:800d25e3 - 421:c74b06b4 - -
 hex.contents[].all_objects[].object.GaseousBody.gravity 6:d8f51b4f - - 1:2a7b2a7b - 1:66cd9dbe 1:e3a06abc 23:5663ca24 26:e9b0ba7e - 1607:69507244 - -
 hex.contents[].all_objects[].object.GaseousBody.mass 6:d77697f4 - - 1:ba732e58 - 1:ef5738db 1:12e85b53 23:88e1f444 26:1ae4ab0f - 1607:f1596f8c - -
-hex.contents[].all_objects[].object.GaseousBody.name 6:1438cc1f - - 1:bc9c9a6b - 1:26ca39f7 1:55121e3c 23:56c04a6e 26:85dd16d9 - 1607:91541b25 - -
+hex.contents[].all_objects[].object.GaseousBody.name 6:0b50345c - - 1:bc9c9a6b - 1:26ca39f7 1:55121e3c 23:b816ea60 26:2dcaba60 - 1607:e4e1bfad - -
 hex.contents[].all_objects[].object.GaseousBody.orbit.average_distance 6:6ef03cf2 - - 1:9c2e6d32 - 1:2bf7727f 1:6f0d4be8 23:fd05c0e4 26:5710b9df - 1607:74c70bac - -
 hex.contents[].all_objects[].object.GaseousBody.orbit.average_distance_from_system_center 6:bedac3fa - - 1:eb92350e - 1:11a31d28 1:20ff660a 23:c7ab771a 26:9b0d6690 - 1607:03ff3a9d - -
 hex.contents[].all_objects[].object.GaseousBody.orbit.axial_tilt 6:5fcf8db7 - - 1:0adc455e - 1:58372eef 1:fbc66c76 23:3fd67d10 26:23da9d9c - 1607:2cb5baa4 - -
@@ -158,7 +158,7 @@ hex.contents[].all_objects[].object.GaseousBody.size 6:539edaf8 - - 1:41c20d7c -
 hex.contents[].all_objects[].object.GaseousBody.stub 6:1e2f67a7 - - 1:e326418f - 1:e326418f 1:e326418f 23:bf3642f7 26:a874c696 - 1607:6f99e4c4 - -
 hex.contents[].all_objects[].object.GaseousBody.tidal_heating 6:b741d96c - - 1:4cd379b9 - 1:4cd379b9 1:4cd379b9 23:d98eb6f4 26:e7ec892d - 1607:b0ef4617 - -
 hex.contents[].all_objects[].object.GaseousDisk.details.Belt.composition - - - - - - - - - - 4:42e0e9df - -
-hex.contents[].all_objects[].object.GaseousDisk.name - - - - - - - - - - 4:c3b6d656 - -
+hex.contents[].all_objects[].object.GaseousDisk.name - - - - - - - - - - 4:661548c6 - -
 hex.contents[].all_objects[].object.GaseousDisk.orbit - - - - - - - - - - 4:56856d10 - -
 hex.contents[].all_objects[].object.GaseousDisk.orbital_point_id - - - - - - - - - - 4:165d5512 - -
 hex.contents[].all_objects[].object.GaseousDisk.stub - - - - - - - - - - 4:b4a118b8 - -
@@ -191,7 +191,7 @@ hex.contents[].all_objects[].object.IcyDisk.details - - - - - - - - 1:99b94e26 -
 hex.contents[].all_objects[].object.IcyDisk.details.Belt.composition 6:9525f957 - - - - - - 13:83471f0a 21:6deed8d5 - 700:64c42616 - -
 hex.contents[].all_objects[].object.IcyDisk.details.Ring.composition - - - - - 1:f87e32d7 - 11:67262c3c 11:168e58f4 - 452:dfcb7550 - -
 hex.contents[].all_objects[].object.IcyDisk.details.Ring.level - - - - - 1:9621a3fe - 11:084b9b4d 11:5f02161f - 452:d5f1399b - -
-hex.contents[].all_objects[].object.IcyDisk.name 6:7b2de673 - - - - 1:803f3553 - 24:df89296f 33:f29afed3 - 1189:4cd9ec0f - -
+hex.contents[].all_objects[].object.IcyDisk.name 6:7b2de673 - - - - 1:803f3553 - 24:bcd2b941 33:c3364aec - 1189:8d76b8a9 - -
 hex.contents[].all_objects[].object.IcyDisk.orbit 6:499d8afe - - - - 1:c4e64e94 - 24:6f8aad29 33:5f89c7d2 - 1189:e5904b13 - -
 hex.contents[].all_objects[].object.IcyDisk.orbital_point_id 6:823577bb - - - - 1:b9115c84 - 24:f105e098 33:8652915e - 1189:deea5c45 - -
 hex.contents[].all_objects[].object.IcyDisk.stub 6:6e2243a8 - - - - 1:478866d0 - 24:efa3c9dc 33:ac71f027 - 1189:7179c832 - -
@@ -265,7 +265,7 @@ hex.contents[].all_objects[].object.TelluricBody.details.Telluric.volcanism 10:a
 hex.contents[].all_objects[].object.TelluricBody.details.Telluric.world_type 10:91a00db5 8:fd05bee8 - 1:2808cab8 - 14:7cfb14f8 1:79f26012 518:566b0c6b 532:a3c5aee7 - 14385:4e5b456d - -
 hex.contents[].all_objects[].object.TelluricBody.gravity 10:63d02fa7 8:3a7f0c53 - 1:106df1fa - 14:13f33714 1:056a089e 518:4b4a65f0 532:923adea8 - 14385:efcfd79c - -
 hex.contents[].all_objects[].object.TelluricBody.mass 10:0b2f2d4c 8:ca4d2bb4 - 1:c27e8eaa - 14:1bf37b36 1:1683f0d0 518:e0c73da1 532:0322df28 - 14385:f70a4703 - -
-hex.contents[].all_objects[].object.TelluricBody.name 10:79ee721c 8:52a5ebf2 - 1:4d420267 - 14:9525f39d 1:f9d05c84 518:e13eab7c 532:9228d825 - 14385:5b9305f8 - -
+hex.contents[].all_objects[].object.TelluricBody.name 10:79ee721c 8:52a5ebf2 - 1:4d420267 - 14:9525f39d 1:f9d05c84 518:08b3d889 532:3e3a8223 - 14385:04d245c3 - -
 hex.contents[].all_objects[].object.TelluricBody.orbit.average_distance 10:1812f7dc 8:67a48fc8 - 1:f1e69d80 - 14:c23251db 1:3d5608f7 518:7ae30ccf 532:9fb02599 - 14385:4fd76569 - -
 hex.contents[].all_objects[].object.TelluricBody.orbit.average_distance_from_system_center 10:b123e482 8:12d1cdd5 - 1:77e6749f - 14:7889177d 1:44891d21 518:8a4182f8 532:ceda7c50 - 14385:62bfac7d - -
 hex.contents[].all_objects[].object.TelluricBody.orbit.axial_tilt 10:e0739d11 8:a51154f6 - 1:99b41d86 - 14:69610cf8 1:59336314 518:dd52e921 532:f01159b7 - 14385:a6a512aa - -
@@ -287,7 +287,7 @@ hex.contents[].all_objects[].object.TelluricBody.tidal_heating 10:4757e56b 8:d43
 hex.contents[].all_objects[].object.TelluricDisk.details.Belt.composition 2:f3a5a206 1:82dbef01 - 1:d539bbc0 - 1:9869ac76 - 51:141c1453 49:f480f6c1 - 894:b17ec501 - -
 hex.contents[].all_objects[].object.TelluricDisk.details.Ring.composition 6:b9e28625 - - - - - 1:e18535a6 18:cfc9650c 26:31d83eb2 - 1540:f70255c8 - -
 hex.contents[].all_objects[].object.TelluricDisk.details.Ring.level 6:135177f4 - - - - - 1:b432a9c0 18:0fc55a30 26:562f4612 - 1540:b6e9ce4d - -
-hex.contents[].all_objects[].object.TelluricDisk.name 8:be1a3024 1:ecba2dc6 - 1:07d5a35f - 1:d8be8f0e 1:8665da43 69:ced09a3b 75:10733980 - 2434:ca400669 - -
+hex.contents[].all_objects[].object.TelluricDisk.name 8:e33faa8f 1:ecba2dc6 - 1:07d5a35f - 1:d8be8f0e 1:8665da43 69:614aecaf 75:4bdeb743 - 2434:5f704944 - -
 hex.contents[].all_objects[].object.TelluricDisk.orbit 6:5d268d2c - - - - - 1:722f7771 18:d8d46dbf 26:7d14efb6 - 1540:a0f962e7 - -
 hex.contents[].all_objects[].object.TelluricDisk.orbit.average_distance 2:dc7a2bb7 1:4e42544e - 1:214bce8c - 1:8e95a3c1 - 51:4b1f25c7 49:4035079b - 894:548d4e52 - -
 hex.contents[].all_objects[].object.TelluricDisk.orbit.average_distance_from_system_center 2:dc7a2bb7 1:3b013e7b - 1:214bce8c - 1:8e95a3c1 - 51:1ad57336 49:0920a3da - 894:0dfb5371 - -

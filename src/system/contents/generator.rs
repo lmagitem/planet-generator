@@ -735,6 +735,9 @@ fn place_body_stubs(
                     }
                 }
             } else {
+                // The first gas giant is already there. It counts, as it does in `replace_stubs`:
+                // the names of the bodies depend on this number.
+                populated_orbit_index += 1;
                 debug!(
                     "Skipping orbit n°{}, nextId is: {}, distance: {}au",
                     possible_orbit_index, next_id, orbit.average_distance

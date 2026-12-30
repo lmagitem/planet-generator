@@ -1,6 +1,7 @@
 //! Checks the rules that every generated system must follow, whatever its seed.
 
 use planet_generator::prelude::*;
+use std::collections::HashSet;
 use std::rc::Rc;
 
 /// Seeds of the galaxies in which the systems are looked for.
@@ -164,6 +165,26 @@ fn every_world_has_a_size_and_a_mass() {
                 body.blackbody_temperature
             );
             assert!(body.blackbody_temperature >= 3, "{} is too cold", body.name);
+        }
+    });
+}
+
+#[test]
+fn every_name_is_given_once_in_a_system() {
+    for_each_system(|system| {
+        let mut names = HashSet::new();
+        for point in &system.all_objects {
+            let name = match &point.object {
+                AstronomicalObject::Star(star) => &star.name,
+                AstronomicalObject::TelluricBody(body)
+                | AstronomicalObject::IcyBody(body)
+                | AstronomicalObject::GaseousBody(body) => &body.name,
+                AstronomicalObject::TelluricDisk(disk)
+                | AstronomicalObject::IcyDisk(disk)
+                | AstronomicalObject::GaseousDisk(disk) => &disk.name,
+                _ => continue,
+            };
+            assert!(names.insert(name), "{name} is there twice");
         }
     });
 }
