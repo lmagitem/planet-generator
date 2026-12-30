@@ -31,8 +31,8 @@ pub(crate) const PAINTABLE_REGIONS: [GalacticRegion; 15] = [
     GalacticRegion::Exile,
 ];
 
-/// The default maps. Each is drawn at its first use, and later galaxies get a copy of the drawing. It stays
-/// [None] if drawing it gives a warning: every galaxy then draws the map itself and reports the warning.
+/// The default maps, each with its regions. Drawing a map is slow, so galaxies share the result of the first drawing.
+/// It is [None] for a map that can't be drawn without a warning, as each galaxy must report that warning itself.
 static DEFAULT_GRIDS: [(&str, OnceLock<Option<RegionGrid>>); 4] = [
     (DEFAULT_REGION_MAP_SPIRAL, OnceLock::new()),
     (DEFAULT_REGION_MAP_LENTICULAR, OnceLock::new()),
@@ -81,7 +81,7 @@ impl GalacticRegionMap {
     }
 }
 
-/// Returns a copy of the drawing if the SVG is one of the default maps.
+/// Returns the shared regions of a default map, or [None] if the SVG is another map.
 fn copy_default_grid(svg: &str) -> Option<RegionGrid> {
     let (_, grid) = DEFAULT_GRIDS.iter().find(|(default, _)| *default == svg)?;
     grid.get_or_init(|| {
@@ -92,7 +92,7 @@ fn copy_default_grid(svg: &str) -> Option<RegionGrid> {
     .clone()
 }
 
-/// Parses and rasterizes one SVG layer. Returns [None], with a warning, if it fails to parse.
+/// Turns one SVG layer into a grid of regions. Returns [None], with a warning, if it can't be drawn.
 fn draw_layer(svg: &str, layer_index: usize, diagnostics: &mut Diagnostics) -> Option<RegionGrid> {
     match resvg::usvg::Tree::from_str(svg, &resvg::usvg::Options::default()) {
         Ok(tree) => rasterize_layer(&tree, layer_index, diagnostics),

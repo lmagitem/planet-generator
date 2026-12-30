@@ -1,4 +1,5 @@
-//! What can set a rocky, metallic or icy body apart from others of its size.
+//! The peculiarities of rocky, metallic and icy bodies, such as a slow rotation, an extreme axial tilt or flat
+//! terrain. The size of a body decides how likely each of them is.
 
 use crate::system::celestial_body::traits::types::{
     TelluricAxialTiltDifference, TelluricCoreDifference, TelluricGeologicActivity,
@@ -19,9 +20,9 @@ use Peculiarity::{Density, MagneticField, Trait};
 #[derive(Clone, Copy)]
 enum Peculiarity {
     Trait(CelestialBodySpecialTrait),
-    /// An unusual magnetic field. Another roll tells how it differs.
+    /// A magnetic field that is weaker or stronger than usual.
     MagneticField,
-    /// A body less dense or denser than others, by this much.
+    /// How much denser than usual the body is, in g/cm³. Negative if it is less dense.
     Density(f64),
 }
 
@@ -55,8 +56,8 @@ const VARIED_TERRAIN: Peculiarity =
 const LESS_DENSE: Peculiarity = Density(-1.0);
 const DENSER: Peculiarity = Density(1.0);
 
-/// The highest roll that gives each peculiarity, in ascending order. A roll skips the traits of a
-/// kind that the body already has, and takes the next line that is left.
+/// The possible peculiarities, each with the highest roll out of 120 that gives it. Rolls above the last line leave
+/// the body ordinary. If the body already has a trait of the same kind, the next line is used instead.
 type PeculiarityTable = [(i64, Peculiarity)];
 
 const LARGE_OR_BIGGER: &PeculiarityTable = &[
@@ -94,7 +95,7 @@ const STANDARD_OR_SMALL: &PeculiarityTable = &[
     (76, MagneticField),
     (81, LESS_DENSE),
     (86, DENSER),
-    // Never given: the line above takes the same rolls.
+    // TODO: Can't be rolled, denser bodies already take everything up to 86.
     (86, FLAT_TERRAIN),
     (98, EQUATORIAL_RIDGE),
     (99, VARIED_TERRAIN),
@@ -129,12 +130,12 @@ const PUNY: &PeculiarityTable = &[
     (59, LESS_DENSE),
     (64, DENSER),
     (69, FLAT_TERRAIN),
-    // Never given: its limit is below the one of the line above.
+    // TODO: Can't be rolled, flat terrain already takes everything up to 69.
     (68, VARIED_TERRAIN),
 ];
 
-/// Rolls the peculiarities of a body, if it gets any: adds its special traits and moves the range
-/// of its possible densities.
+/// Rolls the peculiarities of a body. Most become special traits, but an unusual density shifts the range of its
+/// possible densities instead.
 pub(crate) fn generate_peculiarities(
     ctx: &StarGenContext,
     body_id: u32,
@@ -181,7 +182,7 @@ fn roll_peculiarities(
     let mut rolls_again = true;
     while rolls_again {
         let mut roll = rng.roll(1, 121, 0);
-        // A 121 becomes a roll of 1 to 120, followed by one more round.
+        // Each 121 grants one more roll, so a few bodies have several peculiarities.
         rolls_again = roll > 120;
         if rolls_again {
             roll = rng.roll(1, 120, 0);
@@ -211,7 +212,7 @@ fn find_peculiarity(
         .map(|(_, peculiarity)| *peculiarity)
 }
 
-/// Whether the body already has a trait of the same kind, such as another unusual rotation.
+/// Whether the body already has a trait of the same kind: it can't turn both slower and faster than usual.
 fn is_taken(peculiarity: Peculiarity, special_traits: &[CelestialBodySpecialTrait]) -> bool {
     match peculiarity {
         Trait(new) => special_traits
