@@ -147,3 +147,23 @@ fn only_retrograde_worlds_turn_backwards() {
         }
     });
 }
+
+#[test]
+fn every_world_has_a_size_and_a_mass() {
+    for_each_system(|system| {
+        for point in &system.all_objects {
+            let Some((body, _)) = get_body(point) else {
+                continue;
+            };
+            assert!(
+                body.radius > 0.0 && body.mass > 0.0 && body.gravity > 0.0,
+                "{} has a radius of {} and a mass of {} at {} K",
+                body.name,
+                body.radius,
+                body.mass,
+                body.blackbody_temperature
+            );
+            assert!(body.blackbody_temperature >= 3, "{} is too cold", body.name);
+        }
+    });
+}

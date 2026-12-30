@@ -28,6 +28,7 @@ use crate::system::contents::elements::ChemicalComponent;
 use crate::system::contents::elements::ChemicalComponentPresence;
 use crate::system::contents::elements::ElementPresenceOccurrence;
 use crate::system::contents::elements::MOST_COMMON_ELEMENTS;
+use crate::system::contents::utils::SPACE_TEMPERATURE;
 use crate::system::contents::zones::get_orbit_with_updated_zone;
 use crate::system::orbital_point::types::AstronomicalObject;
 use crate::system::orbital_point::types::Orbit;
@@ -3136,8 +3137,9 @@ impl WorldGenerator {
         } else {
             0.16 + 92.0 * 0.0202 + (0.001 * (atmospheric_pressure - 92.0))
         };
-        (blackbody_temperature as f32 * (absorption_factor * (1.0 + greenhouse_factor))).max(0.0)
-            as u32
+        let adjusted =
+            blackbody_temperature as f32 * (absorption_factor * (1.0 + greenhouse_factor));
+        (adjusted as u32).max(SPACE_TEMPERATURE)
     }
 
     fn generate_volcanism(
