@@ -175,7 +175,7 @@ fn generate_orbits_and_bodies(
             all_zones,
             &star_orbital_point,
             star,
-            &mut reference_orbit_radius,
+            reference_orbit_radius,
         );
         star_orbital_point.orbits.append(&mut new_orbits);
 
@@ -279,12 +279,13 @@ fn generate_reference_orbit_radius(
     reference_orbit_radius
 }
 
+/// Generates the orbits on both sides of the reference one, which isn't part of the result.
 fn generate_orbits(
     ctx: &SystemGenContext,
     all_zones: &[StarZone],
     star_orbital_point: &OrbitalPoint,
     star: &Star,
-    reference_orbit_radius: &mut f64,
+    reference_orbit_radius: f64,
 ) -> Vec<Orbit> {
     let mut rng = ctx.with_step(&ctx.settings.seed, |step| {
         let _ = write!(
@@ -294,7 +295,6 @@ fn generate_orbits(
         );
     });
     let mut orbits = vec![];
-    let mut last_orbit = &mut *reference_orbit_radius;
     let star_id = star_orbital_point.id;
     let star_orbit = star.orbit.clone().unwrap_or_default();
     generate_inner_orbits(
@@ -303,16 +303,15 @@ fn generate_orbits(
         star_id,
         &star_orbit,
         &mut rng,
-        &mut last_orbit,
+        reference_orbit_radius,
     );
-    last_orbit = &mut *reference_orbit_radius;
     generate_outer_orbits(
         all_zones,
         &mut orbits,
         star_id,
         &star_orbit,
         &mut rng,
-        &mut last_orbit,
+        reference_orbit_radius,
     );
     orbits
 }
@@ -323,19 +322,20 @@ fn generate_inner_orbits(
     star_id: u32,
     star_orbit: &Orbit,
     rng: &mut SeededDiceRoller,
-    last_orbit: &mut f64,
+    reference_orbit_radius: f64,
 ) {
+    let mut last_orbit = reference_orbit_radius;
     let mut inner_orbits_done = false;
     while !inner_orbits_done {
         let multiplier = get_orbit_multiplier(rng);
-        let mut next_orbit = *last_orbit / multiplier;
-        if *last_orbit - next_orbit < 0.15 {
-            next_orbit = *last_orbit - 0.15 + rng.roll(1, 301, -151) as f64 / 10000.0;
+        let mut next_orbit = last_orbit / multiplier;
+        if last_orbit - next_orbit < 0.15 {
+            next_orbit = last_orbit - 0.15 + rng.roll(1, 301, -151) as f64 / 10000.0;
         }
         if next_orbit <= 0.0 {
             break;
         }
-        *last_orbit = next_orbit;
+        last_orbit = next_orbit;
 
         let next_orbit_from_center = next_orbit + star_orbit.average_distance_from_system_center;
         place_orbit_if_possible(
@@ -379,13 +379,14 @@ fn generate_outer_orbits(
     star_id: u32,
     star_orbit: &Orbit,
     rng: &mut SeededDiceRoller,
-    last_orbit: &mut f64,
+    reference_orbit_radius: f64,
 ) {
+    let mut last_orbit = reference_orbit_radius;
     let mut outer_orbits_done = false;
     while !outer_orbits_done {
         let multiplier = get_orbit_multiplier(rng);
-        let next_orbit = *last_orbit * multiplier;
-        *last_orbit = next_orbit;
+        let next_orbit = last_orbit * multiplier;
+        last_orbit = next_orbit;
 
         let next_orbit_from_center = next_orbit + star_orbit.average_distance_from_system_center;
         place_orbit_if_possible(
