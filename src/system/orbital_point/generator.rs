@@ -521,7 +521,8 @@ fn generate_rotation_period(
                 rotation = rng.roll(1, 6, 0) as f32 * 100.0
             }
             if slow_roll > 6 {
-                rotation += rng.roll(1, 101, -1) as f32 - 50.0;
+                // Up to half a day more or less, so that not all slow worlds turn in whole days.
+                rotation += (rng.roll(1, 101, -1) as f32 - 50.0) / 100.0;
             }
         }
 

@@ -8,6 +8,23 @@ const SEEDS: [&str; 4] = ["rules-0", "rules-1", "rules-2", "rules-3"];
 /// Fewer systems than this wouldn't say much about a rule.
 const MINIMUM_SYSTEMS: usize = 2_000;
 
+/// The planet or moon at the given place, if there is one, with its peculiarities.
+fn get_body(point: &OrbitalPoint) -> Option<(&CelestialBody, &[CelestialBodySpecialTrait])> {
+    let (AstronomicalObject::TelluricBody(body)
+    | AstronomicalObject::IcyBody(body)
+    | AstronomicalObject::GaseousBody(body)) = &point.object
+    else {
+        return None;
+    };
+    let special_traits = match &body.details {
+        CelestialBodyDetails::Telluric(details) => &details.special_traits,
+        CelestialBodyDetails::Icy(details) => &details.special_traits,
+        CelestialBodyDetails::Gaseous(details) => &details.special_traits,
+        CelestialBodyDetails::Cloud(_) => return None,
+    };
+    Some((body, special_traits))
+}
+
 /// Calls the given function for each system of a few crowded places.
 fn for_each_system(mut check: impl FnMut(&StarSystem)) {
     let mut systems = 0;
@@ -103,4 +120,30 @@ fn gas_giants_only_keep_their_distance_from_each_other() {
         }
     });
     assert!(giants_close_to_another_planet > 0);
+}
+
+/// A negative rotation stands for a world that turns backwards. Ice giants are left out: they are
+/// always stored without any peculiarity.
+#[test]
+fn only_retrograde_worlds_turn_backwards() {
+    let retrograde =
+        CelestialBodySpecialTrait::UnusualRotation(TelluricRotationDifference::Retrograde);
+    for_each_system(|system| {
+        for point in &system.all_objects {
+            let (Some((body, special_traits)), Some(orbit)) = (get_body(point), &point.own_orbit)
+            else {
+                continue;
+            };
+            if matches!(body.details, CelestialBodyDetails::Icy(_)) {
+                continue;
+            }
+            assert_eq!(
+                orbit.rotation < 0.0,
+                special_traits.contains(&retrograde),
+                "{} turns in {} days and is {special_traits:?}",
+                body.name,
+                orbit.rotation
+            );
+        }
+    });
 }
