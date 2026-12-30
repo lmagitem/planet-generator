@@ -547,7 +547,7 @@ fn generate_mass(
         .ok()
         .flatten()
         .unwrap_or(fallback);
-    rng.gen_f64() % (range.1 - range.0) + range.0
+    range.0 + rng.gen_f64() * (range.1 - range.0)
 }
 
 fn adjust_mass_to_population(mass: f64, population: StellarEvolution) -> f64 {
@@ -1109,6 +1109,37 @@ mod tests {
         };
         let mass = generate_mass(0, 0, SpaceCoordinates::default(), "seed", &settings);
         assert!((BROWN_DWARF_MIN_MASS..RED_DWARF_POP_HYPERDWARF_MIN_MASS).contains(&mass));
+    }
+
+    #[test]
+    fn masses_fill_the_whole_range_of_their_star_class() {
+        let settings = StarSettings {
+            brown_dwarf_gen_chance: 0,
+            red_dwarf_one_gen_chance: 0,
+            red_dwarf_two_gen_chance: 0,
+            red_dwarf_three_gen_chance: 0,
+            red_dwarf_four_gen_chance: 0,
+            red_dwarf_five_gen_chance: 0,
+            orange_dwarf_gen_chance: 0,
+            yellow_dwarf_gen_chance: 0,
+            white_star_gen_chance: 0,
+            blue_star_one_gen_chance: 0,
+            blue_star_two_gen_chance: 1,
+            blue_star_three_gen_chance: 0,
+            violet_star_one_gen_chance: 0,
+            violet_star_two_gen_chance: 0,
+            violet_star_three_gen_chance: 0,
+            ..Default::default()
+        };
+        let masses: Vec<f64> = (0..200)
+            .map(|index| generate_mass(index, 0, SpaceCoordinates::default(), "seed", &settings))
+            .collect();
+
+        assert!(masses
+            .iter()
+            .all(|m| (BLUE_GIANT_MIN_MASS..=20.0).contains(m)));
+        assert!(masses.iter().any(|m| *m < 9.0));
+        assert!(masses.iter().any(|m| *m > 19.0));
     }
 
     #[test]

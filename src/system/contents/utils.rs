@@ -3,6 +3,9 @@ use crate::utils::conversion::ConversionUtils;
 #[cfg(test)]
 use super::elements::ChemicalComponent;
 
+/// The temperature of space itself, in Kelvin. Nothing that is only lit by a star gets colder.
+pub(crate) const SPACE_TEMPERATURE: u32 = 3;
+
 /// Returns a value in Kelvin
 pub(crate) fn calculate_blackbody_temperature(luminosity: f32, orbital_radius: f64) -> u32 {
     if orbital_radius <= 0.0 {
@@ -13,7 +16,7 @@ pub(crate) fn calculate_blackbody_temperature(luminosity: f32, orbital_radius: f
     }
 
     let b = 278.0 * ((luminosity as f64).powf(0.25)) / (orbital_radius).sqrt();
-    b.round() as u32
+    (b.round() as u32).max(SPACE_TEMPERATURE)
 }
 
 /// Returns a value in Astronomical Units.
@@ -143,6 +146,16 @@ mod tests {
 
     fn within_error_margin(calculated: f64, expected: f64) -> bool {
         (calculated / expected - 1.0).abs() <= ERROR_MARGIN
+    }
+
+    #[test]
+    fn distant_bodies_are_never_colder_than_space() {
+        assert_eq!(calculate_blackbody_temperature(1.0, 1.0), 278);
+        assert_eq!(
+            calculate_blackbody_temperature(1e-9, 50.0),
+            SPACE_TEMPERATURE
+        );
+        assert_eq!(calculate_blackbody_temperature(0.0, 1.0), SPACE_TEMPERATURE);
     }
 
     #[test]

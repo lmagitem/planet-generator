@@ -857,8 +857,7 @@ fn generate_distance_between_stars(
     let range = rng
         .get_result(&table)
         .unwrap_or(table.possible_results[0].result);
-    let generated = rng.gen_f64() % (range.1 - range.0) + range.0;
-    generated
+    range.0 + rng.gen_f64() * (range.1 - range.0)
 }
 
 /// Finds where the barycentre between two stars or centers of mass is.
@@ -951,5 +950,35 @@ mod tests {
         assert!(orbit2.min_separation <= orbit2.average_distance);
         assert!(orbit2.max_separation >= orbit2.average_distance);
         Ok(())
+    }
+
+    #[test]
+    fn distances_between_stars_fill_their_whole_range() {
+        let settings = GenerationSettings {
+            seed: Rc::from("distances-between-stars"),
+            ..Default::default()
+        };
+        let mut diagnostics = Diagnostics::default();
+        let universe = Universe::generate(&settings, &mut diagnostics);
+        let neighborhood = GalacticNeighborhood::generate(universe, &settings, &mut diagnostics);
+        let galaxy = Galaxy::generate(neighborhood, 0, &settings);
+
+        // With a minimum of 30 AU, the closest stars are 60 AU apart, and distant ones 180 to 660 AU.
+        let distances: Vec<f64> = (0..200)
+            .map(|index| {
+                generate_distance_between_stars(
+                    index,
+                    0,
+                    30.0,
+                    0,
+                    SpaceCoordinates::default(),
+                    &galaxy,
+                )
+            })
+            .collect();
+
+        assert!(distances.iter().all(|d| (60.0..=660.0).contains(d)));
+        assert!(distances.iter().any(|d| *d > 600.0));
+        assert!(distances.iter().any(|d| (300.0..500.0).contains(d)));
     }
 }

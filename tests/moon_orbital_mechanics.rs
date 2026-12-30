@@ -71,15 +71,21 @@ fn collect_moons(system: &StarSystem, out: &mut Vec<MoonSample>) {
 
 /// Probes a FIXED list of (seed, coord) candidates and aggregates every moon
 /// found in the generated systems. The probe list must stay stable: changing
-/// it re-rolls the cases. As written it collects 17 moons (moonlets of a small
-/// rocky world plus a gas giant's full moon system); the count assertion below
-/// guards against the probe silently degrading to vacuity.
+/// it re-rolls the cases. The count assertion below guards against the probe
+/// silently degrading to vacuity.
 #[test]
 fn moon_orbital_periods_are_computed_against_the_planet_mass() {
     const PROBES: &[(&str, (i64, i64, i64))] = &[
         ("golden-moon-0", (0, 0, 0)),
         ("golden-moon-1", (0, 0, 0)),
         ("golden-moon-2", (0, 0, 0)),
+        ("golden-moon-3", (0, 0, 0)),
+        ("golden-moon-4", (0, 0, 0)),
+        ("golden-moon-5", (0, 0, 0)),
+        ("golden-moon-6", (0, 0, 0)),
+        ("golden-moon-7", (0, 0, 0)),
+        ("golden-moon-8", (0, 0, 0)),
+        ("golden-moon-9", (0, 0, 0)),
     ];
 
     let mut moons = Vec::new();

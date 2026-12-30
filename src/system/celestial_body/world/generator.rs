@@ -28,6 +28,7 @@ use crate::system::contents::elements::ChemicalComponent;
 use crate::system::contents::elements::ChemicalComponentPresence;
 use crate::system::contents::elements::ElementPresenceOccurrence;
 use crate::system::contents::elements::MOST_COMMON_ELEMENTS;
+use crate::system::contents::utils::SPACE_TEMPERATURE;
 use crate::system::contents::zones::get_orbit_with_updated_zone;
 use crate::system::orbital_point::types::AstronomicalObject;
 use crate::system::orbital_point::types::Orbit;
@@ -195,7 +196,6 @@ impl WorldGenerator {
             world_type,
             &special_traits,
             tidal_heating,
-            orbit.clone().unwrap_or_default().rotation,
             settings,
             distance_from_star,
         );
@@ -205,7 +205,7 @@ impl WorldGenerator {
             system_index,
             star_id,
             orbital_point_id,
-            orbit,
+            &own_orbit,
             density,
             size,
             core_heat,
@@ -1567,7 +1567,7 @@ impl WorldGenerator {
                 }
             }
 
-            // If oceans/water, add the component in atmosphere
+            // The liquid of oceans and lakes evaporates into the atmosphere, if the world has one
             let mut surface_volatiles: Vec<(ChemicalComponent, f32)> = Vec::new();
             for special_trait in special_traits.clone() {
                 if let CelestialBodySpecialTrait::Oceans(peculiar_component)
@@ -1585,6 +1585,9 @@ impl WorldGenerator {
                         _ => {}
                     }
                 }
+            }
+            if atmospheric_pressure <= 0.0 {
+                surface_volatiles.clear();
             }
             surface_volatiles.iter().for_each(|entry| {
                 Self::add_gas_as(
@@ -2771,7 +2774,7 @@ impl WorldGenerator {
             };
 
             let land_humidity = if hydrosphere >= 0.01 && is_there_water {
-                (((rng.roll(1, 1000, 0) as f32 / 100.0) + hydrosphere) / 2.0)
+                (((rng.roll(1, 1000, 0) as f32 / 10.0) + hydrosphere) / 2.0)
                     .min(100.0)
                     .max(0.0)
             } else {
@@ -2786,7 +2789,7 @@ impl WorldGenerator {
                     + ((cryosphere / 100.0) * ice_humidity)
                     + (land_area_percentage / 100.0) * land_humidity
             } else if is_there_something_else_than_water || cryosphere <= 0.01 {
-                let ocean_water_percentage = rng.roll(1, 1000, -500) as f32 / 100.0;
+                let ocean_water_percentage = (rng.roll(1, 1000, -500) as f32 / 100.0).max(0.0);
                 let ice_water_percentage = rng.roll(1, 1000, 0) as f32 / 100.0;
 
                 // The sum of relative humidity everywhere, taking into account that oceans aren't primarily made of water, and ice might not be either
@@ -3137,8 +3140,9 @@ impl WorldGenerator {
         } else {
             0.16 + 92.0 * 0.0202 + (0.001 * (atmospheric_pressure - 92.0))
         };
-        (blackbody_temperature as f32 * (absorption_factor * (1.0 + greenhouse_factor))).max(0.0)
-            as u32
+        let adjusted =
+            blackbody_temperature as f32 * (absorption_factor * (1.0 + greenhouse_factor));
+        (adjusted as u32).max(SPACE_TEMPERATURE)
     }
 
     fn generate_volcanism(
@@ -3264,7 +3268,9 @@ impl WorldGenerator {
             -8
         } else if volcanism <= 4.0 {
             -4
-        } else if volcanism > 19.0 && volcanism <= 54.0 {
+        } else if volcanism <= 19.0 {
+            0
+        } else if volcanism <= 54.0 {
             4
         } else {
             8
@@ -3426,7 +3432,7 @@ impl WorldGenerator {
         system_index: u16,
         star_id: u32,
         orbital_point_id: u32,
-        orbit: Option<Orbit>,
+        own_orbit: &Orbit,
         density: f32,
         size: CelestialBodySize,
         core_heat: CelestialBodyCoreHeat,
@@ -3473,18 +3479,7 @@ impl WorldGenerator {
         } else {
             0
         };
-        modifier += {
-            let rotation_speed = orbit.clone().unwrap_or_default().rotation;
-            if rotation_speed <= 0.3 {
-                5
-            } else if rotation_speed <= 0.7 {
-                3
-            } else if rotation_speed <= 1.1 {
-                1
-            } else {
-                0
-            }
-        };
+        modifier += Self::get_rotation_modifier(own_orbit);
         modifier += if density >= 10.0 {
             5
         } else if density >= 7.0 {
@@ -3519,6 +3514,21 @@ impl WorldGenerator {
         magnetic_field
     }
 
+    /// The faster a world turns, the more it stirs its core. The rotation is given in days, and is
+    /// negative for a world that turns backwards.
+    fn get_rotation_modifier(own_orbit: &Orbit) -> i32 {
+        let days_per_turn = own_orbit.rotation.abs();
+        if days_per_turn <= 0.3 {
+            5
+        } else if days_per_turn <= 0.7 {
+            3
+        } else if days_per_turn <= 1.1 {
+            1
+        } else {
+            0
+        }
+    }
+
     fn generate_core_heat(
         coord: SpaceCoordinates,
         system_index: u16,
@@ -3532,7 +3542,6 @@ impl WorldGenerator {
         world_type: CelestialBodyWorldType,
         special_traits: &Vec<CelestialBodySpecialTrait>,
         tidal_heating: u32,
-        rotation_speed: f32,
         settings: &GenerationSettings,
         distance_from_star: f64,
     ) -> CelestialBodyCoreHeat {
@@ -3661,15 +3670,7 @@ impl WorldGenerator {
             } else {
                 -2
             };
-            core_heat_modifier += if rotation_speed <= 0.3 {
-                5
-            } else if rotation_speed <= 0.7 {
-                3
-            } else if rotation_speed <= 1.1 {
-                1
-            } else {
-                0
-            };
+            core_heat_modifier += Self::get_rotation_modifier(own_orbit);
             core_heat_modifier += if own_orbit.eccentricity > 0.3 {
                 2
             } else if own_orbit.eccentricity >= 0.1 {
@@ -4048,6 +4049,7 @@ mod tests {
                 orbital_point_id,
                 &Orbit {
                     eccentricity: 0.05, // 0
+                    rotation: 1.0,      // +1
                     ..Default::default()
                 },
                 CelestialBodySize::Small,       // -2
@@ -4055,8 +4057,7 @@ mod tests {
                 TelluricBodyComposition::Rocky, // 0
                 CelestialBodyWorldType::Rock,
                 traits,
-                0,   // tidal heating: 0
-                1.0, // rotation speed: +1
+                0, // tidal heating: 0
                 &settings,
                 1.0, // distance from star: 0
             )
@@ -4171,7 +4172,7 @@ mod tests {
             &format!("sys_{coord}_{system_index}_str_{star_id}_bdy{orbital_point_id}_hmdt"),
         );
         let land_humidity = (rng.roll(1, 15000, -10000) as f32 / 10000.0).clamp(0.0, 10.0);
-        let ocean_water_percentage = rng.roll(1, 1000, -500) as f32 / 100.0;
+        let ocean_water_percentage = (rng.roll(1, 1000, -500) as f32 / 100.0).max(0.0);
         let ice_water_percentage = rng.roll(1, 1000, 0) as f32 / 100.0;
         let expected = ((ocean_water_percentage / 100.0) * 75.0)
             + ((ice_water_percentage / 100.0) * 57.5)
@@ -4182,5 +4183,133 @@ mod tests {
             "the ocean term should use ocean_humidity (75.0 at 300K): expected \
              {expected}, got {result}"
         );
+    }
+
+    /// The humidity of 200 worlds of 300 K that only differ by their dice.
+    fn humidities(is_there_water: bool, hydrosphere: f32, cryosphere: f32, land: f32) -> Vec<f32> {
+        (0..200)
+            .map(|orbital_point_id| {
+                WorldGenerator::generate_relative_humidity(
+                    test_coord(),
+                    0,
+                    1,
+                    orbital_point_id,
+                    &test_settings(),
+                    300,
+                    &Vec::new(),
+                    is_there_water,
+                    !is_there_water,
+                    hydrosphere,
+                    1.0,
+                    cryosphere,
+                    land,
+                )
+            })
+            .collect()
+    }
+
+    #[test]
+    fn land_can_be_dry_or_humid_near_water() {
+        // With hardly any water, a world is half as humid as its roll says.
+        let humidities = humidities(true, 0.01, 0.0, 99.99);
+
+        assert!(humidities.iter().all(|h| (0.0..=50.1).contains(h)));
+        assert!(humidities.iter().any(|h| *h < 5.0));
+        assert!(humidities.iter().any(|h| *h > 45.0));
+    }
+
+    #[test]
+    fn oceans_without_much_water_never_give_a_negative_humidity() {
+        let humidities = humidities(false, 50.0, 20.0, 30.0);
+
+        assert!(humidities.iter().all(|h| *h >= 0.0));
+    }
+
+    #[test]
+    fn more_volcanism_means_more_tectonics() {
+        let average_tectonics = |volcanism| {
+            let total: f32 = (0..200)
+                .map(|orbital_point_id| {
+                    WorldGenerator::generate_tectonic_activity(
+                        &test_coord(),
+                        &0,
+                        &1,
+                        &orbital_point_id,
+                        &Vec::new(),
+                        &test_settings(),
+                        CelestialBodySize::Standard,
+                        CelestialBodyWorldType::Rock,
+                        &Vec::new(),
+                        CelestialBodyCoreHeat::ActiveCore,
+                        50.0,
+                        volcanism,
+                    )
+                })
+                .sum();
+            total / 200.0
+        };
+
+        let averages = [0.0, 2.0, 10.0, 30.0, 60.0].map(average_tectonics);
+
+        assert!(averages.windows(2).all(|w| w[0] < w[1]), "{averages:?}");
+    }
+
+    #[test]
+    fn fast_worlds_have_hotter_cores_and_stronger_fields() {
+        let count_strong_fields_and_intense_cores = |rotation| {
+            let own_orbit = Orbit {
+                rotation,
+                ..Default::default()
+            };
+            let settings = test_settings();
+            let strong_fields = (0..200)
+                .map(|orbital_point_id| {
+                    WorldGenerator::generate_magnetic_field(
+                        test_coord(),
+                        0,
+                        1,
+                        orbital_point_id,
+                        &own_orbit,
+                        5.5,
+                        CelestialBodySize::Standard,
+                        CelestialBodyCoreHeat::ActiveCore,
+                        &Vec::new(),
+                        &settings,
+                    )
+                })
+                .filter(|field| *field == MagneticFieldStrength::Strong)
+                .count();
+            let intense_cores = (0..200)
+                .map(|orbital_point_id| {
+                    WorldGenerator::generate_core_heat(
+                        test_coord(),
+                        0,
+                        1,
+                        4.5,
+                        orbital_point_id,
+                        &own_orbit,
+                        CelestialBodySize::Standard,
+                        5.5,
+                        TelluricBodyComposition::Rocky,
+                        CelestialBodyWorldType::Rock,
+                        &Vec::new(),
+                        0,
+                        &settings,
+                        1.0,
+                    )
+                })
+                .filter(|heat| *heat == CelestialBodyCoreHeat::IntenseCore)
+                .count();
+            (strong_fields, intense_cores)
+        };
+
+        let fast = count_strong_fields_and_intense_cores(0.25);
+        let slow = count_strong_fields_and_intense_cores(200.0);
+        let fast_backwards = count_strong_fields_and_intense_cores(-0.25);
+        let slow_backwards = count_strong_fields_and_intense_cores(-200.0);
+
+        assert!(fast.0 > slow.0 && fast.1 > slow.1, "{fast:?}, {slow:?}");
+        assert_eq!(fast_backwards, fast);
+        assert_eq!(slow_backwards, slow);
     }
 }

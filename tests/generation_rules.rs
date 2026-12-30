@@ -1,0 +1,222 @@
+//! Checks the rules that every generated system must follow, whatever its seed.
+
+use planet_generator::prelude::*;
+use std::collections::HashSet;
+use std::rc::Rc;
+
+/// Seeds of the galaxies in which the systems are looked for.
+const SEEDS: [&str; 4] = ["rules-0", "rules-1", "rules-2", "rules-3"];
+/// Fewer systems than this wouldn't say much about a rule.
+const MINIMUM_SYSTEMS: usize = 2_000;
+
+/// The planet or moon at the given place, if there is one, with its peculiarities.
+fn get_body(point: &OrbitalPoint) -> Option<(&CelestialBody, &[CelestialBodySpecialTrait])> {
+    let (AstronomicalObject::TelluricBody(body)
+    | AstronomicalObject::IcyBody(body)
+    | AstronomicalObject::GaseousBody(body)) = &point.object
+    else {
+        return None;
+    };
+    let special_traits = match &body.details {
+        CelestialBodyDetails::Telluric(details) => &details.special_traits,
+        CelestialBodyDetails::Icy(details) => &details.special_traits,
+        CelestialBodyDetails::Gaseous(details) => &details.special_traits,
+        CelestialBodyDetails::Cloud(_) => return None,
+    };
+    Some((body, special_traits))
+}
+
+/// Calls the given function for each system of a few crowded places.
+fn for_each_system(mut check: impl FnMut(&StarSystem)) {
+    let mut systems = 0;
+    for seed in SEEDS {
+        let settings = GenerationSettings {
+            seed: Rc::from(seed),
+            sector: SectorSettings {
+                max_one_system_per_hex: false,
+                density_by_hex_instead_of_parsec: false,
+                hex_size: (2, 2, 2),
+                flat_map: false,
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+        let universe = Universe::generate(&settings, &mut Diagnostics::default());
+        let neighborhood =
+            GalacticNeighborhood::generate(universe, &settings, &mut Diagnostics::default());
+        let mut galaxy = Galaxy::generate(neighborhood, 0, &settings);
+        for x in [0, 37, 111] {
+            let hex = galaxy
+                .get_hex(SpaceCoordinates::new(x, 0, 0))
+                .expect("the place should be in the galaxy");
+            for system in hex.contents.iter().take(400) {
+                systems += 1;
+                check(system);
+            }
+        }
+    }
+    assert!(
+        systems >= MINIMUM_SYSTEMS,
+        "only {systems} systems were checked"
+    );
+}
+
+/// The steps between orbits go from 1.4 to 2. Near the star, orbits are at least 0.135 AU apart
+/// instead, which can bring two of them a bit closer than 1.4.
+#[test]
+fn orbits_around_a_star_keep_their_distance() {
+    for_each_system(|system| {
+        for point in &system.all_objects {
+            let AstronomicalObject::Star(star) = &point.object else {
+                continue;
+            };
+            for orbits in point.orbits.windows(2) {
+                let (inner, outer) = (orbits[0].average_distance, orbits[1].average_distance);
+                assert!(
+                    outer >= inner * 1.3,
+                    "{} has orbits at {inner} and {outer} AU",
+                    star.name
+                );
+            }
+        }
+    });
+}
+
+/// Gas giants stay at least 0.5 AU away from each other. Other planets can be closer to them.
+#[test]
+fn gas_giants_only_keep_their_distance_from_each_other() {
+    let mut giants_close_to_another_planet = 0;
+    for_each_system(|system| {
+        for point in &system.all_objects {
+            let AstronomicalObject::Star(star) = &point.object else {
+                continue;
+            };
+            let mut last_giant: Option<f64> = None;
+            let mut last_planet: Option<f64> = None;
+            for orbit in &point.orbits {
+                let Some(planet) = orbit.id.and_then(|id| system.get_point(id)) else {
+                    continue;
+                };
+                let distance = orbit.average_distance;
+                let is_close = |other: Option<f64>| other.is_some_and(|d| distance - d < 0.5);
+                match planet.object {
+                    AstronomicalObject::GaseousBody(_) => {
+                        assert!(
+                            !is_close(last_giant),
+                            "{} has gas giants at {last_giant:?} and {distance} AU",
+                            star.name
+                        );
+                        // The first gas giant is placed before all other planets, wherever they end up.
+                        let is_first_giant = get_body(planet).is_some_and(|(_, traits)| {
+                            traits.contains(&CelestialBodySpecialTrait::ProtoGiant)
+                        });
+                        if is_close(last_planet) && !is_first_giant {
+                            giants_close_to_another_planet += 1;
+                        }
+                        last_giant = Some(distance);
+                        last_planet = None;
+                    }
+                    AstronomicalObject::TelluricBody(_) | AstronomicalObject::IcyBody(_) => {
+                        last_planet = Some(distance);
+                    }
+                    _ => {}
+                }
+            }
+        }
+    });
+    assert!(giants_close_to_another_planet > 0);
+}
+
+/// A negative rotation stands for a world that turns backwards. Ice giants are left out, as they
+/// don't list their peculiarities.
+#[test]
+fn only_retrograde_worlds_turn_backwards() {
+    let retrograde =
+        CelestialBodySpecialTrait::UnusualRotation(TelluricRotationDifference::Retrograde);
+    for_each_system(|system| {
+        for point in &system.all_objects {
+            let (Some((body, special_traits)), Some(orbit)) = (get_body(point), &point.own_orbit)
+            else {
+                continue;
+            };
+            if matches!(body.details, CelestialBodyDetails::Icy(_)) {
+                continue;
+            }
+            assert_eq!(
+                orbit.rotation < 0.0,
+                special_traits.contains(&retrograde),
+                "{} turns in {} days and is {special_traits:?}",
+                body.name,
+                orbit.rotation
+            );
+        }
+    });
+}
+
+#[test]
+fn every_world_has_a_size_and_a_mass() {
+    for_each_system(|system| {
+        for point in &system.all_objects {
+            let Some((body, _)) = get_body(point) else {
+                continue;
+            };
+            assert!(
+                body.radius > 0.0 && body.mass > 0.0 && body.gravity > 0.0,
+                "{} has a radius of {} and a mass of {} at {} K",
+                body.name,
+                body.radius,
+                body.mass,
+                body.blackbody_temperature
+            );
+            assert!(body.blackbody_temperature >= 3, "{} is too cold", body.name);
+        }
+    });
+}
+
+#[test]
+fn every_name_is_given_once_in_a_system() {
+    for_each_system(|system| {
+        let mut names = HashSet::new();
+        for point in &system.all_objects {
+            let name = match &point.object {
+                AstronomicalObject::Star(star) => &star.name,
+                AstronomicalObject::TelluricBody(body)
+                | AstronomicalObject::IcyBody(body)
+                | AstronomicalObject::GaseousBody(body) => &body.name,
+                AstronomicalObject::TelluricDisk(disk)
+                | AstronomicalObject::IcyDisk(disk)
+                | AstronomicalObject::GaseousDisk(disk) => &disk.name,
+                _ => continue,
+            };
+            assert!(names.insert(name), "{name} is there twice");
+        }
+    });
+}
+
+#[test]
+fn worlds_without_air_list_no_atmosphere() {
+    let mut worlds_with_air = 0;
+    let mut worlds_without_air = 0;
+    for_each_system(|system| {
+        for point in &system.all_objects {
+            let Some((body, _)) = get_body(point) else {
+                continue;
+            };
+            let CelestialBodyDetails::Telluric(details) = &body.details else {
+                continue;
+            };
+            if details.atmospheric_pressure > 0.0 {
+                worlds_with_air += 1;
+            } else {
+                worlds_without_air += 1;
+                assert!(
+                    details.atmospheric_composition.is_empty(),
+                    "{} has no air, but lists {:?}",
+                    body.name,
+                    details.atmospheric_composition
+                );
+            }
+        }
+    });
+    assert!(worlds_with_air > 0 && worlds_without_air > 0);
+}
