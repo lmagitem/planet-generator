@@ -429,7 +429,6 @@ fn generate_binary_relations(
                 second_of_pair_radius,
                 second_of_pair_point,
                 calculate_stars_minimum_distance(first_of_pair_radius, second_of_pair_radius),
-                star_index,
                 system_index,
                 coord,
                 galaxy,
@@ -452,7 +451,6 @@ fn generate_binary_relations(
                 less_massive_radius,
                 less_massive_point,
                 previous_actual_distance + less_massive_width,
-                star_index,
                 system_index,
                 coord,
                 galaxy,
@@ -489,7 +487,6 @@ fn generate_binary_relations(
                 less_massive_radius,
                 less_massive_point,
                 previous_actual_distance,
-                star_index,
                 system_index,
                 coord,
                 galaxy,
@@ -524,7 +521,6 @@ fn make_binary_pair(
     mut less_massive_radius: f64,
     mut less_massive_point: OrbitalPoint,
     min_distance_between_bodies: f64,
-    star_index: usize,
     system_index: u16,
     coord: SpaceCoordinates,
     galaxy: &Galaxy,
@@ -553,7 +549,6 @@ fn make_binary_pair(
         less_massive_radius,
         min_distance_between_bodies,
         last_id,
-        star_index as u16,
         system_index,
         coord,
         galaxy,
@@ -576,15 +571,20 @@ fn find_center_of_binary_pair(
     less_massive_radius: f64,
     min_distance: f64,
     next_id: u32,
-    star_index: u16,
     system_index: u16,
     coord: SpaceCoordinates,
     galaxy: &Galaxy,
 ) -> (OrbitalPoint, f64, f64, f64) {
     let mut center = OrbitalPoint::new(next_id, None, AstronomicalObject::Void, vec![]);
 
-    let actual_distance =
-        generate_distance_between_stars(star_index, system_index, min_distance, 0, coord, galaxy);
+    let actual_distance = generate_distance_between_stars(
+        most_massive_point.id,
+        system_index,
+        min_distance,
+        0,
+        coord,
+        galaxy,
+    );
     let barycentre_distance_from_most_massive =
         calculate_barycentre(actual_distance, most_massive_mass, less_massive_mass);
     // One seeded eccentricity per pair: both members share it (aligned apsides), which
@@ -784,8 +784,10 @@ fn generate_pair_eccentricity(
         .min(0.6)
 }
 
+/// Rolls the distance in AU between the two members of a binary pair. Each pair of a system has
+/// its own dice, named after its most massive member.
 fn generate_distance_between_stars(
-    star_index: u16,
+    star_orbital_point_id: u32,
     system_index: u16,
     min_distance: f64,
     modifier: i32,
@@ -794,7 +796,10 @@ fn generate_distance_between_stars(
 ) -> f64 {
     let mut rng = SeededDiceRoller::new(
         &galaxy.settings.seed,
-        &format!("star_{}_{}_{}_mass", coord, system_index, star_index),
+        &format!(
+            "sys_{}_{}_str_{}_pair_dist",
+            coord, system_index, star_orbital_point_id
+        ),
     );
     let min_distance_multiplied = if min_distance < 0.5 {
         min_distance * 6000.0
@@ -923,7 +928,6 @@ mod tests {
             1.0,
             less_massive_point,
             0.5,
-            0,
             0,
             SpaceCoordinates::new(0, 0, 0),
             &galaxy,
@@ -1065,6 +1069,24 @@ mod tests {
 
     fn distance_in_pair(pair: &[OrbitalPoint]) -> f64 {
         pair.iter().map(|p| orbit_in_pair(p).average_distance).sum()
+    }
+
+    #[test]
+    fn each_pair_of_a_system_rolls_its_own_distance() {
+        // Two stars more than 150 AU apart rolled the last line of the table. A third star that
+        // rolls this line too is more than 120 AU farther than twice their distance.
+        let third_stars_on_another_line = systems_of_stars_like_the_sun(3)
+            .iter()
+            .filter(|all_objects| all_objects[0].id == 0)
+            .map(|all_objects| {
+                let first = distance_in_pair(&all_objects[0..2]);
+                let second = distance_in_pair(&all_objects[2..4]);
+                (first, second)
+            })
+            .filter(|(first, second)| *first > 150.0 && *second < 2.0 * first + 120.0)
+            .count();
+
+        assert!(third_stars_on_another_line > 0);
     }
 
     #[test]
