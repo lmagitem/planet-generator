@@ -2771,7 +2771,7 @@ impl WorldGenerator {
             };
 
             let land_humidity = if hydrosphere >= 0.01 && is_there_water {
-                (((rng.roll(1, 1000, 0) as f32 / 100.0) + hydrosphere) / 2.0)
+                (((rng.roll(1, 1000, 0) as f32 / 10.0) + hydrosphere) / 2.0)
                     .min(100.0)
                     .max(0.0)
             } else {
@@ -2786,7 +2786,7 @@ impl WorldGenerator {
                     + ((cryosphere / 100.0) * ice_humidity)
                     + (land_area_percentage / 100.0) * land_humidity
             } else if is_there_something_else_than_water || cryosphere <= 0.01 {
-                let ocean_water_percentage = rng.roll(1, 1000, -500) as f32 / 100.0;
+                let ocean_water_percentage = (rng.roll(1, 1000, -500) as f32 / 100.0).max(0.0);
                 let ice_water_percentage = rng.roll(1, 1000, 0) as f32 / 100.0;
 
                 // The sum of relative humidity everywhere, taking into account that oceans aren't primarily made of water, and ice might not be either
@@ -4171,7 +4171,7 @@ mod tests {
             &format!("sys_{coord}_{system_index}_str_{star_id}_bdy{orbital_point_id}_hmdt"),
         );
         let land_humidity = (rng.roll(1, 15000, -10000) as f32 / 10000.0).clamp(0.0, 10.0);
-        let ocean_water_percentage = rng.roll(1, 1000, -500) as f32 / 100.0;
+        let ocean_water_percentage = (rng.roll(1, 1000, -500) as f32 / 100.0).max(0.0);
         let ice_water_percentage = rng.roll(1, 1000, 0) as f32 / 100.0;
         let expected = ((ocean_water_percentage / 100.0) * 75.0)
             + ((ice_water_percentage / 100.0) * 57.5)
@@ -4182,5 +4182,45 @@ mod tests {
             "the ocean term should use ocean_humidity (75.0 at 300K): expected \
              {expected}, got {result}"
         );
+    }
+
+    /// The humidity of 200 worlds of 300 K that only differ by their dice.
+    fn humidities(is_there_water: bool, hydrosphere: f32, cryosphere: f32, land: f32) -> Vec<f32> {
+        (0..200)
+            .map(|orbital_point_id| {
+                WorldGenerator::generate_relative_humidity(
+                    test_coord(),
+                    0,
+                    1,
+                    orbital_point_id,
+                    &test_settings(),
+                    300,
+                    &Vec::new(),
+                    is_there_water,
+                    !is_there_water,
+                    hydrosphere,
+                    1.0,
+                    cryosphere,
+                    land,
+                )
+            })
+            .collect()
+    }
+
+    #[test]
+    fn land_can_be_dry_or_humid_near_water() {
+        // Without water around, the land alone would go from 0 to 50 %.
+        let humidities = humidities(true, 0.01, 0.0, 99.99);
+
+        assert!(humidities.iter().all(|h| (0.0..=50.1).contains(h)));
+        assert!(humidities.iter().any(|h| *h < 5.0));
+        assert!(humidities.iter().any(|h| *h > 45.0));
+    }
+
+    #[test]
+    fn oceans_without_much_water_never_give_a_negative_humidity() {
+        let humidities = humidities(false, 50.0, 20.0, 30.0);
+
+        assert!(humidities.iter().all(|h| *h >= 0.0));
     }
 }
