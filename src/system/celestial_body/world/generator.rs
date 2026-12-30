@@ -2016,7 +2016,7 @@ impl WorldGenerator {
                 magnetic_field,
                 &mut composition,
             );
-        } else if roll <= 9 {
+        } else if roll == 9 {
             Self::add_gas_as(
                 ChemicalComponent::Methane,
                 ChemicalComponentPresence::Minor,
@@ -4223,6 +4223,30 @@ mod tests {
         let humidities = humidities(false, 50.0, 20.0, 30.0);
 
         assert!(humidities.iter().all(|h| *h >= 0.0));
+    }
+
+    #[test]
+    fn methane_rarely_comes_with_ammonia() {
+        let mut rng = SeededDiceRoller::new("methane-and-ammonia", "air");
+        let airs_with_both = (0..1000)
+            .filter(|_| {
+                let mut composition = Vec::new();
+                WorldGenerator::add_gas_carbon_dioxide_and_water_and_nitrogen(
+                    300,
+                    1.0,
+                    MagneticFieldStrength::VeryStrong,
+                    &mut composition,
+                    &mut rng,
+                    &mut false,
+                );
+                [ChemicalComponent::Methane, ChemicalComponent::Ammonia]
+                    .iter()
+                    .all(|gas| composition.iter().any(|(_, present)| present == gas))
+            })
+            .count();
+
+        // One roll out of ten gives both.
+        assert!((50..150).contains(&airs_with_both), "{airs_with_both}");
     }
 
     #[test]
