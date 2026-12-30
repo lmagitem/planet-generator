@@ -10,6 +10,7 @@ use crate::system::celestial_body::world::types::WorldTemperatureCategory;
 use crate::system::contents::elements::ChemicalComponent;
 use serde::{Deserialize, Serialize};
 pub mod generator;
+pub(crate) mod peculiarities;
 pub mod types;
 
 #[derive(Clone, PartialEq, PartialOrd, Debug, Default, Serialize, Deserialize)]
