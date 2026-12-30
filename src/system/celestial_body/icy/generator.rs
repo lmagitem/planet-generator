@@ -328,7 +328,7 @@ impl IcyBodyDetails {
                     size,
                     CelestialBodyDetails::Icy(IcyBodyDetails::new(
                         CelestialBodyWorldType::VolatilesGiant,
-                        vec![CelestialBodySpecialTrait::NoPeculiarity],
+                        special_traits,
                     )),
                 )),
                 orbits.clone(),

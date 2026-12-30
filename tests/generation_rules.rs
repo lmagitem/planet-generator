@@ -127,8 +127,7 @@ fn gas_giants_only_keep_their_distance_from_each_other() {
     assert!(giants_close_to_another_planet > 0);
 }
 
-/// A negative rotation stands for a world that turns backwards. Ice giants are left out, as they
-/// don't list their peculiarities.
+/// A negative rotation stands for a world that turns backwards.
 #[test]
 fn only_retrograde_worlds_turn_backwards() {
     let retrograde =
@@ -139,9 +138,6 @@ fn only_retrograde_worlds_turn_backwards() {
             else {
                 continue;
             };
-            if matches!(body.details, CelestialBodyDetails::Icy(_)) {
-                continue;
-            }
             assert_eq!(
                 orbit.rotation < 0.0,
                 special_traits.contains(&retrograde),
