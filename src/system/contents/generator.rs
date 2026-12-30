@@ -280,7 +280,7 @@ fn generate_reference_orbit_radius(
 }
 
 /// Generates the orbits on which a planet or a belt can form. They are spaced out from the reference orbit, towards
-/// the star and away from it. The reference orbit itself isn't one of them.
+/// the star and away from it. The reference orbit is one of them, unless the first gas giant of the star is on it.
 fn generate_orbits(
     ctx: &SystemGenContext,
     all_zones: &[StarZone],
@@ -298,6 +298,17 @@ fn generate_orbits(
     let mut orbits = vec![];
     let star_id = star_orbital_point.id;
     let star_orbit = star.orbit.clone().unwrap_or_default();
+    let has_first_gas_giant = !star_orbital_point.orbits.is_empty();
+    if !has_first_gas_giant {
+        place_orbit_if_possible(
+            all_zones,
+            &mut orbits,
+            star_id,
+            &mut false,
+            reference_orbit_radius,
+            reference_orbit_radius + star_orbit.average_distance_from_system_center,
+        );
+    }
     generate_inner_orbits(
         all_zones,
         &mut orbits,
