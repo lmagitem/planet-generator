@@ -1,29 +1,34 @@
 //! The mixes of gases that most of a world's air can consist of, and how likely each one is.
 
 use crate::system::celestial_body::telluric::types::TelluricBodyComposition;
+use crate::system::celestial_body::world::air::Gas;
+use crate::system::celestial_body::world::basics::WorldBasics;
 use crate::system::celestial_body::world::gas_mixes::Dominance::*;
 use crate::system::contents::elements::ChemicalComponent::{self, *};
+use crate::system::contents::elements::ChemicalComponentPresence;
+use crate::system::contents::elements::MOST_COMMON_ELEMENTS;
 use crate::system::star::types::StarSpectralType;
+use crate::system::types::SystemPeculiarity;
 use seeded_dice_roller::SeededDiceRoller;
 use std::ops::RangeInclusive;
 
 /// How often the main gas of a mix is dominant. The rest of the time, it is only significant.
-pub(super) enum Dominance {
+enum Dominance {
     Always,
     HalfOfTheTime,
     OneTimeInFour,
 }
 
-pub(super) struct GasMix {
-    pub main: ChemicalComponent,
-    pub dominance: Dominance,
+struct GasMix {
+    main: ChemicalComponent,
+    dominance: Dominance,
     /// Gases that are always there in a significant amount.
-    pub companions: &'static [ChemicalComponent],
+    companions: &'static [ChemicalComponent],
     /// Gases that come along on some results of a ten-sided die. A 10 gives none of these, but a few
     /// others drawn at random.
-    pub extras: &'static [(RangeInclusive<i64>, &'static [ChemicalComponent])],
+    extras: &'static [(RangeInclusive<i64>, &'static [ChemicalComponent])],
     /// The extra gases are minor in most mixes. In air of neon or helium, there is more of them.
-    pub has_large_extras: bool,
+    has_large_extras: bool,
 }
 
 const fn mix(
@@ -97,25 +102,45 @@ const METALLIC: Limits = [4, 14, 39, 59, 62, 63, 64, 69, 89, 92, 94, 95, 99];
 const ROCKY: Limits = [9, 14, 44, 54, 59, 64, 69, 74, 84, 87, 89, 90, 94];
 const ICY: Limits = [1, 5, 9, 14, 19, 29, 39, 49, 64, 72, 80, 85, 89];
 
-/// The mix for a roll, or none for the lowest rolls, where the amount of gas is negligible.
-pub(super) fn pick_mix(
-    roll: i64,
-    is_carbon_rich_system: bool,
-    body_type: TelluricBodyComposition,
-    star_type: StarSpectralType,
-    rng: &mut SeededDiceRoller,
-) -> Option<&'static GasMix> {
+/// The gases of a mix that suits the world.
+pub(super) fn generate_gas_mix(basics: &WorldBasics, rng: &mut SeededDiceRoller) -> Vec<Gas> {
+    match pick_mix(basics, rng) {
+        Some(mix) => mix.roll_gases(basics, rng),
+        None => Vec::new(),
+    }
+}
+
+/// Picks a mix, or none for the lowest rolls, where the amount of gas is negligible.
+fn pick_mix(basics: &WorldBasics, rng: &mut SeededDiceRoller) -> Option<&'static GasMix> {
+    let &WorldBasics {
+        ctx,
+        mass,
+        body_type,
+        ..
+    } = basics;
+    let is_carbon_rich_system = ctx
+        .system
+        .system_traits
+        .contains(&SystemPeculiarity::CarbonRich);
     let limits = match body_type {
         _ if is_carbon_rich_system => CARBON_RICH_SYSTEM,
         TelluricBodyComposition::Metallic => METALLIC,
         TelluricBodyComposition::Rocky => ROCKY,
         TelluricBodyComposition::Icy => ICY,
     };
+    let modifier = if mass > 1.0 {
+        (mass * 5.0) as i32
+    } else if mass != 0.0 {
+        -(1.0 / mass) as i32
+    } else {
+        0
+    };
+    let roll = rng.roll(1, 100, modifier);
     let position = limits.partition_point(|limit| roll > *limit);
     let mix = &MIXES[position.checked_sub(1)?];
 
     let is_cool_star = matches!(
-        star_type,
+        ctx.star_type,
         StarSpectralType::M(_)
             | StarSpectralType::L(_)
             | StarSpectralType::T(_)
@@ -136,9 +161,62 @@ pub(super) fn pick_mix(
     Some(mix)
 }
 
+impl GasMix {
+    /// Rolls the main gas first, then its companions and the extra ones.
+    fn roll_gases(&self, basics: &WorldBasics, rng: &mut SeededDiceRoller) -> Vec<Gas> {
+        let is_dominant = match self.dominance {
+            Always => true,
+            HalfOfTheTime => rng.gen_bool(),
+            OneTimeInFour => rng.roll(1, 4, 0) == 1,
+        };
+        let main_presence = if is_dominant {
+            ChemicalComponentPresence::Dominant
+        } else {
+            ChemicalComponentPresence::Significant
+        };
+        let mut gases = vec![(main_presence, self.main)];
+        for gas in self.companions {
+            gases.push((ChemicalComponentPresence::Significant, *gas));
+        }
+
+        let roll = rng.roll(1, 10, 0);
+        let extras = self.extras.iter().find(|(rolls, _)| rolls.contains(&roll));
+        for gas in extras.map_or(&[][..], |(_, extras)| extras) {
+            let presence = if !self.has_large_extras {
+                ChemicalComponentPresence::Minor
+            } else if rng.gen_bool() {
+                ChemicalComponentPresence::Notable
+            } else {
+                ChemicalComponentPresence::Significant
+            };
+            gases.push((presence, *gas));
+        }
+        if roll == 10 {
+            gases.extend(roll_flavor_gases(&mut basics.dice("atcmp_flavor")));
+        }
+        gases
+    }
+}
+
+/// One to three gases drawn at random.
+fn roll_flavor_gases(rng: &mut SeededDiceRoller) -> Vec<Gas> {
+    let number_of_gases = rng.roll(1, 3, 0);
+    (0..number_of_gases)
+        .map(|_| {
+            let position = rng.roll(1, MOST_COMMON_ELEMENTS.len() as u32, -1);
+            let presence = match rng.roll(1, 2, 0) {
+                1 => ChemicalComponentPresence::Minor,
+                _ => ChemicalComponentPresence::Traces,
+            };
+            (presence, MOST_COMMON_ELEMENTS[position as usize])
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::system::celestial_body::world::basics::with_ordinary_world;
 
     #[test]
     fn every_mix_has_a_roll() {
@@ -149,5 +227,25 @@ mod tests {
             );
             assert!(limits[12] < 100, "{limits:?}");
         }
+    }
+
+    #[test]
+    fn methane_rarely_comes_with_ammonia() {
+        let is_the_mix = |mix: &&GasMix| mix.companions == [Water, Nitrogen];
+        let mix = MIXES.iter().find(is_the_mix).expect("It is in the list");
+        let airs_with_both = with_ordinary_world(Vec::new(), |basics| {
+            let mut rng = basics.dice("test");
+            (0..1000)
+                .filter(|_| {
+                    let gases = mix.roll_gases(basics, &mut rng);
+                    [Methane, Ammonia]
+                        .iter()
+                        .all(|gas| gases.iter().any(|(_, present)| present == gas))
+                })
+                .count()
+        });
+
+        // One roll out of ten gives both.
+        assert!((50..150).contains(&airs_with_both), "{airs_with_both}");
     }
 }

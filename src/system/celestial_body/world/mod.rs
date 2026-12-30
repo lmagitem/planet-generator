@@ -1,3 +1,4 @@
+mod air;
 mod basics;
 mod climate;
 mod gas_mixes;
@@ -7,6 +8,7 @@ mod interior;
 mod made_up_worlds;
 pub mod types;
 pub mod utils;
+mod volcanic_gases;
 mod water;
 
 pub struct WorldGenerator {}
