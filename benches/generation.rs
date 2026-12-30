@@ -184,18 +184,21 @@ fn bench_region_map(c: &mut Criterion) {
     let end = SpaceCoordinates::new(10000, 10000, 50);
     let mut group = c.benchmark_group("region_lookup");
 
-    group.bench_function("build", |b| {
-        b.iter(|| {
-            black_box(
-                GalacticRegionMap::build(
-                    &[DEFAULT_REGION_MAP_SPIRAL.to_string()],
-                    black_box(start),
-                    black_box(end),
+    // The default maps are drawn once. The added line makes the same picture a map of its own, drawn each time.
+    let own_map = format!("{DEFAULT_REGION_MAP_SPIRAL}\n");
+    for (name, svg) in [
+        ("build", own_map.as_str()),
+        ("build_default", DEFAULT_REGION_MAP_SPIRAL),
+    ] {
+        group.bench_function(name, |b| {
+            b.iter(|| {
+                black_box(
+                    GalacticRegionMap::build(&[svg.to_string()], black_box(start), black_box(end))
+                        .expect("Should have built a region map."),
                 )
-                .expect("Should have built a region map."),
-            )
-        })
-    });
+            })
+        });
+    }
 
     let map = GalacticRegionMap::build(&[DEFAULT_REGION_MAP_SPIRAL.to_string()], start, end)
         .expect("Should have built a region map.");
