@@ -141,12 +141,16 @@ fn run_pipeline(
 /// Records a pipeline output: every artifact, caches included, in a fixed order.
 fn record_pipeline_output(output: &PipelineOutput) -> CaseOutput {
     let mut input = CaseOutput::default();
-    push_artifact(&mut input, "universe", &output.universe);
-    push_artifact(&mut input, "neighborhood", &output.neighborhood);
-    push_artifact(&mut input, "galaxy", &output.galaxy);
-    push_artifact(&mut input, "hex", &output.hexes);
-    push_artifact(&mut input, "division", &output.divisions);
+    push_pipeline_output(&mut input, output);
     input
+}
+
+fn push_pipeline_output(input: &mut CaseOutput, output: &PipelineOutput) {
+    push_artifact(input, "universe", &output.universe);
+    push_artifact(input, "neighborhood", &output.neighborhood);
+    push_artifact(input, "galaxy", &output.galaxy);
+    push_artifact(input, "hex", &output.hexes);
+    push_artifact(input, "division", &output.divisions);
 }
 
 /// Default settings, seed "golden-default", five hexes across the galaxy.
@@ -497,6 +501,70 @@ fn case_multi_star() -> CaseOutput {
     );
 }
 
+/// Many galaxies, each with a seed of its own, and the same number of places in
+/// each. Every second galaxy belongs to our own universe. The other cases check
+/// one setting each and hold few worlds; these reach the rarer rolls.
+fn case_many_galaxies(
+    seed: &str,
+    galaxies: u16,
+    places_per_galaxy: i64,
+    only_interesting: bool,
+) -> CaseOutput {
+    let mut input = CaseOutput::default();
+    for index in 0..galaxies {
+        let use_ours = index % 2 == 0;
+        let settings = GenerationSettings {
+            seed: Rc::from(format!("{seed}-{index}")),
+            universe: UniverseSettings {
+                use_ours,
+                ..Default::default()
+            },
+            galaxy: GalaxySettings {
+                use_ours,
+                ..Default::default()
+            },
+            system: SystemSettings {
+                only_interesting,
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+        let galaxy = run_pipeline(&settings, index, &[]).galaxy;
+        let places = spread_places(&galaxy, places_per_galaxy);
+        push_pipeline_output(&mut input, &run_pipeline(&settings, index, &places));
+    }
+    input
+}
+
+/// Places all over a galaxy. The three axes advance by different steps, so that
+/// the places do not line up. The steps must stay stable: they are part of the
+/// cases that use them.
+fn spread_places(galaxy: &Galaxy, count: i64) -> Vec<(i64, i64, i64)> {
+    const PARTS: i64 = 61;
+    let (start, end) = (galaxy.get_galactic_start(), galaxy.get_galactic_end());
+    let coordinate = |from: i64, to: i64, part: i64| from + (to - from) * (part % PARTS) / PARTS;
+    (0..count)
+        .map(|i| {
+            (
+                coordinate(start.x, end.x, i * 7),
+                coordinate(start.y, end.y, i * 11),
+                coordinate(start.z, end.z, i * 17),
+            )
+        })
+        .collect()
+}
+
+/// Ordinary systems from 100 galaxies: many kinds of stars, planets and belts.
+fn case_many_ordinary_systems() -> CaseOutput {
+    case_many_galaxies("golden-ordinary", 100, 20, false)
+}
+
+/// Interesting systems from 40 galaxies. Each has a terrestrial or ocean world,
+/// so this is the case that covers the ordinary climates.
+fn case_many_interesting_systems() -> CaseOutput {
+    case_many_galaxies("golden-climates", 40, 10, true)
+}
+
 /// Computes the output of every case, in a fixed order.
 fn compute_all_cases() -> BTreeMap<&'static str, (u64, Parts)> {
     let mut cases = BTreeMap::new();
@@ -509,6 +577,14 @@ fn compute_all_cases() -> BTreeMap<&'static str, (u64, Parts)> {
     cases.insert(
         "late_stelliferous_era",
         case_late_stelliferous_era().finish(),
+    );
+    cases.insert(
+        "many_interesting_systems",
+        case_many_interesting_systems().finish(),
+    );
+    cases.insert(
+        "many_ordinary_systems",
+        case_many_ordinary_systems().finish(),
     );
     cases.insert("multi_star", case_multi_star().finish());
     cases.insert("non_default_sector", case_non_default_sector().finish());
