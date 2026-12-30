@@ -36,13 +36,13 @@ use crate::utils::string::StringUtils;
 use seeded_dice_roller::SeededDiceRoller;
 use std::fmt::Write as _;
 
-/// What sets rocky and metallic bodies apart. The rest of this file treats them the same way.
+/// Telluric bodies are either rocky or metallic. The kind decides which sizes, densities and belts are possible.
 struct TelluricKind {
     composition: TelluricBodyComposition,
     body_type: CelestialBodyComposition,
-    /// What a moon starts from. The moon generator gives it another size.
+    /// The range of densities for a moon of this kind. Its size depends on its planet instead.
     moon: RolledWorld,
-    /// What a roll of 1 to 400, changed by the size modifier, puts on a planet's orbit.
+    /// Picks what has formed on an orbit. The lowest rolls give belts, and the higher the roll, the bigger the planet.
     from_roll: fn(i64) -> RolledBody,
 }
 
@@ -60,6 +60,7 @@ const METALLIC: TelluricKind = TelluricKind {
     from_roll: metallic_body_from_roll,
 };
 
+/// What has formed on an orbit: a planet, or a belt if the matter there never gathered into one.
 enum RolledBody {
     Belt(CelestialBeltType),
     World(RolledWorld),
@@ -100,15 +101,19 @@ fn rocky_body_from_roll(roll: i64) -> RolledBody {
         ..=21 => Belt(Debris),
         22..=86 => Belt(Asteroid),
         87..=96 => Belt(Ash),
-        // Rock dwarfs
+        // Rock dwarf
         97..=161 => World(RolledWorld::new(Tiny, 3.3, 5.5)),
+        // Coreless rock dwarf
         162..=163 => World(RolledWorld::new(Tiny, 3.0, 4.5).coreless()),
+        // Rock dwarf
         164..=235 => World(RolledWorld::new(Small, 3.3, 5.5)),
+        // Coreless rock dwarf
         236..=237 => World(RolledWorld::new(Small, 3.0, 4.5).coreless()),
-        // Rock planets
+        // Coreless rock planet
         238..=240 => World(RolledWorld::new(Standard, 3.0, 4.5).coreless()),
+        // Rock planet
         241..=318 => World(RolledWorld::new(Standard, 4.4, 6.2)),
-        // Rock giants
+        // Rock giant
         319.. => World(RolledWorld::new(Large, 4.9, 7.0)),
     }
 }
@@ -122,15 +127,19 @@ fn metallic_body_from_roll(roll: i64) -> RolledBody {
         ..=61 => Belt(Dust),
         62..=131 => Belt(Meteoroid),
         132..=141 => Belt(Ore),
-        // Metal dwarfs, then solid metal ones, for each size
+        // Metal dwarf
         142..=221 => World(RolledWorld::new(Tiny, 5.0, 7.0)),
+        // Solid metal dwarf
         222..=301 => World(RolledWorld::new(Tiny, 7.0, 15.0)),
+        // Metal dwarf
         302..=311 => World(RolledWorld::new(Small, 6.0, 8.0)),
+        // Solid metal dwarf
         312..=321 => World(RolledWorld::new(Small, 7.0, 15.0)),
-        // Metal planets, then solid metal ones
+        // Metal planet
         322..=391 => World(RolledWorld::new(Standard, 6.0, 8.0)),
+        // Solid metal planet
         392..=393 => World(RolledWorld::new(Standard, 7.0, 15.0)),
-        // Metal giants
+        // Metal giant
         394.. => World(RolledWorld::new(Large, 6.0, 9.0)),
     }
 }
@@ -240,7 +249,7 @@ fn generate_body_stub(
     }
 }
 
-/// Generates a body with its moons, or the belt that takes its place.
+/// Generates a planet with its moons, a single moon, or a belt if no planet has formed on this orbit.
 fn generate_body(
     kind: TelluricKind,
     ctx: &StarGenContext,
@@ -261,7 +270,8 @@ fn generate_body(
             ctx.system.coord, ctx.system.system_index, ctx.star_id, body_id
         );
     });
-    // A moon ignores this roll, but it moves the dice for the rolls that follow.
+    // Decides what has formed on the orbit of a planet. Moons don't need it, but it has to be rolled for them too:
+    // the rolls after it depend on it.
     let roll = rng.roll(1, 400, size_modifier);
     let rolled_body = if is_moon {
         RolledBody::World(kind.moon)
@@ -300,7 +310,7 @@ fn generate_body(
         &mut rng,
     );
 
-    // The moon generator completes the orbit of a moon later.
+    // A moon turns around its planet, not around the star: its period and rotation come from the moon generator.
     let given_orbit = own_orbit.clone().unwrap_or_default();
     let mut orbit = if is_moon {
         given_orbit.clone()
@@ -389,7 +399,7 @@ fn generate_body(
     (world, moons)
 }
 
-/// What a body is like, whatever its orbit and moons.
+/// The physical characteristics of a body.
 struct Characteristics {
     size: CelestialBodySize,
     density: f32,
@@ -454,7 +464,7 @@ fn generate_characteristics(
     }
 }
 
-/// Puts a belt of rock, metal or dust on an orbit.
+/// Creates a belt of rock, metal or dust around a star.
 pub(crate) fn make_belt(
     belt_type: CelestialBeltType,
     star_name: &str,

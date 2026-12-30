@@ -20,7 +20,8 @@ impl GalacticMapDivisionLevel {
         (0..)
             .zip(sizes)
             .map(|(level, (x, y, z))| {
-                // A flat map is one hex high, but that hex keeps its own height.
+                // A flat map is a single hex high. The hex itself (level 0) can span several parsecs, which leaves
+                // room for systems above and under the map plane.
                 let z = if sector.flat_map && level > 0 { 1 } else { z };
                 Self::new(level, x, y, z)
             })
@@ -33,7 +34,7 @@ mod tests {
     use super::*;
     use crate::galaxy::map::types::SectorSettings;
 
-    /// The sizes of all levels, each different from the others.
+    /// Every size is different, so that a mix-up between two levels shows.
     fn levels(flat_map: bool) -> Vec<(u8, u8, u8, u8)> {
         let settings = GenerationSettings {
             sector: SectorSettings {

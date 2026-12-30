@@ -154,9 +154,8 @@ fn push_pipeline_output(input: &mut CaseOutput, output: &PipelineOutput) {
 }
 
 /// Default settings, seed "golden-default", five hexes across the galaxy.
-/// The last two coordinates were added because the first three land on empty
-/// hexes (no star systems) for this seed; (100, 100, 0) and (-500, -500, 0)
-/// each generate a system with two stars, so the default pipeline also covers
+/// The first three are empty for this seed. (100, 100, 0) and (-500, -500, 0)
+/// each hold a system with two stars, so the default pipeline also covers
 /// system generation and binary relations.
 fn case_default_pipeline() -> CaseOutput {
     let settings = GenerationSettings {
@@ -501,9 +500,8 @@ fn case_multi_star() -> CaseOutput {
     );
 }
 
-/// Many galaxies, each with a seed of its own, and the same number of places in
-/// each. Every second galaxy belongs to our own universe. The other cases check
-/// one setting each and hold few worlds; these reach the rarer rolls.
+/// Generates a few hexes in each of many galaxies, half of them in our own
+/// universe. It takes that many to come across the rarest stars and worlds.
 fn case_many_galaxies(
     seed: &str,
     galaxies: u16,
@@ -536,9 +534,8 @@ fn case_many_galaxies(
     input
 }
 
-/// Places all over a galaxy. The three axes advance by different steps, so that
-/// the places do not line up. The steps must stay stable: they are part of the
-/// cases that use them.
+/// Hexes spread all over a galaxy. Each axis has a step of its own: with equal
+/// steps, all places would be on the diagonal of the galaxy.
 fn spread_places(galaxy: &Galaxy, count: i64) -> Vec<(i64, i64, i64)> {
     const PARTS: i64 = 61;
     let (start, end) = (galaxy.get_galactic_start(), galaxy.get_galactic_end());
@@ -560,7 +557,7 @@ fn case_many_ordinary_systems() -> CaseOutput {
 }
 
 /// Interesting systems from 40 galaxies. Each has a terrestrial or ocean world,
-/// so this is the case that covers the ordinary climates.
+/// the only ones with a climate like steppe, taiga or rainforest.
 fn case_many_interesting_systems() -> CaseOutput {
     case_many_galaxies("golden-climates", 40, 10, true)
 }

@@ -184,7 +184,8 @@ fn bench_region_map(c: &mut Criterion) {
     let end = SpaceCoordinates::new(10000, 10000, 50);
     let mut group = c.benchmark_group("region_lookup");
 
-    // The default maps are drawn once. The added line makes the same picture a map of its own, drawn each time.
+    // Galaxies share the drawings of the default maps. To measure the drawing itself, "build" needs a map that isn't
+    // one of them: a line break at the end is enough for that.
     let own_map = format!("{DEFAULT_REGION_MAP_SPIRAL}\n");
     for (name, svg) in [
         ("build", own_map.as_str()),
