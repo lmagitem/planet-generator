@@ -2016,7 +2016,7 @@ impl WorldGenerator {
                 magnetic_field,
                 &mut composition,
             );
-        } else if roll <= 9 {
+        } else if roll == 9 {
             Self::add_gas_as(
                 ChemicalComponent::Methane,
                 ChemicalComponentPresence::Minor,
@@ -2558,6 +2558,18 @@ impl WorldGenerator {
                     climate = Some(WorldClimateType::Desert);
                 }
             }
+            if climate.is_none()
+                && humidity >= 65.0
+                && cryosphere_rating <= 0
+                && life_level.as_u8() >= LifeLevel::PlantLike.as_u8()
+            {
+                // Fairly high humidity, enough for forests between seas
+                if hydrosphere_rating == 1 {
+                    climate = Some(WorldClimateType::Jungle);
+                } else if hydrosphere_rating == 2 {
+                    climate = Some(WorldClimateType::Tropical);
+                }
+            }
             if climate.is_none() && humidity_rating <= 2 {
                 // Moderate humidity
                 if climate.is_none() && hydrosphere_rating <= 0 && cryosphere_rating <= 2 {
@@ -2586,18 +2598,6 @@ impl WorldGenerator {
                         climate = Some(WorldClimateType::Tundra);
                     } else {
                         climate = Some(WorldClimateType::MudBall);
-                    }
-                }
-                if climate.is_none() && hydrosphere_rating <= 1 {
-                    if cryosphere_rating <= 0 && life_level.as_u8() >= LifeLevel::PlantLike.as_u8()
-                    {
-                        climate = Some(WorldClimateType::Jungle);
-                    }
-                }
-                if climate.is_none() && hydrosphere_rating <= 2 {
-                    if cryosphere_rating <= 0 && life_level.as_u8() >= LifeLevel::PlantLike.as_u8()
-                    {
-                        climate = Some(WorldClimateType::Tropical);
                     }
                 }
                 if climate.is_none() && hydrosphere_rating <= 3 {
@@ -4185,6 +4185,47 @@ mod tests {
         );
     }
 
+    #[test]
+    fn jungles_and_tropical_worlds_need_a_fairly_high_humidity() {
+        let climate = |humidity, hydrosphere, cryosphere, life_level| {
+            WorldGenerator::generate_climate(
+                test_coord(),
+                0,
+                &test_settings(),
+                300,
+                CelestialBodyWorldType::Terrestrial,
+                false,
+                hydrosphere,
+                cryosphere,
+                humidity,
+                false,
+                life_level,
+            )
+        };
+        let plants = LifeLevel::PlantLike;
+
+        assert_eq!(
+            climate(64.0, 40.0, 0.0, plants),
+            WorldClimateType::Terrestrial
+        );
+        assert_eq!(climate(65.0, 40.0, 0.0, plants), WorldClimateType::Jungle);
+        assert_eq!(climate(65.0, 60.0, 0.0, plants), WorldClimateType::Tropical);
+        assert_eq!(climate(90.0, 60.0, 0.0, plants), WorldClimateType::Tropical);
+        assert_eq!(
+            climate(90.0, 80.0, 0.0, plants),
+            WorldClimateType::Rainforest
+        );
+        // Ice or a lack of plants leave a temperate world.
+        assert_eq!(
+            climate(70.0, 60.0, 20.0, plants),
+            WorldClimateType::Terrestrial
+        );
+        assert_eq!(
+            climate(70.0, 60.0, 0.0, LifeLevel::UniCellular),
+            WorldClimateType::Terrestrial
+        );
+    }
+
     /// The humidity of 200 worlds of 300 K that only differ by their dice.
     fn humidities(is_there_water: bool, hydrosphere: f32, cryosphere: f32, land: f32) -> Vec<f32> {
         (0..200)
@@ -4223,6 +4264,30 @@ mod tests {
         let humidities = humidities(false, 50.0, 20.0, 30.0);
 
         assert!(humidities.iter().all(|h| *h >= 0.0));
+    }
+
+    #[test]
+    fn methane_rarely_comes_with_ammonia() {
+        let mut rng = SeededDiceRoller::new("methane-and-ammonia", "air");
+        let airs_with_both = (0..1000)
+            .filter(|_| {
+                let mut composition = Vec::new();
+                WorldGenerator::add_gas_carbon_dioxide_and_water_and_nitrogen(
+                    300,
+                    1.0,
+                    MagneticFieldStrength::VeryStrong,
+                    &mut composition,
+                    &mut rng,
+                    &mut false,
+                );
+                [ChemicalComponent::Methane, ChemicalComponent::Ammonia]
+                    .iter()
+                    .all(|gas| composition.iter().any(|(_, present)| present == gas))
+            })
+            .count();
+
+        // One roll out of ten gives both.
+        assert!((50..150).contains(&airs_with_both), "{airs_with_both}");
     }
 
     #[test]

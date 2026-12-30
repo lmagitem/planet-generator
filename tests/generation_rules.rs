@@ -82,6 +82,48 @@ fn orbits_around_a_star_keep_their_distance() {
     });
 }
 
+/// Without a gas giant that formed first, the orbits of a star are spaced out from one near the
+/// edge of its outer zone, at 1 / 1.3 of that distance or more.
+#[test]
+fn planets_can_form_near_the_edge_of_the_outer_zone() {
+    let mut stars = 0;
+    for_each_system(|system| {
+        let mut lone_star = None;
+        for point in &system.all_objects {
+            if let AstronomicalObject::Star(star) = &point.object {
+                let is_only_star = lone_star.replace((star, &point.orbits)).is_none();
+                if !is_only_star {
+                    return;
+                }
+            }
+            let has_formed_first = get_body(point).is_some_and(|(_, special_traits)| {
+                special_traits.contains(&CelestialBodySpecialTrait::ProtoGiant)
+            });
+            if has_formed_first {
+                return;
+            }
+        }
+        let Some((star, orbits)) = lone_star else {
+            return;
+        };
+        let outer_zone = star
+            .zones
+            .iter()
+            .find(|zone| zone.zone_type == ZoneType::OuterZone);
+        if let Some(outer_zone) = outer_zone {
+            stars += 1;
+            let farthest = orbits.last().map_or(0.0, |orbit| orbit.average_distance);
+            assert!(
+                farthest >= outer_zone.end / 1.31,
+                "{} has its farthest orbit at {farthest} AU, but its outer zone ends at {} AU",
+                star.name,
+                outer_zone.end
+            );
+        }
+    });
+    assert!(stars > 0);
+}
+
 /// Gas giants stay at least 0.5 AU away from each other. Other planets can be closer to them.
 #[test]
 fn gas_giants_only_keep_their_distance_from_each_other() {
@@ -127,8 +169,7 @@ fn gas_giants_only_keep_their_distance_from_each_other() {
     assert!(giants_close_to_another_planet > 0);
 }
 
-/// A negative rotation stands for a world that turns backwards. Ice giants are left out, as they
-/// don't list their peculiarities.
+/// A negative rotation stands for a world that turns backwards.
 #[test]
 fn only_retrograde_worlds_turn_backwards() {
     let retrograde =
@@ -139,9 +180,6 @@ fn only_retrograde_worlds_turn_backwards() {
             else {
                 continue;
             };
-            if matches!(body.details, CelestialBodyDetails::Icy(_)) {
-                continue;
-            }
             assert_eq!(
                 orbit.rotation < 0.0,
                 special_traits.contains(&retrograde),

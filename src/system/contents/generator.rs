@@ -280,7 +280,7 @@ fn generate_reference_orbit_radius(
 }
 
 /// Generates the orbits on which a planet or a belt can form. They are spaced out from the reference orbit, towards
-/// the star and away from it. The reference orbit itself isn't one of them.
+/// the star and away from it. The reference orbit is one of them, unless the first gas giant of the star is on it.
 fn generate_orbits(
     ctx: &SystemGenContext,
     all_zones: &[StarZone],
@@ -298,6 +298,17 @@ fn generate_orbits(
     let mut orbits = vec![];
     let star_id = star_orbital_point.id;
     let star_orbit = star.orbit.clone().unwrap_or_default();
+    let has_first_gas_giant = !star_orbital_point.orbits.is_empty();
+    if !has_first_gas_giant {
+        place_orbit_if_possible(
+            all_zones,
+            &mut orbits,
+            star_id,
+            &mut false,
+            reference_orbit_radius,
+            reference_orbit_radius + star_orbit.average_distance_from_system_center,
+        );
+    }
     generate_inner_orbits(
         all_zones,
         &mut orbits,
@@ -884,7 +895,8 @@ fn calculate_stub_orbital_relationships(
         f64::INFINITY
     };
     let zone_change_orbits_proximity = if orbit.zone != ZoneType::OuterZone {
-        orbits_before_outer_zone
+        // With several stars, the inner zone of one can come after the outer zone of another.
+        orbits_before_outer_zone.abs_diff(orbit_index)
     } else {
         number_of_orbits - orbit_index
     };
@@ -2015,6 +2027,31 @@ mod tests {
         assert_eq!(nearest_gas_giants(1), (None, Some(1)));
         assert_eq!(nearest_gas_giants(5), (Some(2), Some(2)));
         assert_eq!(nearest_gas_giants(9), (Some(2), None));
+    }
+
+    #[test]
+    fn a_zone_change_is_as_far_as_its_border() {
+        let orbits_until_zone_change = |orbit_index, zone| {
+            let mut orbit = Orbit {
+                zone,
+                ..Default::default()
+            };
+            let (_, _, _, orbits) = calculate_stub_orbital_relationships(
+                &AstronomicalObject::Void,
+                &[],
+                6,
+                10,
+                orbit_index,
+                &mut orbit,
+            );
+            orbits
+        };
+
+        assert_eq!(orbits_until_zone_change(0, ZoneType::InnerZone), 6);
+        assert_eq!(orbits_until_zone_change(5, ZoneType::BioZone), 1);
+        assert_eq!(orbits_until_zone_change(6, ZoneType::OuterZone), 4);
+        assert_eq!(orbits_until_zone_change(9, ZoneType::OuterZone), 1);
+        assert_eq!(orbits_until_zone_change(8, ZoneType::InnerZone), 2);
     }
 
     fn body_point(id: u32, stub: bool, primary_body_id: u32) -> OrbitalPoint {

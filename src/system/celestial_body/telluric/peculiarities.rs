@@ -95,8 +95,7 @@ const STANDARD_OR_SMALL: &PeculiarityTable = &[
     (76, MagneticField),
     (81, LESS_DENSE),
     (86, DENSER),
-    // TODO: Can't be rolled, denser bodies already take everything up to 86.
-    (86, FLAT_TERRAIN),
+    (96, FLAT_TERRAIN),
     (98, EQUATORIAL_RIDGE),
     (99, VARIED_TERRAIN),
 ];
@@ -130,8 +129,7 @@ const PUNY: &PeculiarityTable = &[
     (59, LESS_DENSE),
     (64, DENSER),
     (69, FLAT_TERRAIN),
-    // TODO: Can't be rolled, flat terrain already takes everything up to 69.
-    (68, VARIED_TERRAIN),
+    (98, VARIED_TERRAIN),
 ];
 
 /// Rolls the peculiarities of a body. Most become special traits, but an unusual density shifts the range of its
@@ -248,6 +246,14 @@ mod tests {
         };
         assert_eq!(given(&[]), poor);
         assert_eq!(given(&[poor]), slow);
+    }
+
+    #[test]
+    fn every_line_of_a_table_can_be_rolled() {
+        for table in [LARGE_OR_BIGGER, STANDARD_OR_SMALL, TINY, PUNY] {
+            let limits: Vec<i64> = table.iter().map(|(limit, _)| *limit).collect();
+            assert!(limits.windows(2).all(|w| w[0] < w[1]), "{limits:?}");
+        }
     }
 
     #[test]
