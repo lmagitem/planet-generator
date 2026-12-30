@@ -895,7 +895,8 @@ fn calculate_stub_orbital_relationships(
         f64::INFINITY
     };
     let zone_change_orbits_proximity = if orbit.zone != ZoneType::OuterZone {
-        orbits_before_outer_zone
+        // With several stars, the inner zone of one can come after the outer zone of another.
+        orbits_before_outer_zone.abs_diff(orbit_index)
     } else {
         number_of_orbits - orbit_index
     };
@@ -2026,6 +2027,31 @@ mod tests {
         assert_eq!(nearest_gas_giants(1), (None, Some(1)));
         assert_eq!(nearest_gas_giants(5), (Some(2), Some(2)));
         assert_eq!(nearest_gas_giants(9), (Some(2), None));
+    }
+
+    #[test]
+    fn a_zone_change_is_as_far_as_its_border() {
+        let orbits_until_zone_change = |orbit_index, zone| {
+            let mut orbit = Orbit {
+                zone,
+                ..Default::default()
+            };
+            let (_, _, _, orbits) = calculate_stub_orbital_relationships(
+                &AstronomicalObject::Void,
+                &[],
+                6,
+                10,
+                orbit_index,
+                &mut orbit,
+            );
+            orbits
+        };
+
+        assert_eq!(orbits_until_zone_change(0, ZoneType::InnerZone), 6);
+        assert_eq!(orbits_until_zone_change(5, ZoneType::BioZone), 1);
+        assert_eq!(orbits_until_zone_change(6, ZoneType::OuterZone), 4);
+        assert_eq!(orbits_until_zone_change(9, ZoneType::OuterZone), 1);
+        assert_eq!(orbits_until_zone_change(8, ZoneType::InnerZone), 2);
     }
 
     fn body_point(id: u32, stub: bool, primary_body_id: u32) -> OrbitalPoint {
