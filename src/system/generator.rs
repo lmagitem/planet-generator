@@ -377,7 +377,8 @@ fn generate_binary_relations(
 
     // Use it as our first primary member in pairs
     let mut most_massive_mass = most_massive.mass;
-    let mut most_massive_radius = most_massive.radius;
+    let mut most_massive_radius =
+        ConversionUtils::solar_radii_to_astronomical_units(most_massive.radius);
     let mut most_massive_point = OrbitalPoint::new(
         last_id,
         None,
@@ -398,7 +399,8 @@ fn generate_binary_relations(
             last_id += 1;
             let first_of_pair = stars_left.remove(0);
             let first_of_pair_mass = first_of_pair.mass;
-            let first_of_pair_radius = first_of_pair.radius;
+            let first_of_pair_radius =
+                ConversionUtils::solar_radii_to_astronomical_units(first_of_pair.radius);
             let first_of_pair_point = OrbitalPoint::new(
                 last_id,
                 None,
@@ -408,7 +410,8 @@ fn generate_binary_relations(
             last_id += 1;
             let second_of_pair = stars_left.remove(0);
             let second_of_pair_mass = second_of_pair.mass;
-            let second_of_pair_radius = second_of_pair.radius;
+            let second_of_pair_radius =
+                ConversionUtils::solar_radii_to_astronomical_units(second_of_pair.radius);
             let second_of_pair_point = OrbitalPoint::new(
                 last_id,
                 None,
@@ -425,10 +428,7 @@ fn generate_binary_relations(
                 second_of_pair_mass,
                 second_of_pair_radius,
                 second_of_pair_point,
-                calculate_stars_minimum_distance(
-                    first_of_pair_radius as f64,
-                    second_of_pair_radius as f64,
-                ),
+                calculate_stars_minimum_distance(first_of_pair_radius, second_of_pair_radius),
                 star_index,
                 system_index,
                 coord,
@@ -469,7 +469,8 @@ fn generate_binary_relations(
             last_id += 1;
             let less_massive = stars_left.remove(0);
             let less_massive_mass = less_massive.mass;
-            let less_massive_radius = less_massive.radius;
+            let less_massive_radius =
+                ConversionUtils::solar_radii_to_astronomical_units(less_massive.radius);
             let less_massive_point = OrbitalPoint::new(
                 last_id,
                 None,
@@ -511,6 +512,7 @@ fn generate_binary_relations(
 
 /// Returns the last id used ([u32], res.0), the [OrbitalPoint] at the center of the newly made binary pair (res.1), the mass ([f32], res.2)
 /// and radius ([f32], res.3) of that pair, and the actual distance between the two elements ([f64], res.4) to use in further calculations.
+/// The radii and the distances are in AU.
 fn make_binary_pair(
     mut last_id: u32,
     mut most_massive_mass: f64,
@@ -562,7 +564,7 @@ fn make_binary_pair(
 
 /// Organizes two elements (either stars or binary pairs) into a binary system, updates them, and returns said binary system's barycentre
 /// (an [OrbitalPoint], res.0), their mass ([f32], res.1) and radius ([f32], res.2), and the actual distance between the two elements
-/// ([f64], res.3) to use in further calculations.
+/// ([f64], res.3) to use in further calculations. The radii and the distances are in AU.
 fn find_center_of_binary_pair(
     most_massive_point: &mut OrbitalPoint,
     most_massive_mass: f64,
@@ -651,10 +653,9 @@ fn find_center_of_binary_pair(
 }
 
 /// Calculates the minimum distance there can be between two stars.
-/// The radius are in solar radii, but the return of the function is in AU.
+/// The radii and the return of the function are in AU.
 fn calculate_stars_minimum_distance(radius_first_star: f64, radius_second_star: f64) -> f64 {
-    ConversionUtils::solar_radii_to_astronomical_units(radius_first_star)
-        + ConversionUtils::solar_radii_to_astronomical_units(radius_second_star)
+    radius_first_star + radius_second_star
 }
 
 fn calculate_distance_from_system_center(
@@ -950,6 +951,43 @@ mod tests {
         assert!(orbit2.min_separation <= orbit2.average_distance);
         assert!(orbit2.max_separation >= orbit2.average_distance);
         Ok(())
+    }
+
+    #[test]
+    fn huge_stars_dont_push_a_third_one_out_of_the_system() {
+        let settings = GenerationSettings {
+            seed: Rc::from("huge-stars"),
+            ..Default::default()
+        };
+        let mut diagnostics = Diagnostics::default();
+        let universe = Universe::generate(&settings, &mut diagnostics);
+        let neighborhood = GalacticNeighborhood::generate(universe, &settings, &mut diagnostics);
+        let galaxy = Galaxy::generate(neighborhood, 0, &settings);
+
+        for system_index in 0..50 {
+            // Two stars with a radius of 1000 suns only take about 9 AU together.
+            let huge_star = Star {
+                mass: 1.0,
+                radius: 1000.0,
+                ..Default::default()
+            };
+            let mut all_objects = Vec::new();
+            generate_binary_relations(
+                0,
+                &mut vec![huge_star.clone(), huge_star.clone(), huge_star],
+                &mut all_objects,
+                system_index,
+                SpaceCoordinates::default(),
+                &galaxy,
+            );
+            let farthest_star = all_objects
+                .iter()
+                .filter_map(|point| point.own_orbit.as_ref())
+                .map(|orbit| orbit.average_distance)
+                .fold(0.0, f64::max);
+
+            assert!(farthest_star < 2_000.0, "{farthest_star} AU");
+        }
     }
 
     #[test]
