@@ -439,8 +439,10 @@ fn generate_binary_relations(
             let less_massive_point = result.1;
             let less_massive_mass = result.2;
             let less_massive_radius = result.3;
+            let less_massive_width = result.4;
 
-            // Use the newly generated pair as the less massive member to generate the next pair
+            // Use the newly generated pair as the less massive member to generate the next pair.
+            // Both need room for their own orbits, so the widths of the two are added up.
             let result = make_binary_pair(
                 last_id,
                 most_massive_mass,
@@ -449,7 +451,7 @@ fn generate_binary_relations(
                 less_massive_mass,
                 less_massive_radius,
                 less_massive_point,
-                previous_actual_distance,
+                previous_actual_distance + less_massive_width,
                 star_index,
                 system_index,
                 coord,
@@ -1018,5 +1020,69 @@ mod tests {
         assert!(distances.iter().all(|d| (60.0..=660.0).contains(d)));
         assert!(distances.iter().any(|d| *d > 600.0));
         assert!(distances.iter().any(|d| (300.0..500.0).contains(d)));
+    }
+
+    /// Puts stars like the Sun into pairs, in 500 systems. The members of each pair follow one
+    /// another in the objects of a system, and the center of the system comes last.
+    fn systems_of_stars_like_the_sun(number_of_stars: usize) -> Vec<Vec<OrbitalPoint>> {
+        let settings = GenerationSettings {
+            seed: Rc::from("stars-like-the-sun"),
+            ..Default::default()
+        };
+        let mut diagnostics = Diagnostics::default();
+        let universe = Universe::generate(&settings, &mut diagnostics);
+        let neighborhood = GalacticNeighborhood::generate(universe, &settings, &mut diagnostics);
+        let galaxy = Galaxy::generate(neighborhood, 0, &settings);
+        let sun = Star {
+            mass: 1.0,
+            radius: 1.0,
+            ..Default::default()
+        };
+
+        (0..500)
+            .map(|system_index| {
+                let mut all_objects = Vec::new();
+                generate_binary_relations(
+                    0,
+                    &mut vec![sun.clone(); number_of_stars],
+                    &mut all_objects,
+                    system_index,
+                    SpaceCoordinates::default(),
+                    &galaxy,
+                );
+                all_objects
+            })
+            .collect()
+    }
+
+    /// The orbit of a member of a pair around the center of this pair.
+    fn orbit_in_pair(member: &OrbitalPoint) -> &Orbit {
+        member
+            .own_orbit
+            .as_ref()
+            .expect("a member of a pair always gets its own orbit")
+    }
+
+    fn distance_in_pair(pair: &[OrbitalPoint]) -> f64 {
+        pair.iter().map(|p| orbit_in_pair(p).average_distance).sum()
+    }
+
+    #[test]
+    fn no_star_is_closer_to_a_pair_than_the_stars_inside_it() {
+        for number_of_stars in 3..=6 {
+            for all_objects in systems_of_stars_like_the_sun(number_of_stars) {
+                // The distance between the two members of each pair, by the id of its center.
+                let mut widths: HashMap<u32, f64> = HashMap::new();
+                for pair in all_objects.chunks_exact(2) {
+                    let distance = distance_in_pair(pair);
+                    let room: f64 = pair.iter().filter_map(|p| widths.get(&p.id)).sum();
+                    assert!(
+                        distance >= room,
+                        "{number_of_stars} stars: {distance} AU, needs {room} AU"
+                    );
+                    widths.insert(orbit_in_pair(&pair[0]).primary_body_id, distance);
+                }
+            }
+        }
     }
 }
