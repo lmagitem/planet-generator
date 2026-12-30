@@ -279,7 +279,8 @@ fn generate_reference_orbit_radius(
     reference_orbit_radius
 }
 
-/// Generates the orbits on both sides of the reference one, which isn't part of the result.
+/// Generates the orbits on which a planet or a belt can form. They are spaced out from the reference orbit, towards
+/// the star and away from it. The reference orbit itself isn't one of them.
 fn generate_orbits(
     ctx: &SystemGenContext,
     all_zones: &[StarZone],
@@ -453,7 +454,7 @@ fn place_body_stubs(
     mut orbit_contents: Vec<(usize, f64, Option<u32>)>,
 ) -> Vec<(usize, f64, Option<u32>)> {
     let mut populated_orbit_index = 0;
-    // The last gas giant met on the way out, including those placed during this pass.
+    // The nearest gas giant between the star and the current orbit. Gas giants can't be too close to each other.
     let mut inwards_gas_giant: Option<(usize, f64)> = None;
 
     // Settings variants and roll tables are constant for the whole star; build them
@@ -735,8 +736,8 @@ fn place_body_stubs(
                     }
                 }
             } else {
-                // The first gas giant is already there. It counts, as it does in `replace_stubs`:
-                // the names of the bodies depend on this number.
+                // The first gas giant of the star already has this orbit. It counts too, as the planets of a star
+                // are named after their rank.
                 populated_orbit_index += 1;
                 debug!(
                     "Skipping orbit n°{}, nextId is: {}, distance: {}au",

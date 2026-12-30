@@ -963,7 +963,7 @@ mod tests {
         let neighborhood = GalacticNeighborhood::generate(universe, &settings, &mut diagnostics);
         let galaxy = Galaxy::generate(neighborhood, 0, &settings);
 
-        // From 30 AU on, the smallest distance is doubled: the widest range is 180 to 660 AU.
+        // With a minimum of 30 AU, the closest stars are 60 AU apart, and distant ones 180 to 660 AU.
         let distances: Vec<f64> = (0..200)
             .map(|index| {
                 generate_distance_between_stars(

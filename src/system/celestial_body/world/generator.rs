@@ -1567,7 +1567,7 @@ impl WorldGenerator {
                 }
             }
 
-            // If oceans/water, add the component in atmosphere, if there is one
+            // The liquid of oceans and lakes evaporates into the atmosphere, if the world has one
             let mut surface_volatiles: Vec<(ChemicalComponent, f32)> = Vec::new();
             for special_trait in special_traits.clone() {
                 if let CelestialBodySpecialTrait::Oceans(peculiar_component)

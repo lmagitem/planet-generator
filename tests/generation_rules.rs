@@ -82,9 +82,7 @@ fn orbits_around_a_star_keep_their_distance() {
     });
 }
 
-/// Gas giants need 0.5 AU between them, but other planets may be closer to them than that. The
-/// first gas giant of a star is there before all other planets, so it says nothing about the second
-/// part.
+/// Gas giants stay at least 0.5 AU away from each other. Other planets can be closer to them.
 #[test]
 fn gas_giants_only_keep_their_distance_from_each_other() {
     let mut giants_close_to_another_planet = 0;
@@ -108,6 +106,7 @@ fn gas_giants_only_keep_their_distance_from_each_other() {
                             "{} has gas giants at {last_giant:?} and {distance} AU",
                             star.name
                         );
+                        // The first gas giant is placed before all other planets, wherever they end up.
                         let is_first_giant = get_body(planet).is_some_and(|(_, traits)| {
                             traits.contains(&CelestialBodySpecialTrait::ProtoGiant)
                         });
@@ -128,8 +127,8 @@ fn gas_giants_only_keep_their_distance_from_each_other() {
     assert!(giants_close_to_another_planet > 0);
 }
 
-/// A negative rotation stands for a world that turns backwards. Ice giants are left out: they are
-/// always stored without any peculiarity.
+/// A negative rotation stands for a world that turns backwards. Ice giants are left out, as they
+/// don't list their peculiarities.
 #[test]
 fn only_retrograde_worlds_turn_backwards() {
     let retrograde =
