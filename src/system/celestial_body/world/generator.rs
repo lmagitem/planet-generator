@@ -3264,7 +3264,9 @@ impl WorldGenerator {
             -8
         } else if volcanism <= 4.0 {
             -4
-        } else if volcanism > 19.0 && volcanism <= 54.0 {
+        } else if volcanism <= 19.0 {
+            0
+        } else if volcanism <= 54.0 {
             4
         } else {
             8
@@ -4222,5 +4224,34 @@ mod tests {
         let humidities = humidities(false, 50.0, 20.0, 30.0);
 
         assert!(humidities.iter().all(|h| *h >= 0.0));
+    }
+
+    #[test]
+    fn more_volcanism_means_more_tectonics() {
+        let average_tectonics = |volcanism| {
+            let total: f32 = (0..200)
+                .map(|orbital_point_id| {
+                    WorldGenerator::generate_tectonic_activity(
+                        &test_coord(),
+                        &0,
+                        &1,
+                        &orbital_point_id,
+                        &Vec::new(),
+                        &test_settings(),
+                        CelestialBodySize::Standard,
+                        CelestialBodyWorldType::Rock,
+                        &Vec::new(),
+                        CelestialBodyCoreHeat::ActiveCore,
+                        50.0,
+                        volcanism,
+                    )
+                })
+                .sum();
+            total / 200.0
+        };
+
+        let averages = [0.0, 2.0, 10.0, 30.0, 60.0].map(average_tectonics);
+
+        assert!(averages.windows(2).all(|w| w[0] < w[1]), "{averages:?}");
     }
 }
