@@ -63,3 +63,44 @@ fn orbits_around_a_star_keep_their_distance() {
         }
     });
 }
+
+/// Gas giants need 0.5 AU between them, but other planets may be closer to them than that.
+#[test]
+fn gas_giants_only_keep_their_distance_from_each_other() {
+    let mut giants_close_to_another_planet = 0;
+    for_each_system(|system| {
+        for point in &system.all_objects {
+            let AstronomicalObject::Star(star) = &point.object else {
+                continue;
+            };
+            let mut last_giant: Option<f64> = None;
+            let mut last_planet: Option<f64> = None;
+            for orbit in &point.orbits {
+                let Some(planet) = orbit.id.and_then(|id| system.get_point(id)) else {
+                    continue;
+                };
+                let distance = orbit.average_distance;
+                let is_close = |other: Option<f64>| other.is_some_and(|d| distance - d < 0.5);
+                match planet.object {
+                    AstronomicalObject::GaseousBody(_) => {
+                        assert!(
+                            !is_close(last_giant),
+                            "{} has gas giants at {last_giant:?} and {distance} AU",
+                            star.name
+                        );
+                        if is_close(last_planet) {
+                            giants_close_to_another_planet += 1;
+                        }
+                        last_giant = Some(distance);
+                        last_planet = None;
+                    }
+                    AstronomicalObject::TelluricBody(_) | AstronomicalObject::IcyBody(_) => {
+                        last_planet = Some(distance);
+                    }
+                    _ => {}
+                }
+            }
+        }
+    });
+    assert!(giants_close_to_another_planet > 0);
+}

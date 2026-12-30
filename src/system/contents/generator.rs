@@ -453,6 +453,8 @@ fn place_body_stubs(
     mut orbit_contents: Vec<(usize, f64, Option<u32>)>,
 ) -> Vec<(usize, f64, Option<u32>)> {
     let mut populated_orbit_index = 0;
+    // The last gas giant met on the way out, including those placed during this pass.
+    let mut inwards_gas_giant: Option<(usize, f64)> = None;
 
     // Settings variants and roll tables are constant for the whole star; build them
     // once instead of per orbit. The only per-orbit variation is the
@@ -497,15 +499,11 @@ fn place_body_stubs(
                     );
                 });
 
-                let inwards_gas_giant = orbit_contents
-                    .iter()
-                    .rev()
-                    .find(|&&(gi, _, _)| gi < possible_orbit_index);
                 let outwards_gas_giant = outwards_orbits_with_gas_giants_data
                     .iter()
                     .find(|&&(gi, _)| gi > possible_orbit_index);
                 let gas_giant_au_inwards_proximity =
-                    inwards_gas_giant.map(|&(_, dist, _)| orbit.average_distance - dist);
+                    inwards_gas_giant.map(|(_, distance)| orbit.average_distance - distance);
                 let gas_giant_au_outwards_proximity =
                     outwards_gas_giant.map(|&(_, distance)| distance - orbit.average_distance);
 
@@ -623,7 +621,7 @@ fn place_body_stubs(
                                     orbit.id = Some(body_id);
 
                                     let body_type = if should_skip_gaseous_body_gen(
-                                        inwards_gas_giant,
+                                        inwards_gas_giant.as_ref(),
                                         outwards_gas_giant,
                                         gas_giant_au_inwards_proximity,
                                         gas_giant_au_outwards_proximity,
@@ -664,7 +662,7 @@ fn place_body_stubs(
                                     orbit.id = Some(body_id);
 
                                     let body_type = if should_skip_gaseous_body_gen(
-                                        inwards_gas_giant,
+                                        inwards_gas_giant.as_ref(),
                                         outwards_gas_giant,
                                         gas_giant_au_inwards_proximity,
                                         gas_giant_au_outwards_proximity,
@@ -702,7 +700,7 @@ fn place_body_stubs(
                                     orbit.id = Some(body_id);
 
                                     let body_type = if should_skip_gaseous_body_gen(
-                                        inwards_gas_giant,
+                                        inwards_gas_giant.as_ref(),
                                         outwards_gas_giant,
                                         gas_giant_au_inwards_proximity,
                                         gas_giant_au_outwards_proximity,
@@ -742,15 +740,17 @@ fn place_body_stubs(
                     possible_orbit_index, next_id, orbit.average_distance
                 );
             }
-            if let Some(id) = orbit.id {
-                orbit_contents.push((
-                    possible_orbit_index,
-                    orbit.average_distance,
-                    new_objects.iter().find(|o| o.id == id).map(|o| o.id),
-                ));
-            } else {
-                orbit_contents.push((possible_orbit_index, orbit.average_distance, None));
+            let object = orbit
+                .id
+                .and_then(|id| new_objects.iter().find(|o| o.id == id));
+            if object.is_some_and(|o| matches!(o.object, AstronomicalObject::GaseousBody(_))) {
+                inwards_gas_giant = Some((possible_orbit_index, orbit.average_distance));
             }
+            orbit_contents.push((
+                possible_orbit_index,
+                orbit.average_distance,
+                object.map(|o| o.id),
+            ));
         });
 
     orbit_contents
@@ -788,7 +788,6 @@ fn replace_stubs(
                 ) = calculate_stub_orbital_relationships(
                     &star_orbital_point.object,
                     &orbits_with_gas_giants_data,
-                    &orbit_contents,
                     orbits_before_outer_zone,
                     number_of_orbits,
                     orbit_index,
@@ -848,20 +847,19 @@ fn replace_stubs(
 fn calculate_stub_orbital_relationships(
     star_object: &AstronomicalObject,
     orbits_with_gas_giants_data: &[(usize, f64)],
-    orbit_contents: &[(usize, f64, Option<u32>)],
     orbits_before_outer_zone: usize,
     number_of_orbits: usize,
     orbit_index: usize,
     orbit: &mut Orbit,
 ) -> (Option<usize>, Option<usize>, f64, usize) {
-    let inwards_gas_giant = orbit_contents
+    let inwards_gas_giant = orbits_with_gas_giants_data
         .iter()
         .rev()
-        .find(|&&(gi, _, _)| gi < orbit_index);
+        .find(|&&(gi, _)| gi < orbit_index);
     let outwards_gas_giant = orbits_with_gas_giants_data
         .iter()
         .find(|&&(gi, _)| gi > orbit_index);
-    let gas_giant_orbits_inwards_proximity = inwards_gas_giant.map(|&(gi, _, _)| orbit_index - gi);
+    let gas_giant_orbits_inwards_proximity = inwards_gas_giant.map(|&(gi, _)| orbit_index - gi);
     let gas_giant_orbits_outwards_proximity = outwards_gas_giant.map(|&(gi, _)| gi - orbit_index);
     let nearest_forbidden_distance = if let AstronomicalObject::Star(star) = star_object {
         star.zones
@@ -1168,7 +1166,7 @@ fn get_body_size_modifier(
 }
 
 fn should_skip_gaseous_body_gen(
-    inwards_gas_giant: Option<&(usize, f64, Option<u32>)>,
+    inwards_gas_giant: Option<&(usize, f64)>,
     outwards_gas_giant: Option<&(usize, f64)>,
     gas_giant_au_inwards_proximity: Option<f64>,
     gas_giant_au_outwards_proximity: Option<f64>,
@@ -1994,6 +1992,25 @@ mod tests {
             generate_outer_body_type(&mut rng, &settings),
             CelestialBodyComposition::Metallic
         );
+    }
+
+    #[test]
+    fn only_gas_giants_are_looked_for_on_both_sides_of_an_orbit() {
+        let nearest_gas_giants = |orbit_index| {
+            let (inwards, outwards, _, _) = calculate_stub_orbital_relationships(
+                &AstronomicalObject::Void,
+                &[(2, 1.0), (3, 2.0), (7, 20.0)],
+                0,
+                10,
+                orbit_index,
+                &mut Orbit::default(),
+            );
+            (inwards, outwards)
+        };
+
+        assert_eq!(nearest_gas_giants(1), (None, Some(1)));
+        assert_eq!(nearest_gas_giants(5), (Some(2), Some(2)));
+        assert_eq!(nearest_gas_giants(9), (Some(2), None));
     }
 
     fn body_point(id: u32, stub: bool, primary_body_id: u32) -> OrbitalPoint {
