@@ -3,15 +3,15 @@
 # Only bless after an INTENTIONAL behavior change, and call the
 # re-bless out in the commit message. Anything else is a regression.
 category_sweep = 0x71f37984a76dff0d
-cluster_dominant = 0x69f0412d260a224b
+cluster_dominant = 0x18e353cc5b27cb99
 default_pipeline = 0xebaed448aebfffb2
 end_stelliferous_era = 0x13b9f6202013a907
 exile_region_map = 0xfcef0094689e1012
 interesting_systems = 0x9f46211623b3dc5b
 late_stelliferous_era = 0x759e3be197f551ee
 many_interesting_systems = 0x17c6874615384609
-many_ordinary_systems = 0x1d040926cc57172d
+many_ordinary_systems = 0x0984c1d178da396d
 multi_star = 0x6bebe25323669a42
-non_default_sector = 0xd2c4c8b9f5443d82
+non_default_sector = 0x5a109f09f8b4910c
 ours_pipeline = 0x3603bf55af9ffc1d
 svg_region_map = 0xaeda363e555ac600

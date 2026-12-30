@@ -188,3 +188,31 @@ fn every_name_is_given_once_in_a_system() {
         }
     });
 }
+
+#[test]
+fn worlds_without_air_list_no_atmosphere() {
+    let mut worlds_with_air = 0;
+    let mut worlds_without_air = 0;
+    for_each_system(|system| {
+        for point in &system.all_objects {
+            let Some((body, _)) = get_body(point) else {
+                continue;
+            };
+            let CelestialBodyDetails::Telluric(details) = &body.details else {
+                continue;
+            };
+            if details.atmospheric_pressure > 0.0 {
+                worlds_with_air += 1;
+            } else {
+                worlds_without_air += 1;
+                assert!(
+                    details.atmospheric_composition.is_empty(),
+                    "{} has no air, but lists {:?}",
+                    body.name,
+                    details.atmospheric_composition
+                );
+            }
+        }
+    });
+    assert!(worlds_with_air > 0 && worlds_without_air > 0);
+}

@@ -1567,7 +1567,7 @@ impl WorldGenerator {
                 }
             }
 
-            // If oceans/water, add the component in atmosphere
+            // If oceans/water, add the component in atmosphere, if there is one
             let mut surface_volatiles: Vec<(ChemicalComponent, f32)> = Vec::new();
             for special_trait in special_traits.clone() {
                 if let CelestialBodySpecialTrait::Oceans(peculiar_component)
@@ -1585,6 +1585,9 @@ impl WorldGenerator {
                         _ => {}
                     }
                 }
+            }
+            if atmospheric_pressure <= 0.0 {
+                surface_volatiles.clear();
             }
             surface_volatiles.iter().for_each(|entry| {
                 Self::add_gas_as(
