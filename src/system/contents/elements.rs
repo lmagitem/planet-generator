@@ -324,9 +324,10 @@ impl ChemicalComponent {
         }
     }
 
+    /// Whether the component can last on a world of the given temperature, in kelvins, and pressure, in atmospheres.
     pub fn is_chemically_stable(&self, temperature: u32, pressure: f32) -> bool {
         match self {
-            ChemicalComponent::Hydrogen => temperature < 100 && pressure < 10.0,
+            ChemicalComponent::Hydrogen => temperature < 373 && pressure < 10.0,
             ChemicalComponent::Helium => true, // Helium is generally stable under all conditions
             ChemicalComponent::Carbon => true, // Carbon is stable in most conditions
             ChemicalComponent::Nitrogen => temperature < 500 && pressure < 50.0,
@@ -347,7 +348,7 @@ impl ChemicalComponent {
             ChemicalComponent::Chromium => temperature < 2000 && pressure < 100.0,
             ChemicalComponent::Manganese => temperature < 1500 && pressure < 100.0,
             ChemicalComponent::Nickel => temperature < 2000 && pressure < 100.0,
-            ChemicalComponent::Water => temperature < 100 && pressure < 10.0,
+            ChemicalComponent::Water => temperature < 373 && pressure < 10.0,
             ChemicalComponent::CarbonMonoxide => temperature < 500 && pressure < 50.0,
             ChemicalComponent::CarbonDioxide => temperature < 500 && pressure < 50.0,
             ChemicalComponent::Methane => temperature < 300 && pressure < 20.0,
@@ -1369,6 +1370,14 @@ mod tests {
         assert_eq!(ChemicalComponent::Oxygen.boiling_point(), Some(90.20));
         assert_eq!(ChemicalComponent::Water.boiling_point(), Some(373.16));
         assert_eq!(ChemicalComponent::Silicon.boiling_point(), None);
+    }
+
+    #[test]
+    fn water_and_hydrogen_last_until_water_boils() {
+        for component in [ChemicalComponent::Water, ChemicalComponent::Hydrogen] {
+            assert!(component.is_chemically_stable(288, 1.0));
+            assert!(!component.is_chemically_stable(400, 1.0));
+        }
     }
 
     #[test]
