@@ -1,349 +1,352 @@
 # What tests/determinism.rs generates, part by part: <number of values>:<hash>, or - if
 # a case has no such part. Written together with tests/golden/determinism.txt.
-part category_sweep cluster_dominant default_pipeline end_stelliferous_era exile_region_map interesting_systems late_stelliferous_era multi_star non_default_sector ours_pipeline svg_region_map
-division.index.x 14:5473856b 2:ab00b287 10:fb2dc143 2:19fc6355 4:2f56336f 2:2c671064 2:f046bb8c 2:b7e9f07e 2:930ab0bf 8:afc328c4 4:e512d906
-division.index.y 14:80d72a1b 2:ab00b287 10:0da93608 2:19fc6355 4:2f56336f 2:2c671064 2:f046bb8c 2:b7e9f07e 2:930ab0bf 8:049ce3d2 4:454d8296
-division.index.z 14:84d5805d 2:31779903 10:c92f6195 2:6427ea7c 4:4b8510c7 2:2a871328 2:5b791654 2:a79d4c0a 2:876c4b34 8:f6f22f58 4:4b8510c7
-division.level 14:39497aff 2:6a7efe83 10:4cce86c7 2:6a7efe83 4:b254dd1c 2:6a7efe83 2:6a7efe83 2:6a7efe83 2:6a7efe83 8:3a5ba6c3 4:b254dd1c
-division.name 14:9b05fb99 2:7cbea6e6 10:6aef700f 2:7cbea6e6 4:48f12728 2:7cbea6e6 2:7cbea6e6 2:7cbea6e6 2:7cbea6e6 8:c717a787 4:48f12728
-division.region 14:259e82b2 2:77a411de 10:d3baf82c 2:a8eba3cc 4:39f1e22c 2:a8eba3cc 2:77a411de 2:97c4c99c 2:77a411de 8:dd496cac 4:4d478bd3
-division.size.x 14:84517863 2:58205b75 10:1a83efd7 2:58205b75 4:2a989753 2:58205b75 2:58205b75 2:58205b75 2:aff3dd69 8:8e9852b6 4:2a989753
-division.size.y 14:84517863 2:58205b75 10:1a83efd7 2:58205b75 4:2a989753 2:58205b75 2:58205b75 2:58205b75 2:aff3dd69 8:8e9852b6 4:2a989753
-division.size.z 14:c23ac3f9 2:6a7efb5e 10:05ef5677 2:6a7efb5e 4:4c732321 2:6a7efb5e 2:6a7efb5e 2:6a7efb5e 2:aff3dd69 8:d8bef1ae 4:4c732321
-division.x 14:3d034998 2:e211a662 10:9055a88b 2:e211a662 4:3fcd901e 2:e211e9d5 2:e211a662 2:e211e9d5 2:6a7efe83 8:6d9e84fc 4:7c8b93d7
-division.y 14:afea5ce6 2:e211a662 10:672a46f6 2:e211a662 4:3fcd901e 2:e211e9d5 2:e211a662 2:e211e9d5 2:6a7efe83 8:901030ed 4:1fecf731
-division.z 14:a1c79b0d 2:b3b46b34 10:2f54b99c 2:b3b46b34 4:19997f95 2:b3b46b34 2:b3b46b34 2:b3b46b34 2:b3b469c7 8:65c3298f 4:19997f95
-galaxy.age 7:c3d214c0 8:ebb7c2cf 1:b27e2d19 1:3a4b573b 1:92d25425 1:86dfe632 1:17036fbb 1:caf59cb1 1:586e28b9 2:a587ab18 1:609c6c20
-galaxy.category.DominantElliptical 1:0ed49823 1:e99f1702 - - - - 1:df9d105f - - - -
-galaxy.category.Elliptical 1:1d24b810 - - - - - - - 1:b5706c3b - -
-galaxy.category.Intergalactic[] 3:a6d1b548 - - - - - - - - - -
-galaxy.category.Intracluster[] 3:7d07d529 6:97619c52 - - - - - - - - -
-galaxy.category.Irregular[] 3:042c50e9 12:9539343a 3:504f75ce - 3:0efe1836 - - - - 3:228c5500 3:0efe1836
-galaxy.category.Lenticular[] 2:eb6046f7 2:6e0f4242 - - - - - 2:46c48733 - - -
-galaxy.category.Spiral[] 2:2cb9d74e - - 2:a337a525 - 2:ec3bd760 - - - 2:58e50b21 -
-galaxy.division_levels[].level 70:dc3c99b1 80:64b98e24 10:d006d319 10:d006d319 10:d006d319 10:d006d319 10:d006d319 10:d006d319 10:d006d319 20:d85cb172 10:d006d319
-galaxy.division_levels[].x_subdivisions 70:6e4c15a2 80:42f3a2e3 10:24f32c42 10:24f32c42 10:24f32c42 10:24f32c42 10:24f32c42 10:24f32c42 10:5edb617b 20:13c3ef87 10:24f32c42
-galaxy.division_levels[].y_subdivisions 70:6e4c15a2 80:42f3a2e3 10:24f32c42 10:24f32c42 10:24f32c42 10:24f32c42 10:24f32c42 10:24f32c42 10:5edb617b 20:13c3ef87 10:24f32c42
-galaxy.division_levels[].z_subdivisions 70:87264625 80:7f05d1d2 10:05ef5677 10:05ef5677 10:05ef5677 10:05ef5677 10:05ef5677 10:05ef5677 10:5edb617b 20:d1b073d6 10:05ef5677
-galaxy.divisions - 7:14657b1c - - - - - - - - -
-galaxy.divisions[][].index.x 70:3998e829 10:adb270c0 24:38810a25 10:acb3900f 13:8bc6faab 10:0772c89b 10:2a94e9bc 10:aaac95d6 10:6331923a 29:253117b4 14:0b5134b2
-galaxy.divisions[][].index.y 70:5ed76610 10:adb270c0 24:cbdbdadc 10:acb3900f 13:8bc6faab 10:0772c89b 10:2a94e9bc 10:aaac95d6 10:6331923a 29:1df4da07 14:3c1309e1
-galaxy.divisions[][].index.z 70:b09cd1a6 10:8ebdd15b 24:4ad22185 10:6393e9ae 13:a1a6db59 10:f4de0e6f 10:7571ccb9 10:6b17f209 10:c1cf5e8a 29:b3b770be 14:78cb131a
-galaxy.divisions[][].level 70:40e8d054 10:e6e983fc 24:f8ec1f6a 10:fb1ec17c 13:325498ab 10:fb1ec17c 10:fb1ec17c 10:fb1ec17c 10:fb1ec17c 29:1203a876 14:9e027e60
-galaxy.divisions[][].name 70:6b5f8be3 10:e097280d 24:66ae450f 10:a65e0e8d 13:a0ef3e0a 10:a65e0e8d 10:a65e0e8d 10:a65e0e8d 10:a65e0e8d 29:e73a3f6d 14:ff2950c3
-galaxy.divisions[][].region 70:278a722a 10:63ce256d 24:ebf7230f 10:e82ada53 13:c42730ce 10:e0886ff1 10:43601a93 10:59b2bd0d 10:d50416e6 29:cd59027c 14:ff6476ea
-galaxy.divisions[][].size.x 70:36d7f35b 10:16288b5c 24:f962fa7d 10:5313135c 13:50b885d5 10:5313135c 10:5313135c 10:5313135c 10:512bf148 29:c863fd51 14:c56c5294
-galaxy.divisions[][].size.y 70:36d7f35b 10:16288b5c 24:f962fa7d 10:5313135c 13:50b885d5 10:5313135c 10:5313135c 10:5313135c 10:512bf148 29:c863fd51 14:c56c5294
-galaxy.divisions[][].size.z 70:d09d1b20 10:d1f8f14d 24:3dec9c11 10:98f083d6 13:29f2e06d 10:98f083d6 10:98f083d6 10:98f083d6 10:512bf148 29:3e16c55d 14:10dc9148
-galaxy.divisions[][].x 70:ee492306 10:3067eedd 24:1f63b1fe 10:c99ce294 13:479b4acf 10:578fcdde 10:cd284c70 10:9a545bb7 10:6d94bb76 29:ad2e20ad 14:134961a6
-galaxy.divisions[][].y 70:d50bd2c7 10:3067eedd 24:6f0616db 10:c99ce294 13:479b4acf 10:578fcdde 10:cd284c70 10:9a545bb7 10:6d94bb76 29:66b61ebf 14:f06a5bdc
-galaxy.divisions[][].z 70:721282c7 10:e0941289 24:e69b76e4 10:00c63ac4 13:a5729369 10:00db6e51 10:4004c8a1 10:4001241b 10:cc1e6106 29:3de635e0 14:51b8100a
-galaxy.divisions[][][] 70:977cb715 10:4f7aa2c2 24:e3a11b0f 10:b15bec30 13:ddfd9376 10:b15bec30 10:b15bec30 10:b15bec30 10:b15bec30 29:bceb4898 14:00f5ef6b
-galaxy.divisions[][][].x 70:97447973 10:6b632c20 24:798d6603 10:dc4e0ed2 13:b524db63 10:c52fa295 10:66d1ff51 10:c327dd35 10:686c156c 29:13955ffb 14:2cf9ae66
-galaxy.divisions[][][].y 70:ee2c2885 10:6b632c20 24:d41be618 10:dc4e0ed2 13:b524db63 10:c52fa295 10:66d1ff51 10:c327dd35 10:686c156c 29:b8935e0e 14:de5c6a43
-galaxy.divisions[][][].z 70:cb574841 10:60808f30 24:34cb111a 10:6f221bb5 13:b52614ed 10:e17634bb 10:31c44d3a 10:dac06576 10:13667d09 29:ccac88d7 14:7a7a1d97
-galaxy.galactic_map_layers[] 7:9aef9851 8:dae2891d 1:9693d5ed 1:01dfca9a 1:b3d14316 1:01dfca9a 1:766a7746 1:8fd1f8c9 1:766a7746 2:77bf6a6b 1:fcf39e1d
-galaxy.hexes 7:19dcc8d9 8:ad543e4f 1:19c12dfa 1:4346bc63 1:b209ec17 1:7aa8dcd0 1:35732fbb 1:c41a03a9 1:ae1f2f74 2:3c1f03c4 1:18bd1297
-galaxy.index 7:1fb2a9a0 8:3ecb496c 1:a1bf5fdf 1:a1bf5fdf 1:a1bf5fdf 1:a1bf5fdf 1:a1bf5fdf 1:a1bf5fdf 1:a1bf5fdf 2:195bc09c 1:a1bf5fdf
-galaxy.is_dominant 7:ba835c2b 8:7475b8ad 1:2e61fe9b 1:2e61fe9b 1:6675e023 1:2e61fe9b 1:6675e023 1:2e61fe9b 1:2e61fe9b 2:cd63730c 1:2e61fe9b
-galaxy.is_major 7:dc969470 8:42f85b20 1:2e61fe9b 1:6675e023 1:6675e023 1:6675e023 1:6675e023 1:6675e023 1:6675e023 2:5cbf206e 1:2e61fe9b
-galaxy.name 7:b89d766f 8:95e9c2cd 1:60532435 1:60532435 1:60532435 1:60532435 1:60532435 1:60532435 1:60532435 2:fadbbb57 1:60532435
-galaxy.neighborhood.density.Cluster[] - 24:064193d8 - - 3:0d1deaaa - 3:6be6c7c6 - - - -
-galaxy.neighborhood.density.Group[] 14:6563ba19 - - 2:531a8971 - 2:7baee92d - 2:09e62949 2:09e4fcbf 4:dd6b0b0e -
-galaxy.neighborhood.density.Void[] - - 2:55c83b00 - - - - - - - 2:55c815ed
-galaxy.neighborhood.universe.age 7:fdaa0f8c 8:73611521 1:aa0c1eb2 1:41eca3ef 1:3434f086 1:ae4589ff 1:e6ea8bf5 1:ca918fb8 1:5850843b 2:48f36e5c 1:ae9c4b74
-galaxy.neighborhood.universe.era 7:a51e8c51 8:3cd5658f 1:4a464e13 1:2caac7de 1:1964f443 1:4a464e13 1:1964f443 1:4a464e13 1:1964f443 2:4587347b 1:4a464e13
-galaxy.settings.celestial_body.do_not_generate_gaseous 7:ba835c2b 8:89e1dff3 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 2:cd63730c 1:2e61fe9b
-galaxy.settings.celestial_body.do_not_generate_icy 7:ba835c2b 8:89e1dff3 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 2:cd63730c 1:2e61fe9b
-galaxy.settings.celestial_body.do_not_generate_metallic 7:ba835c2b 8:89e1dff3 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 2:cd63730c 1:2e61fe9b
-galaxy.settings.celestial_body.do_not_generate_rocky 7:ba835c2b 8:89e1dff3 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 2:cd63730c 1:2e61fe9b
-galaxy.settings.celestial_body.gaseous_body_settings.fixed_special_traits 7:531521c5 8:2d610364 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 2:c394aa5f 1:59858d3f
-galaxy.settings.celestial_body.gaseous_body_settings.forbidden_special_traits 7:531521c5 8:2d610364 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 2:c394aa5f 1:59858d3f
-galaxy.settings.celestial_body.icy_body_settings 7:5714cbd4 8:2b52dccd 1:9e6682a8 1:9e6682a8 1:9e6682a8 1:9e6682a8 1:9e6682a8 1:9e6682a8 1:9e6682a8 2:5bd16239 1:9e6682a8
-galaxy.settings.celestial_body.telluric_body_settings 7:5714cbd4 8:2b52dccd 1:9e6682a8 1:9e6682a8 1:9e6682a8 1:9e6682a8 1:9e6682a8 1:9e6682a8 1:9e6682a8 2:5bd16239 1:9e6682a8
-galaxy.settings.galaxy.fixed_age 7:531521c5 8:2d610364 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 2:c394aa5f 1:59858d3f
-galaxy.settings.galaxy.fixed_category - 8:2d610364 1:59858d3f 1:59858d3f - 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 2:c394aa5f -
-galaxy.settings.galaxy.fixed_category.DominantElliptical 1:0ed49823 - - - - - - - - - -
-galaxy.settings.galaxy.fixed_category.Elliptical 1:1d24b810 - - - - - - - - - -
-galaxy.settings.galaxy.fixed_category.Intergalactic[] 3:a6d1b548 - - - - - - - - - -
-galaxy.settings.galaxy.fixed_category.Intracluster[] 3:7d07d529 - - - - - - - - - -
-galaxy.settings.galaxy.fixed_category.Irregular[] 3:042c50e9 - - - 3:0efe1836 - - - - - 3:0efe1836
-galaxy.settings.galaxy.fixed_category.Lenticular[] 2:eb6046f7 - - - - - - - - - -
-galaxy.settings.galaxy.fixed_category.Spiral[] 2:2cb9d74e - - - - - - - - - -
-galaxy.settings.galaxy.fixed_neighborhood 7:531521c5 - 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 2:c394aa5f 1:59858d3f
-galaxy.settings.galaxy.fixed_neighborhood.Cluster[] - 24:064193d8 - - - - - - - - -
-galaxy.settings.galaxy.fixed_special_traits 7:531521c5 8:2d610364 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 2:c394aa5f 1:59858d3f
-galaxy.settings.galaxy.fixed_sub_category 7:531521c5 8:2d610364 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 2:c394aa5f 1:59858d3f
-galaxy.settings.galaxy.forbidden_special_traits 7:531521c5 8:2d610364 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 2:c394aa5f 1:59858d3f
-galaxy.settings.galaxy.galactic_map_layers 7:1dc06665 8:089c23b6 1:91beb468 1:91beb468 - 1:91beb468 1:91beb468 1:91beb468 1:91beb468 2:c3ff02dd -
-galaxy.settings.galaxy.galactic_map_layers[] - - - - 1:b3d14316 - - - - - 1:fcf39e1d
-galaxy.settings.galaxy.use_ours 7:ba835c2b 8:89e1dff3 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 2:dc319055 1:2e61fe9b
-galaxy.settings.sector.density_by_hex_instead_of_parsec 7:dc969470 8:6395f16d 1:6675e023 1:6675e023 1:6675e023 1:6675e023 1:6675e023 1:6675e023 1:2e61fe9b 2:dc319055 1:6675e023
-galaxy.settings.sector.flat_map 7:dc969470 8:6395f16d 1:6675e023 1:6675e023 1:6675e023 1:6675e023 1:6675e023 1:6675e023 1:2e61fe9b 2:dc319055 1:6675e023
-galaxy.settings.sector.hex_size[] 21:8b8f0ef5 24:9d2cb749 3:bbaeef6b 3:bbaeef6b 3:bbaeef6b 3:bbaeef6b 3:bbaeef6b 3:bbaeef6b 3:cdb39333 6:6211532a 3:bbaeef6b
-galaxy.settings.sector.level_1_size[] 21:ee32d434 24:5c9f0026 3:c615ab2d 3:c615ab2d 3:c615ab2d 3:c615ab2d 3:c615ab2d 3:c615ab2d 3:c615ab2d 6:2336532d 3:c615ab2d
-galaxy.settings.sector.level_2_size[] 21:68003bc6 24:c01845a4 3:5a7a7041 3:5a7a7041 3:5a7a7041 3:5a7a7041 3:5a7a7041 3:5a7a7041 3:5a7a7041 6:38a18404 3:5a7a7041
-galaxy.settings.sector.level_3_size[] 21:ee32d434 24:5c9f0026 3:c615ab2d 3:c615ab2d 3:c615ab2d 3:c615ab2d 3:c615ab2d 3:c615ab2d 3:c615ab2d 6:2336532d 3:c615ab2d
-galaxy.settings.sector.level_4_size[] 21:ee32d434 24:5c9f0026 3:c615ab2d 3:c615ab2d 3:c615ab2d 3:c615ab2d 3:c615ab2d 3:c615ab2d 3:c615ab2d 6:2336532d 3:c615ab2d
-galaxy.settings.sector.level_5_size[] 21:ee32d434 24:5c9f0026 3:c615ab2d 3:c615ab2d 3:c615ab2d 3:c615ab2d 3:c615ab2d 3:c615ab2d 3:c615ab2d 6:2336532d 3:c615ab2d
-galaxy.settings.sector.level_6_size[] 21:ee32d434 24:5c9f0026 3:c615ab2d 3:c615ab2d 3:c615ab2d 3:c615ab2d 3:c615ab2d 3:c615ab2d 3:c615ab2d 6:2336532d 3:c615ab2d
-galaxy.settings.sector.level_7_size[] 21:ee32d434 24:5c9f0026 3:c615ab2d 3:c615ab2d 3:c615ab2d 3:c615ab2d 3:c615ab2d 3:c615ab2d 3:c615ab2d 6:2336532d 3:c615ab2d
-galaxy.settings.sector.level_8_size[] 21:ee32d434 24:5c9f0026 3:c615ab2d 3:c615ab2d 3:c615ab2d 3:c615ab2d 3:c615ab2d 3:c615ab2d 3:c615ab2d 6:2336532d 3:c615ab2d
-galaxy.settings.sector.level_9_size[] 21:ee32d434 24:5c9f0026 3:c615ab2d 3:c615ab2d 3:c615ab2d 3:c615ab2d 3:c615ab2d 3:c615ab2d 3:c615ab2d 6:2336532d 3:c615ab2d
-galaxy.settings.sector.max_one_system_per_hex 7:dc969470 8:6395f16d 1:6675e023 1:6675e023 1:6675e023 1:6675e023 1:6675e023 1:6675e023 1:2e61fe9b 2:dc319055 1:6675e023
-galaxy.settings.seed 7:2ee96529 8:f6034945 1:fe12a280 1:787083b5 1:70fc02dc 1:8aa118b5 1:053d6127 1:130be32b 1:815bae2d 2:a7ce9b14 1:0939a2f7
-galaxy.settings.star.blue_star_one_gen_chance 7:dd54976f 8:c16f2440 1:9fcc527e 1:9fcc527e 1:9fcc527e 1:9fcc527e 1:9fcc527e 1:9fcc527e 1:9fcc527e 2:777139e2 1:9fcc527e
-galaxy.settings.star.blue_star_three_gen_chance 7:4600afbc 8:1e28b4c8 1:a1bf5871 1:a1bf5871 1:a1bf5871 1:a1bf5871 1:a1bf5871 1:a1bf5871 1:a1bf5871 2:4b3a5f5d 1:a1bf5871
-galaxy.settings.star.blue_star_two_gen_chance 7:29c5110a 8:1239ca2f 1:9e47ae1a 1:9e47ae1a 1:9e47ae1a 1:9e47ae1a 1:9e47ae1a 1:9e47ae1a 1:9e47ae1a 2:29908556 1:9e47ae1a
-galaxy.settings.star.brown_dwarf_gen_chance 7:f1b1e46e 8:83c6106f 1:dda19d20 1:dda19d20 1:dda19d20 1:dda19d20 1:dda19d20 1:dda19d20 1:dda19d20 2:564640d4 1:dda19d20
-galaxy.settings.star.fixed_age 7:531521c5 8:2d610364 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 2:c394aa5f 1:59858d3f
-galaxy.settings.star.fixed_mass 7:531521c5 8:2d610364 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 2:c394aa5f 1:59858d3f
-galaxy.settings.star.orange_dwarf_gen_chance 7:8e424b5b 8:7d96a601 1:fe0ff7f9 1:fe0ff7f9 1:fe0ff7f9 1:fe0ff7f9 1:fe0ff7f9 1:fe0ff7f9 1:fe0ff7f9 2:acd71143 1:fe0ff7f9
-galaxy.settings.star.red_dwarf_five_gen_chance 7:64e3d8f7 8:03e679ca 1:d39fe39e 1:d39fe39e 1:d39fe39e 1:d39fe39e 1:d39fe39e 1:d39fe39e 1:d39fe39e 2:c8400d91 1:d39fe39e
-galaxy.settings.star.red_dwarf_four_gen_chance 7:33cbf166 8:4d3260e2 1:02d37fe9 1:02d37fe9 1:02d37fe9 1:02d37fe9 1:02d37fe9 1:02d37fe9 1:02d37fe9 2:cb6d3792 1:02d37fe9
-galaxy.settings.star.red_dwarf_one_gen_chance 7:6d5843a7 8:bffaa803 1:3559de77 1:3559de77 1:3559de77 1:3559de77 1:3559de77 1:3559de77 1:3559de77 2:1fd38b01 1:3559de77
-galaxy.settings.star.red_dwarf_three_gen_chance 7:505adfdf 8:7b91f4f0 1:c93dc5a9 1:c93dc5a9 1:c93dc5a9 1:c93dc5a9 1:c93dc5a9 1:c93dc5a9 1:c93dc5a9 2:13f84511 1:c93dc5a9
-galaxy.settings.star.red_dwarf_two_gen_chance 7:a5f2940e 8:44feab5b 1:35498440 1:35498440 1:35498440 1:35498440 1:35498440 1:35498440 1:35498440 2:07c51d28 1:35498440
-galaxy.settings.star.use_ours 7:ba835c2b 8:89e1dff3 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 2:cd63730c 1:2e61fe9b
-galaxy.settings.star.violet_star_one_gen_chance 7:aa7118d3 8:e44a7be5 1:a1bf590c 1:a1bf590c 1:a1bf590c 1:a1bf590c 1:a1bf590c 1:a1bf590c 1:a1bf590c 2:1dd2962d 1:a1bf590c
-galaxy.settings.star.violet_star_three_gen_chance 7:aa7118d3 8:e44a7be5 1:a1bf590c 1:a1bf590c 1:a1bf590c 1:a1bf590c 1:a1bf590c 1:a1bf590c 1:a1bf590c 2:1dd2962d 1:a1bf590c
-galaxy.settings.star.violet_star_two_gen_chance 7:aa7118d3 8:e44a7be5 1:a1bf590c 1:a1bf590c 1:a1bf590c 1:a1bf590c 1:a1bf590c 1:a1bf590c 1:a1bf590c 2:1dd2962d 1:a1bf590c
-galaxy.settings.star.white_star_gen_chance 7:780a398f 8:13310a94 1:1b23ba5b 1:1b23ba5b 1:1b23ba5b 1:1b23ba5b 1:1b23ba5b 1:1b23ba5b 1:1b23ba5b 2:3b51bc71 1:1b23ba5b
-galaxy.settings.star.yellow_dwarf_gen_chance 7:8817a6d0 8:456697b4 1:6625506f 1:6625506f 1:6625506f 1:6625506f 1:6625506f 1:6625506f 1:6625506f 2:ffbf02c7 1:6625506f
-galaxy.settings.system.only_interesting 7:ba835c2b 8:89e1dff3 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 1:6675e023 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 2:cd63730c 1:2e61fe9b
-galaxy.settings.system.use_ours 7:ba835c2b 8:89e1dff3 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 2:cd63730c 1:2e61fe9b
-galaxy.settings.universe.age_after 7:531521c5 8:2d610364 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 2:c394aa5f 1:59858d3f
-galaxy.settings.universe.age_before 7:531521c5 8:2d610364 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 2:c394aa5f 1:59858d3f
-galaxy.settings.universe.era_after 7:531521c5 8:2d610364 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 2:c394aa5f 1:59858d3f
-galaxy.settings.universe.era_before 7:531521c5 8:2d610364 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 2:c394aa5f 1:59858d3f
-galaxy.settings.universe.fixed_age 7:531521c5 8:2d610364 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 2:c394aa5f 1:59858d3f
-galaxy.settings.universe.fixed_era 7:531521c5 8:2d610364 1:59858d3f 1:2caac7de 1:59858d3f 1:59858d3f 1:1964f443 1:59858d3f 1:59858d3f 2:c394aa5f 1:59858d3f
-galaxy.settings.universe.use_ours 7:ba835c2b 8:89e1dff3 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 2:dc319055 1:2e61fe9b
-galaxy.special_traits[] 5:05617dc7 7:afa812d5 1:11f62b09 2:e96c2fea 2:3090e6a7 1:191f0059 2:607bca05 1:c3f5658c - 2:e6a56ec3 1:6aa2fcba
-galaxy.special_traits[].Expansive - 1:5c2484e5 - 1:8f776b0f - - - - - - -
-galaxy.special_traits[].Satellites 1:85d54b8e - - - - - - - 1:068e8704 - -
-galaxy.special_traits[].SuperSize 1:e2371f97 - - - - - - - - - -
-galaxy.sub_category 7:a887c2bf 8:d7417555 1:ffc2ba34 1:b902bab9 1:0b6df522 1:df334a3a 1:f92b75ba 1:d83122af 1:38db088f 2:b9bb891b 1:004635d0
-hex.contents 3:5d1a157d - 3:964d3c9c - 2:c5b3e000 - - - - 1:1e11ba5e 1:ce47f0ae
-hex.contents[].all_objects[].id 31:92edcffa 11:8a316d76 6:d0b30a09 4:587e0e30 - 31:fa8398bf 4:3cea7004 3:d5b56c58 22341:0c562bc0 7:5bc7d3a7 3:d5b56c58
-hex.contents[].all_objects[].object - 2:7c9f01d0 2:5dcb95d9 - - 3:b97642bf - 1:c4ff48a9 2288:0b7d54c8 2:0415fcb6 1:c4ff48a9
-hex.contents[].all_objects[].object.GaseousBody.blackbody_temperature 3:91e8215f - - 1:64f9ef7e - 1:49b45197 1:642f6682 - 1271:4384fa4a - -
-hex.contents[].all_objects[].object.GaseousBody.density 3:d1310f38 - - 1:c240a2d4 - 1:ab53a8c0 1:fc68f5f5 - 1271:756c3f86 - -
-hex.contents[].all_objects[].object.GaseousBody.details.Cloud - - - - - - - - 8:27973aaa - -
-hex.contents[].all_objects[].object.GaseousBody.details.Gaseous.special_traits - - - - - - - - 257:b638957d - -
-hex.contents[].all_objects[].object.GaseousBody.details.Gaseous.special_traits[] 3:d7f5ff42 - - 1:0ca837b0 - 1:a1f79ffb 1:0ca837b0 - 878:7e12a715 - -
-hex.contents[].all_objects[].object.GaseousBody.details.Gaseous.special_traits[].TideLocked 3:8c5ece53 - - 1:7b36d8d4 - - 1:7b36d8d4 - 893:a6c77c3a - -
-hex.contents[].all_objects[].object.GaseousBody.details.Gaseous.special_traits[].UnusualRotation - - - - - - - - 352:9cc0fbda - -
-hex.contents[].all_objects[].object.GaseousBody.gravity 3:d2c358c7 - - 1:2a7b2a7b - 1:84621f90 1:e3a06abc - 1271:a863900c - -
-hex.contents[].all_objects[].object.GaseousBody.mass 3:ae9273bf - - 1:ba732e58 - 1:deca5531 1:12e85b53 - 1271:a8f308cb - -
-hex.contents[].all_objects[].object.GaseousBody.name 3:0f7ebc14 - - 1:bc9c9a6b - 1:4bcecf84 1:55121e3c - 1271:815116d1 - -
-hex.contents[].all_objects[].object.GaseousBody.orbit.average_distance 3:69ea22a3 - - 1:03f513de - 1:2d284b5c 1:88584ba8 - 1271:df388345 - -
-hex.contents[].all_objects[].object.GaseousBody.orbit.average_distance_from_system_center 3:897d9ea0 - - 1:656f4bf0 - 1:2b3b91e4 1:4cac5bcb - 1271:69297fc6 - -
-hex.contents[].all_objects[].object.GaseousBody.orbit.axial_tilt 3:1d49cb94 - - 1:0adc455e - 1:50e673f1 1:fbc66c76 - 1271:205449cf - -
-hex.contents[].all_objects[].object.GaseousBody.orbit.day_length 3:c0bcdc51 - - 1:a0d31556 - 1:764eed2b 1:a0d31556 - 1271:02892349 - -
-hex.contents[].all_objects[].object.GaseousBody.orbit.eccentricity 3:9452bae6 - - 1:79b6de4a - 1:bae44758 1:c243cb5e - 1271:70cabe52 - -
-hex.contents[].all_objects[].object.GaseousBody.orbit.id 3:13a0b88d - - 1:4cd37f46 - 1:07815976 1:4cd37f46 - 1271:2b7b7891 - -
-hex.contents[].all_objects[].object.GaseousBody.orbit.inclination 3:2ce3de12 - - 1:c246d490 - 1:35ddf851 1:66d9f152 - 1271:46e038fd - -
-hex.contents[].all_objects[].object.GaseousBody.orbit.max_separation 3:69ea22a3 - - 1:03f513de - 1:daa9be9a 1:57526daf - 1271:65025879 - -
-hex.contents[].all_objects[].object.GaseousBody.orbit.min_separation 3:69ea22a3 - - 1:03f513de - 1:850498d7 1:5c583d03 - 1271:1757d1d9 - -
-hex.contents[].all_objects[].object.GaseousBody.orbit.orbital_period 3:6460251f - - 1:24e70299 - 1:88437fae 1:c7b68ce0 - 1271:2adcfdcf - -
-hex.contents[].all_objects[].object.GaseousBody.orbit.primary_body_id 3:8af214a4 - - 1:4cd379b9 - 1:4a53e928 1:4cd379b9 - 1271:ec8fff50 - -
-hex.contents[].all_objects[].object.GaseousBody.orbit.rotation 3:6460251f - - 1:24e70299 - 1:0ff4f0c8 1:c7b68ce0 - 1271:6c57ae94 - -
-hex.contents[].all_objects[].object.GaseousBody.orbit.zone 3:dfb1b5de - - 1:fed8e56d - 1:f04c5839 1:0f52019d - 1271:f6caa639 - -
-hex.contents[].all_objects[].object.GaseousBody.orbital_point_id 3:13a0b88d - - 1:4cd37f46 - 1:07815976 1:4cd37f46 - 1271:2b7b7891 - -
-hex.contents[].all_objects[].object.GaseousBody.radius 3:194ac4f7 - - 1:aa5ff42b - 1:493f38e5 1:e7b0329b - 1271:41f4f153 - -
-hex.contents[].all_objects[].object.GaseousBody.size 3:b3f43275 - - 1:41c20d7c - 1:82618883 1:f85287a2 - 1271:a1995a54 - -
-hex.contents[].all_objects[].object.GaseousBody.stub 3:aafd735e - - 1:e326418f - 1:67465fd4 1:e326418f - 1271:aec3b022 - -
-hex.contents[].all_objects[].object.GaseousBody.tidal_heating 3:8af214a4 - - 1:4cd379b9 - 1:4a53e928 1:4cd379b9 - 1271:3ec5c207 - -
-hex.contents[].all_objects[].object.GaseousDisk.details.Belt.composition - - - - - - - - 4:572bb3cf - -
-hex.contents[].all_objects[].object.GaseousDisk.name - - - - - - - - 4:44032595 - -
-hex.contents[].all_objects[].object.GaseousDisk.orbit - - - - - - - - 4:41118f60 - -
-hex.contents[].all_objects[].object.GaseousDisk.orbital_point_id - - - - - - - - 4:c55fd0d5 - -
-hex.contents[].all_objects[].object.GaseousDisk.stub - - - - - - - - 4:fd559552 - -
-hex.contents[].all_objects[].object.IcyBody.blackbody_temperature - - - - - - - - 283:9e4ed219 - -
-hex.contents[].all_objects[].object.IcyBody.density - - - - - - - - 283:03e8d50f - -
-hex.contents[].all_objects[].object.IcyBody.details.Icy.special_traits[] - - - - - - - - 283:3ebc83b4 - -
-hex.contents[].all_objects[].object.IcyBody.details.Icy.world_type - - - - - - - - 283:f1a7fd56 - -
-hex.contents[].all_objects[].object.IcyBody.gravity - - - - - - - - 283:35dec864 - -
-hex.contents[].all_objects[].object.IcyBody.mass - - - - - - - - 283:e8aa2d6d - -
-hex.contents[].all_objects[].object.IcyBody.name - - - - - - - - 283:024cb3bb - -
-hex.contents[].all_objects[].object.IcyBody.orbit.average_distance - - - - - - - - 283:d74b6df8 - -
-hex.contents[].all_objects[].object.IcyBody.orbit.average_distance_from_system_center - - - - - - - - 283:f59e84a2 - -
-hex.contents[].all_objects[].object.IcyBody.orbit.axial_tilt - - - - - - - - 283:1b21b13d - -
-hex.contents[].all_objects[].object.IcyBody.orbit.day_length - - - - - - - - 283:8c2472e5 - -
-hex.contents[].all_objects[].object.IcyBody.orbit.eccentricity - - - - - - - - 283:117fe219 - -
-hex.contents[].all_objects[].object.IcyBody.orbit.id - - - - - - - - 283:28820106 - -
-hex.contents[].all_objects[].object.IcyBody.orbit.inclination - - - - - - - - 283:7fb2e237 - -
-hex.contents[].all_objects[].object.IcyBody.orbit.max_separation - - - - - - - - 283:c3e4eb29 - -
-hex.contents[].all_objects[].object.IcyBody.orbit.min_separation - - - - - - - - 283:59d9b74c - -
-hex.contents[].all_objects[].object.IcyBody.orbit.orbital_period - - - - - - - - 283:e7e4cfc8 - -
-hex.contents[].all_objects[].object.IcyBody.orbit.primary_body_id - - - - - - - - 283:35d3e7bb - -
-hex.contents[].all_objects[].object.IcyBody.orbit.rotation - - - - - - - - 283:819c99d3 - -
-hex.contents[].all_objects[].object.IcyBody.orbit.zone - - - - - - - - 283:c7caf9f3 - -
-hex.contents[].all_objects[].object.IcyBody.orbital_point_id - - - - - - - - 283:28820106 - -
-hex.contents[].all_objects[].object.IcyBody.radius - - - - - - - - 283:c650eb3e - -
-hex.contents[].all_objects[].object.IcyBody.size - - - - - - - - 283:e4fdc1c9 - -
-hex.contents[].all_objects[].object.IcyBody.stub - - - - - - - - 283:676d4b6c - -
-hex.contents[].all_objects[].object.IcyBody.tidal_heating - - - - - - - - 283:2f212a57 - -
-hex.contents[].all_objects[].object.IcyDisk.details - - - - - - - - 29:93d30f2d - -
-hex.contents[].all_objects[].object.IcyDisk.details.Belt.composition 7:98ab50be - - - - - 1:6f587c9c - 1137:65b367b4 - -
-hex.contents[].all_objects[].object.IcyDisk.details.Ring.composition - - - - - 1:8e656ab5 - - 239:c421b284 - -
-hex.contents[].all_objects[].object.IcyDisk.details.Ring.level - - - - - 1:7ccaf392 - - 239:3c641adf - -
-hex.contents[].all_objects[].object.IcyDisk.name 7:565e3050 - - - - 1:c566e37d 1:f9d05c84 - 1405:08822eba - -
-hex.contents[].all_objects[].object.IcyDisk.orbit 7:08a42d42 - - - - 1:e9bfbb67 1:bea51a65 - 1405:30c0a437 - -
-hex.contents[].all_objects[].object.IcyDisk.orbital_point_id 7:618f1d37 - - - - 1:d34459e9 1:8863f9d6 - 1405:8e36f1ea - -
-hex.contents[].all_objects[].object.IcyDisk.stub 7:a4816646 - - - - 1:71c2c2ac 1:1a6ddd4c - 1405:c78db6cb - -
-hex.contents[].all_objects[].object.Star.age 4:99940126 3:88aa7855 4:e3945a2d 1:646d8df4 - 4:e86209af 1:44cd39bc 2:6c867893 4750:17c9831e 5:c0bb9b67 2:b239d601
-hex.contents[].all_objects[].object.Star.luminosity 4:8e9fccda 3:d14d73b9 4:51b3336b 1:5f9f3a72 - 4:b369211d 1:b0462001 2:74097731 4750:c003b6d9 5:cc184354 2:8a41f933
-hex.contents[].all_objects[].object.Star.luminosity_class 4:a297d360 3:c863ada9 4:dc8ead87 1:bc97a978 - 4:8c3959b1 1:bc97a978 2:b4d07694 4750:c4b57e80 5:d58c9ba6 2:b4dbfe97
-hex.contents[].all_objects[].object.Star.mass 4:ca48da67 3:d98bfc2a 4:e810b2d6 1:509e5a68 - 4:bd0f9492 1:16a98eac 2:27ace1ad 4750:c66a332c 5:9e4d211f 2:4622fdbf
-hex.contents[].all_objects[].object.Star.name 4:527f50a1 3:8f136953 4:b0aceb8a 1:6f8305d8 - 4:dbde2e8a 1:c5e76c2a 2:728af6af 4750:76a13f07 5:69b247fe 2:8624a2f8
-hex.contents[].all_objects[].object.Star.orbit 4:fc63180d - - 1:56157941 - - 1:56157941 - 1087:4e5a1539 1:56157941 -
-hex.contents[].all_objects[].object.Star.orbit.average_distance - 3:2ea3b41b 4:806f2d2d - - 4:e5552429 - 2:390a593f 3663:d8284eb0 4:d30cf076 2:0848b202
-hex.contents[].all_objects[].object.Star.orbit.average_distance_from_system_center - 3:0816b57d 4:806f2d2d - - 4:81e60871 - 2:390a593f 3663:e273bdce 4:d30cf076 2:0848b202
-hex.contents[].all_objects[].object.Star.orbit.axial_tilt - 3:d0cc095e 4:5a5b9d36 - - 4:884faac9 - 2:965a1582 3663:6c4af1b0 4:96f4e891 2:965a1582
-hex.contents[].all_objects[].object.Star.orbit.day_length - 3:c7927066 4:311e239b - - 4:c6aad591 - 2:ccac56e8 3663:61c09b50 4:4513364b 2:ccac56e8
-hex.contents[].all_objects[].object.Star.orbit.eccentricity - 3:5142de9f 4:65e1db25 - - 4:7f067322 - 2:ac9b2c0a 3663:257a77fd 4:31ee2f4e 2:6db31967
-hex.contents[].all_objects[].object.Star.orbit.id - 3:32ad0bc6 4:e025cd4f - - 4:9f022cf8 - 2:4e17dfbd 3663:6be4b7d2 4:393447ea 2:4e17dfbd
-hex.contents[].all_objects[].object.Star.orbit.inclination - 3:d0cc095e 4:5a5b9d36 - - 4:884faac9 - 2:965a1582 3663:6c4af1b0 4:96f4e891 2:965a1582
-hex.contents[].all_objects[].object.Star.orbit.max_separation - 3:3a06b864 4:2b11440d - - 4:f1ce3100 - 2:091e2339 3663:4233600a 4:2c5009ee 2:1ba4b710
-hex.contents[].all_objects[].object.Star.orbit.min_separation - 3:aeea6fb2 4:a02c671b - - 4:1fe93b32 - 2:20dfa7f5 3663:1b0a4dfe 4:37bb2b3d 2:a570d446
-hex.contents[].all_objects[].object.Star.orbit.orbital_period - 3:d0cc095e 4:5a5b9d36 - - 4:884faac9 - 2:965a1582 3663:6c4af1b0 4:96f4e891 2:965a1582
-hex.contents[].all_objects[].object.Star.orbit.primary_body_id - 3:749ccc4a 4:15e78b72 - - 4:3ac453de - 2:2efa1b78 3663:ce583530 4:2a55274f 2:2efa1b78
-hex.contents[].all_objects[].object.Star.orbit.rotation - 3:d0cc095e 4:5a5b9d36 - - 4:884faac9 - 2:965a1582 3663:6c4af1b0 4:96f4e891 2:965a1582
-hex.contents[].all_objects[].object.Star.orbit.zone - 3:d214ef38 4:afa9ce1a - - 4:59e59ed1 - 2:b57426d2 3663:b7f3af44 4:dd838384 2:b57426d2
-hex.contents[].all_objects[].object.Star.orbital_point_id 4:3a6e6ec3 3:32ad0bc6 4:e025cd4f 1:89e5430e - 4:9f022cf8 1:89e5430e 2:4e17dfbd 4750:a2477609 5:f300c9e7 2:4e17dfbd
-hex.contents[].all_objects[].object.Star.population 4:e94f4fdc 3:8b43f668 4:ed236d47 1:01be4658 - 4:6b63c1d3 1:235297b9 2:d29d67f0 4750:67011748 5:7d3bb616 2:05dd756a
-hex.contents[].all_objects[].object.Star.radius 4:1f1a43e6 3:5e3a78ab 4:bf4dfdf7 1:f01bb7f3 - 4:8695ce90 1:01ff4d0b 2:aa77c86b 4750:0b0192ad 5:45e28b54 2:5c8cb783
-hex.contents[].all_objects[].object.Star.special_traits 4:d1822926 1:1516ef68 2:7ea3497b 1:461e45c0 - 2:d358605b - - 1509:3d91692f 1:8e8cf4c9 -
-hex.contents[].all_objects[].object.Star.special_traits[] - 1:276f3457 1:95100b32 - - - - 1:be929333 629:9ac7f856 1:2df7adb1 -
-hex.contents[].all_objects[].object.Star.special_traits[].UnusualElementPresence[] - 12:164a83d6 8:9db158f9 - - 6:c938fbe7 8:b51afcc9 2:a75bc981 11848:479be9f4 12:5b621a7c 8:9c46ec76
-hex.contents[].all_objects[].object.Star.spectral_type 1:164d6caf 1:8898d598 - - - - - - 3129:dec0f9ff - -
-hex.contents[].all_objects[].object.Star.spectral_type.A - - - - - - - - - - 1:89e54043
-hex.contents[].all_objects[].object.Star.spectral_type.G - - 1:5941cb02 - - - - - - - -
-hex.contents[].all_objects[].object.Star.spectral_type.K - - - - - 2:4a40ef1b - 1:89e54e8f - 2:d24d605c -
-hex.contents[].all_objects[].object.Star.spectral_type.L 3:fa54c528 1:66b57a07 1:c6aaba93 - - - - - 552:de8cce1d 1:3cf321f4 1:4cd379b9
-hex.contents[].all_objects[].object.Star.spectral_type.M - 1:83e537e0 2:93fab1da 1:89e543e5 - 2:7718bee7 1:89e57eb9 1:4cd3675f 1069:bc73fa04 2:86bb521f -
-hex.contents[].all_objects[].object.Star.temperature 4:65808fba 3:c5903f8d 4:d866755f 1:a1bef033 - 4:73d14af3 1:95981d5f 2:b637527d 4750:eff99a4f 5:7a00aa33 2:3b707bd8
-hex.contents[].all_objects[].object.Star.zones[].end 21:0b289578 18:1b926e84 28:cbd3ce21 6:78b973c1 - 28:234ad5b3 6:b34dbe7c 14:64f31cbb 22954:2c28066c 34:7e1529d9 14:86a636ad
-hex.contents[].all_objects[].object.Star.zones[].start 21:2858f192 18:89dd34d1 28:f4c30ef7 6:1ccf893c - 28:4a9d9b7d 6:7be9cd14 14:21450f00 22954:275044af 34:39a669d5 14:8e511d28
-hex.contents[].all_objects[].object.Star.zones[].zone_type 21:075e6491 18:bdcdd625 28:d6832a97 6:98d4f606 - 28:ac5fe1c0 6:98d4f606 14:340a3e5d 22954:b66fa3ec 34:784e0013 14:340a3e5d
-hex.contents[].all_objects[].object.TelluricBody.blackbody_temperature 12:98bce37b 5:fef03548 - 2:ab31a81f - 19:8df1dfd2 - - 10003:9bc9b914 - -
-hex.contents[].all_objects[].object.TelluricBody.density 12:df4bc273 5:f98efe8f - 2:25286e5d - 19:850436f5 - - 10003:f2dc008f - -
-hex.contents[].all_objects[].object.TelluricBody.details.Telluric.atmospheric_composition 12:3decddde 3:246235f5 - 2:3520cae6 - 11:f9f4f958 - - 9424:8ace9399 - -
-hex.contents[].all_objects[].object.TelluricBody.details.Telluric.atmospheric_composition[][] - 14:92f4e400 - - - 52:96056068 - - 1970:8d97af31 - -
-hex.contents[].all_objects[].object.TelluricBody.details.Telluric.atmospheric_pressure 12:ff684656 5:dd8bc36c - 2:38024a7c - 19:c7bfeb0d - - 10003:eb819693 - -
-hex.contents[].all_objects[].object.TelluricBody.details.Telluric.body_type 12:6f19fae5 5:26ab888f - 2:ad68b8f8 - 19:afe267b7 - - 10003:5e7d0c57 - -
-hex.contents[].all_objects[].object.TelluricBody.details.Telluric.climate 12:8444fd57 5:e46b0ccf - 2:7231ffd4 - 19:e2979762 - - 10003:4e4eb85a - -
-hex.contents[].all_objects[].object.TelluricBody.details.Telluric.core_heat 12:eca5c4ec 5:3236cc51 - 2:732b4790 - 19:629d4374 - - 10003:78524b29 - -
-hex.contents[].all_objects[].object.TelluricBody.details.Telluric.humidity 12:f6fc92e0 5:4e01510f - 2:d493faad - 19:d4184ef4 - - 10003:13c4cd68 - -
-hex.contents[].all_objects[].object.TelluricBody.details.Telluric.hydrosphere 12:d9226859 5:a9341026 - 2:38024a7c - 19:d66ba0ce - - 10003:825647ab - -
-hex.contents[].all_objects[].object.TelluricBody.details.Telluric.ice_over_land 12:afde2da8 5:af8292fe - 2:b70a227c - 19:8d196ac6 - - 10003:2be83cd6 - -
-hex.contents[].all_objects[].object.TelluricBody.details.Telluric.ice_over_water 12:d9226859 5:a9341026 - 2:38024a7c - 19:0768540c - - 10003:411c9332 - -
-hex.contents[].all_objects[].object.TelluricBody.details.Telluric.land_area_percentage 12:735afacf 5:df8ba9fd - 2:676aeaaa - 19:bf2444c3 - - 10003:b7bc07bc - -
-hex.contents[].all_objects[].object.TelluricBody.details.Telluric.magnetic_field 12:182f0df0 5:ea1dc59c - 2:a37557f7 - 19:0524d593 - - 10003:63de25b9 - -
-hex.contents[].all_objects[].object.TelluricBody.details.Telluric.special_traits[] 1:45f94e95 2:44bd0981 - - - 4:fc49dd42 - - 1322:7c5abc40 - -
-hex.contents[].all_objects[].object.TelluricBody.details.Telluric.special_traits[].Lakes - - - - - 1:47e9dd7b - - 50:ca912e5c - -
-hex.contents[].all_objects[].object.TelluricBody.details.Telluric.special_traits[].Oceans - - - - - 3:538fa222 - - 28:755518b8 - -
-hex.contents[].all_objects[].object.TelluricBody.details.Telluric.special_traits[].SpecificGeologicActivity 4:4be6f3a8 - - - - 2:0a57b02c - - 856:f3511c7c - -
-hex.contents[].all_objects[].object.TelluricBody.details.Telluric.special_traits[].SpecificTerrainRelief - 1:75ce0452 - - - - - - 756:74314089 - -
-hex.contents[].all_objects[].object.TelluricBody.details.Telluric.special_traits[].SubSurfaceOceans - 2:70505513 - - - 3:5645d000 - - 309:410fda08 - -
-hex.contents[].all_objects[].object.TelluricBody.details.Telluric.special_traits[].TideLocked 6:46c2d9f3 1:9d32a00d - 1:2e56bf0e - 13:fa797f5e - - 7791:291921c7 - -
-hex.contents[].all_objects[].object.TelluricBody.details.Telluric.special_traits[].UnusualAxialTilt 1:8508a077 1:93794eae - 1:47b83e77 - - - - 1118:3ac57dde - -
-hex.contents[].all_objects[].object.TelluricBody.details.Telluric.special_traits[].UnusualCore 1:d7c7d0d8 1:d578050c - 1:e961221b - 2:acc3c192 - - 846:bdaa672b - -
-hex.contents[].all_objects[].object.TelluricBody.details.Telluric.special_traits[].UnusualElementPresence[] - 26:5137128b - - - 22:40cfffe3 - - 22044:4576b810 - -
-hex.contents[].all_objects[].object.TelluricBody.details.Telluric.special_traits[].UnusualMagneticField 4:44dd7a80 1:da655d65 - - - 2:d74a1f79 - - 828:fd2df0e7 - -
-hex.contents[].all_objects[].object.TelluricBody.details.Telluric.special_traits[].UnusualRotation 1:e7c588e8 - - - - - - - 2301:82aee583 - -
-hex.contents[].all_objects[].object.TelluricBody.details.Telluric.special_traits[].UnusualVolatileDensity - 1:06973cf9 - - - 1:9251056b - - 705:b2a8ff84 - -
-hex.contents[].all_objects[].object.TelluricBody.details.Telluric.tectonic_activity 12:8d1ecd4b 5:8aed1230 - 2:38024a7c - 19:c2fa38d9 - - 10003:570fd8df - -
-hex.contents[].all_objects[].object.TelluricBody.details.Telluric.temperature_category 12:b6af2618 5:6aed95f1 - 2:ccca5db7 - 19:80555139 - - 10003:4498b181 - -
-hex.contents[].all_objects[].object.TelluricBody.details.Telluric.volcanism 12:0e5d743f 5:78ccafca - 2:38024a7c - 19:7c81a44b - - 10003:ffaa765a - -
-hex.contents[].all_objects[].object.TelluricBody.details.Telluric.world_type 12:b7b2a6c7 5:06ab97d1 - 2:deedc551 - 19:58a9433a - - 10003:9d324022 - -
-hex.contents[].all_objects[].object.TelluricBody.gravity 12:61426c32 5:0368a25c - 2:9c8e6688 - 19:8a478b28 - - 10003:6fe1b355 - -
-hex.contents[].all_objects[].object.TelluricBody.mass 12:7e2b3c30 5:a461592d - 2:aaf3d739 - 19:440dfb6e - - 10003:3d6b463f - -
-hex.contents[].all_objects[].object.TelluricBody.name 12:3963c18d 5:f5bbfeb0 - 2:0a494fe3 - 19:97c5ef78 - - 10003:a4d68901 - -
-hex.contents[].all_objects[].object.TelluricBody.orbit.average_distance 12:34b0056b 5:045c96e7 - 2:b4dec3d5 - 19:2de8d460 - - 10003:d5ea9319 - -
-hex.contents[].all_objects[].object.TelluricBody.orbit.average_distance_from_system_center 12:0f63ba79 5:d1d0bdfa - 2:d527bded - 19:06c06011 - - 10003:6436fe66 - -
-hex.contents[].all_objects[].object.TelluricBody.orbit.axial_tilt 12:958b471e 5:3ffa68b8 - 2:c0568264 - 19:30487637 - - 10003:8b783f9f - -
-hex.contents[].all_objects[].object.TelluricBody.orbit.day_length 12:856c58fd 5:9d4575e5 - 2:3278b792 - 19:2293e190 - - 10003:a57d254e - -
-hex.contents[].all_objects[].object.TelluricBody.orbit.eccentricity 12:0c1b46dd 5:43483df5 - 2:141af809 - 19:79211247 - - 10003:68afe1b5 - -
-hex.contents[].all_objects[].object.TelluricBody.orbit.id 12:16d2d03b 5:2139810d - 2:27a5f369 - 19:ee9230b8 - - 10003:445532d9 - -
-hex.contents[].all_objects[].object.TelluricBody.orbit.inclination 12:dde5adcf 5:6537595d - 2:29e0809e - 19:20c629a3 - - 10003:c69d0efc - -
-hex.contents[].all_objects[].object.TelluricBody.orbit.max_separation 12:17ac85da 5:ec9a8f43 - 2:b645f2c0 - 19:29e3bb86 - - 10003:b5e9e795 - -
-hex.contents[].all_objects[].object.TelluricBody.orbit.min_separation 12:cc10f6be 5:fa588af7 - 2:d9ecf98e - 19:ebe8fd4b - - 10003:fd936ecb - -
-hex.contents[].all_objects[].object.TelluricBody.orbit.orbital_period 12:9aeedfee 5:2d118e40 - 2:c6104155 - 19:35ddf602 - - 10003:d1270473 - -
-hex.contents[].all_objects[].object.TelluricBody.orbit.primary_body_id 12:baa67e87 5:0d1b4701 - 2:71c15e26 - 19:12d4b408 - - 10003:09e7721a - -
-hex.contents[].all_objects[].object.TelluricBody.orbit.rotation 12:30095cb6 5:44555cc7 - 2:548f287c - 19:cbdcde9c - - 10003:a171259d - -
-hex.contents[].all_objects[].object.TelluricBody.orbit.zone 12:768ca3ea 5:2595db7c - 2:072e9e78 - 19:fe6ce539 - - 10003:d84a4f7f - -
-hex.contents[].all_objects[].object.TelluricBody.orbital_point_id 12:16d2d03b 5:2139810d - 2:27a5f369 - 19:ee9230b8 - - 10003:445532d9 - -
-hex.contents[].all_objects[].object.TelluricBody.radius 12:07426bfb 5:29e1684a - 2:c4e05e1a - 19:31aab4df - - 10003:b053deec - -
-hex.contents[].all_objects[].object.TelluricBody.size 12:d1254ce6 5:1f982649 - 2:111d69b3 - 19:1244793a - - 10003:860835a2 - -
-hex.contents[].all_objects[].object.TelluricBody.stub 12:987757b0 5:3dc84138 - 2:f14bdde4 - 19:52e3cdbb - - 10003:4b01fdaa - -
-hex.contents[].all_objects[].object.TelluricBody.tidal_heating 12:6aad1435 5:27ee5bea - 2:71c15e26 - 19:1e94c35c - - 10003:3197f418 - -
-hex.contents[].all_objects[].object.TelluricDisk.details.Belt.composition 2:b1f9b1d8 1:d4f93257 - - - 3:bb98174f - - 1228:7c8a5091 - -
-hex.contents[].all_objects[].object.TelluricDisk.details.Ring.composition 3:6f62c58e - - - - - 1:e18535a6 - 1109:5aa4ad04 - -
-hex.contents[].all_objects[].object.TelluricDisk.details.Ring.level 3:96a17d6f - - - - - 1:b432a9c0 - 1109:9bec2c6e - -
-hex.contents[].all_objects[].object.TelluricDisk.name 5:b5c5d580 1:1e440719 - - - 3:8fe1dc13 1:8665da43 - 2337:4997b07f - -
-hex.contents[].all_objects[].object.TelluricDisk.orbit 3:4296acd4 - - - - - 1:722f7771 - 1109:69426b8e - -
-hex.contents[].all_objects[].object.TelluricDisk.orbit.average_distance 2:83a4da1e 1:635e7d94 - - - 3:bd0efa9e - - 1228:c5badabe - -
-hex.contents[].all_objects[].object.TelluricDisk.orbit.average_distance_from_system_center 2:83a4da1e 1:0e1618cd - - - 3:90f2c3ae - - 1228:37a75971 - -
-hex.contents[].all_objects[].object.TelluricDisk.orbit.axial_tilt 2:888a0a3e 1:f3b2c3b5 - - - 3:a9848f5d - - 1228:07051443 - -
-hex.contents[].all_objects[].object.TelluricDisk.orbit.day_length 2:7c6d3dc1 1:98916703 - - - 3:928ba881 - - 1228:d1b185e9 - -
-hex.contents[].all_objects[].object.TelluricDisk.orbit.eccentricity 2:888a0a3e 1:f3b2c3b5 - - - 3:a9848f5d - - 1228:07051443 - -
-hex.contents[].all_objects[].object.TelluricDisk.orbit.id 2:2012e442 1:65322c58 - - - 3:eac6623e - - 1228:ba688fe3 - -
-hex.contents[].all_objects[].object.TelluricDisk.orbit.inclination 2:888a0a3e 1:f3b2c3b5 - - - 3:a9848f5d - - 1228:07051443 - -
-hex.contents[].all_objects[].object.TelluricDisk.orbit.max_separation 2:888a0a3e 1:f3b2c3b5 - - - 3:a9848f5d - - 1228:07051443 - -
-hex.contents[].all_objects[].object.TelluricDisk.orbit.min_separation 2:888a0a3e 1:f3b2c3b5 - - - 3:a9848f5d - - 1228:07051443 - -
-hex.contents[].all_objects[].object.TelluricDisk.orbit.orbital_period 2:888a0a3e 1:f3b2c3b5 - - - 3:a9848f5d - - 1228:07051443 - -
-hex.contents[].all_objects[].object.TelluricDisk.orbit.primary_body_id 2:9b406069 1:6532ebaf - - - 3:f8f8fbbf - - 1228:c1562ae9 - -
-hex.contents[].all_objects[].object.TelluricDisk.orbit.rotation 2:888a0a3e 1:f3b2c3b5 - - - 3:a9848f5d - - 1228:07051443 - -
-hex.contents[].all_objects[].object.TelluricDisk.orbit.zone 2:f3e7b7e8 1:0b5c6567 - - - 3:c8e5ff23 - - 1228:a90943f1 - -
-hex.contents[].all_objects[].object.TelluricDisk.orbital_point_id 5:d253cfc9 1:65322c58 - - - 3:eac6623e 1:c7ae66ca - 2337:929fead4 - -
-hex.contents[].all_objects[].object.TelluricDisk.stub 5:95863750 1:b712696d - - - 3:78ea9c5f 1:1c1e9e8a - 2337:5b23f866 - -
-hex.contents[].all_objects[].orbits 23:50b78aae 8:44d353a9 2:8d067275 3:6398389f - 25:6e6fded6 2:3520cae6 2:c9392ba2 16458:9e2199fd 2:86b49260 1:8eb87d5e
-hex.contents[].all_objects[].orbits[].average_distance 46:9084e135 10:9cdf0b73 29:6f465621 9:bcd3ed15 - 39:337ef88b 8:4d74cbb6 2:7faeeec3 32612:7cb0c84d 53:edcac4a1 10:a501570c
-hex.contents[].all_objects[].orbits[].average_distance_from_system_center 46:fbcf5d52 10:6a072fd6 29:90af45e1 9:0301c485 - 39:c9269aa8 8:29b3a2f5 2:7faeeec3 32612:d1c2bdc8 53:70f66ddb 10:093f5757
-hex.contents[].all_objects[].orbits[].axial_tilt 46:a3585094 10:dace3c01 29:d4ca517d 9:ccededfd - 39:fd71e5fa 8:dd69eaa3 2:9dafc28f 32612:e64b2be2 53:a1f9e2c8 10:542c767f
-hex.contents[].all_objects[].orbits[].day_length 46:a988bcb5 10:47cc614d 29:b003c783 9:3c294bed - 39:e9484908 8:e50040fd 2:2fdc605c 32612:36c2e0d5 53:ae191b29 10:4d7cb249
-hex.contents[].all_objects[].orbits[].eccentricity 46:94b3e8cd 10:41832b2b 29:0c16d6b6 9:12bfe259 - 39:af7e9b64 8:d7ab2c24 2:00739340 32612:a706724f 53:68c0d37f 10:c575db2b
-hex.contents[].all_objects[].orbits[].id 46:eebce161 10:d4697e7c 29:e18513fd 9:1659af00 - 39:14007eb3 8:58b2ffd0 2:1c52bbd6 32612:4d53a55e 53:e10219f1 10:da4f2ed1
-hex.contents[].all_objects[].orbits[].inclination 46:0e116f6d 10:dace3c01 29:d4ca517d 9:2b870055 - 39:1cab2839 8:09d39d35 2:9dafc28f 32612:4dcd0805 53:a1f9e2c8 10:542c767f
-hex.contents[].all_objects[].orbits[].max_separation 46:76fc5331 10:6f330348 29:02313500 9:3037080e - 39:b072fd1b 8:7a02b7ea 2:5dd2cca8 32612:d95193b0 53:1b96bbfe 10:48377bdc
-hex.contents[].all_objects[].orbits[].min_separation 46:eb19c051 10:7c817a06 29:a99775bf 9:3037080e - 39:31f2266b 8:0d5c17ec 2:d2d1a81d 32612:9445703f 53:6734240a 10:07ebfef8
-hex.contents[].all_objects[].orbits[].orbital_period 46:23896bcd 10:dace3c01 29:d4ca517d 9:8f5063f4 - 39:af0aa91f 8:a813988f 2:9dafc28f 32612:43a0c89a 53:a1f9e2c8 10:542c767f
-hex.contents[].all_objects[].orbits[].primary_body_id 46:d9ebc5e7 10:0cb3beda 29:f12e02ed 9:7e6d84d0 - 39:2fa40758 8:b855f693 2:f766ac3d 32612:bfe3fcbf 53:410699e7 10:9580f62e
-hex.contents[].all_objects[].orbits[].rotation 46:40500181 10:dace3c01 29:d4ca517d 9:8f5063f4 - 39:8c7cbda8 8:a813988f 2:9dafc28f 32612:91edbf75 53:a1f9e2c8 10:542c767f
-hex.contents[].all_objects[].orbits[].zone 46:b6954973 10:9c454ba4 29:3bb517cf 9:adf37a4b - 39:c2b6c139 8:590585a4 2:7015e05d 32612:54263885 53:45168e68 10:d0553eae
-hex.contents[].all_objects[].own_orbit 4:fc63180d 1:57c16447 2:5f121f07 1:56157941 - 1:b735c0ac 1:56157941 1:722f7771 2462:b13cafec 3:5ffea84e 1:722f7771
-hex.contents[].all_objects[].own_orbit.average_distance 27:c35945f9 10:d453db25 4:806f2d2d 3:16e1b3b7 - 30:47e2a629 3:5bb5c249 2:390a593f 19879:b986c1ef 4:d30cf076 2:0848b202
-hex.contents[].all_objects[].own_orbit.average_distance_from_system_center 27:bcebca33 10:349cb4c6 4:806f2d2d 3:5a487538 - 30:7cfbd930 3:e07e3849 2:390a593f 19879:4ba2ed12 4:d30cf076 2:0848b202
-hex.contents[].all_objects[].own_orbit.axial_tilt 27:60e3f293 10:60583988 4:5a5b9d36 3:4d03fd95 - 30:96600879 3:e5cf644b 2:965a1582 19879:483ea110 4:96f4e891 2:965a1582
-hex.contents[].all_objects[].own_orbit.day_length 27:b21febc1 10:297fe508 4:311e239b 3:f0d9ff2e - 30:dddaf6cc 3:271aba2b 2:ccac56e8 19879:bbc7fa64 4:4513364b 2:ccac56e8
-hex.contents[].all_objects[].own_orbit.eccentricity 27:fa672523 10:7853092b 4:65e1db25 3:fe9bba22 - 30:68e7aae7 3:5f87a5e2 2:ac9b2c0a 19879:fc41290d 4:31ee2f4e 2:6db31967
-hex.contents[].all_objects[].own_orbit.id 27:e2af4c7a 10:23b7ab5f 4:e025cd4f 3:d178057c - 30:a081dadb 3:0c28f33a 2:4e17dfbd 19879:98572d3b 4:393447ea 2:4e17dfbd
-hex.contents[].all_objects[].own_orbit.inclination 27:d6d358b5 10:1799cc29 4:5a5b9d36 3:a1915d66 - 30:3d65ddde 3:077840d9 2:965a1582 19879:1ab4873a 4:96f4e891 2:965a1582
-hex.contents[].all_objects[].own_orbit.max_separation 27:64a084cc 10:37628cc6 4:2b11440d 3:59d4fddf - 30:8a8bc5b9 3:87346364 2:091e2339 19879:393143fd 4:2c5009ee 2:1ba4b710
-hex.contents[].all_objects[].own_orbit.min_separation 27:3c32764a 10:9e98c738 4:a02c671b 3:8479d2b4 - 30:f796b97e 3:4d695acc 2:20dfa7f5 19879:94f949f2 4:37bb2b3d 2:a570d446
-hex.contents[].all_objects[].own_orbit.orbital_period 27:97968b36 10:482da0f4 4:5a5b9d36 3:05fe93c6 - 30:fb04800a 3:e9005c5d 2:965a1582 19879:5d017640 4:96f4e891 2:965a1582
-hex.contents[].all_objects[].own_orbit.primary_body_id 27:2d070710 10:6e1d2153 4:15e78b72 3:25102ab5 - 30:edc87580 3:74fb818c 2:2efa1b78 19879:9a9952a4 4:2a55274f 2:2efa1b78
-hex.contents[].all_objects[].own_orbit.rotation 27:f27c6e72 10:097b3454 4:5a5b9d36 3:34a5f33a - 30:fcd0e253 3:e9005c5d 2:965a1582 19879:e10d6d71 4:96f4e891 2:965a1582
-hex.contents[].all_objects[].own_orbit.zone 27:b8effe39 10:220f5086 4:afa9ce1a 3:9193557e - 30:015bbf69 3:e1025ffd 2:b57426d2 19879:a02db355 4:dd838384 2:b57426d2
-hex.contents[].center_id 4:ddaf2ec2 1:62864804 2:8ab37744 1:37602bba - 1:3760261c 1:37602bba 1:37602cc0 2462:a4bcfc07 3:b5dc99f0 1:37602cc0
-hex.contents[].main_star_id 4:ddaf2ec2 1:628647d8 2:68541ac4 1:37602bba - 1:37602bba 1:37602bba 1:37602bba 2462:0b02f79d 3:3c07b69f 1:37602bba
-hex.contents[].name 4:2e2c2e6c 1:c0fd5ea0 2:169882a1 1:cba6a5f0 - 1:a3da817f 1:059703ce 1:1c6aa054 2462:dcf6d1a9 3:7432d131 1:5f161993
-hex.contents[].special_traits 4:e023ab43 1:1e11ba5e 2:fcaee447 1:544f0aa1 - 1:544f0aa1 1:544f0aa1 1:544f0aa1 2462:009b29f5 3:d4d39abd 1:544f0aa1
-hex.index.x 7:41bebdec 1:e76a12b7 5:fee374a4 1:36460912 2:3ecc4438 1:de00c003 1:d8d411ae 1:3e55724a 1:0b87544d 4:57c935a4 2:83166f86
-hex.index.y 7:67aacfaf 1:e76a12b7 5:02a6580b 1:36460912 2:3ecc4438 1:de00c003 1:d8d411ae 1:3e55724a 1:0b87544d 4:c748e1da 2:329a5bcf
-hex.index.z 7:387fde4b 1:e76a12b7 5:47060f63 1:1dee8fb3 2:55faefe4 1:1de3f0d2 1:d8d411ae 1:4bb862f6 1:0b85186c 4:656a8c77 2:55faefe4
-hex.neighborhood.age 1:3eb008f1 - 2:c87696a4 1:3eb008f1 1:3eb008f1 1:3eb008f1 - - - 1:5662531e -
-hex.neighborhood.age.Ancient 3:463d335b - 1:654a1637 - - - 1:6d5c6898 1:61236d04 1:42f1c10b 1:83541344 -
-hex.neighborhood.age.Old 3:d0ee67ed 1:a9f454c6 2:23a79c9b - 1:d423bdbd - - - - 2:6bf4037d 1:77e3ea82
-hex.neighborhood.age.Young - - - - - - - - - - 1:6286448b
-neighborhood.density.Cluster[] - 3:049c2c04 - - 3:0d1deaaa - 3:6be6c7c6 - - - -
-neighborhood.density.Group[] 2:7b658808 - - 2:531a8971 - 2:7baee92d - 2:09e62949 2:09e4fcbf 2:09e25896 -
-neighborhood.density.Void[] - - 2:55c83b00 - - - - - - - 2:55c815ed
-neighborhood.universe.age 1:5eac4cc2 1:0f320362 1:aa0c1eb2 1:41eca3ef 1:3434f086 1:ae4589ff 1:e6ea8bf5 1:ca918fb8 1:5850843b 1:02a85507 1:ae9c4b74
-neighborhood.universe.era 1:1964f443 1:4a464e13 1:4a464e13 1:2caac7de 1:1964f443 1:4a464e13 1:1964f443 1:4a464e13 1:1964f443 1:4a464e13 1:4a464e13
-system - - - - - - - 1:3d50a781 - - -
-universe.age 1:5eac4cc2 1:0f320362 1:aa0c1eb2 1:41eca3ef 1:3434f086 1:ae4589ff 1:e6ea8bf5 1:ca918fb8 1:5850843b 1:02a85507 1:ae9c4b74
-universe.era 1:1964f443 1:4a464e13 1:4a464e13 1:2caac7de 1:1964f443 1:4a464e13 1:1964f443 1:4a464e13 1:1964f443 1:4a464e13 1:4a464e13
+part category_sweep cluster_dominant default_pipeline end_stelliferous_era exile_region_map interesting_systems late_stelliferous_era many_interesting_systems many_ordinary_systems multi_star non_default_sector ours_pipeline svg_region_map
+division.index.x 14:5473856b 2:ab00b287 10:fb2dc143 2:19fc6355 4:2f56336f 2:2c671064 2:f046bb8c 800:2f93ea06 4000:50463ad2 2:b7e9f07e 2:930ab0bf 8:afc328c4 4:e512d906
+division.index.y 14:80d72a1b 2:ab00b287 10:0da93608 2:19fc6355 4:2f56336f 2:2c671064 2:f046bb8c 800:07210128 4000:7fdaf126 2:b7e9f07e 2:930ab0bf 8:049ce3d2 4:454d8296
+division.index.z 14:84d5805d 2:31779903 10:c92f6195 2:6427ea7c 4:4b8510c7 2:2a871328 2:5b791654 800:c7fa993b 4000:e8602e89 2:a79d4c0a 2:876c4b34 8:f6f22f58 4:4b8510c7
+division.level 14:39497aff 2:6a7efe83 10:4cce86c7 2:6a7efe83 4:b254dd1c 2:6a7efe83 2:6a7efe83 800:b23afd2e 4000:83bb51f5 2:6a7efe83 2:6a7efe83 8:3a5ba6c3 4:b254dd1c
+division.name 14:9b05fb99 2:7cbea6e6 10:6aef700f 2:7cbea6e6 4:48f12728 2:7cbea6e6 2:7cbea6e6 800:37e624b4 4000:e5538cda 2:7cbea6e6 2:7cbea6e6 8:c717a787 4:48f12728
+division.region 14:259e82b2 2:77a411de 10:d3baf82c 2:a8eba3cc 4:39f1e22c 2:a8eba3cc 2:77a411de 800:a1c93107 4000:d51d6a00 2:97c4c99c 2:77a411de 8:dd496cac 4:4d478bd3
+division.size.x 14:84517863 2:58205b75 10:1a83efd7 2:58205b75 4:2a989753 2:58205b75 2:58205b75 800:049b4f1a 4000:aef9b108 2:58205b75 2:aff3dd69 8:8e9852b6 4:2a989753
+division.size.y 14:84517863 2:58205b75 10:1a83efd7 2:58205b75 4:2a989753 2:58205b75 2:58205b75 800:049b4f1a 4000:aef9b108 2:58205b75 2:aff3dd69 8:8e9852b6 4:2a989753
+division.size.z 14:c23ac3f9 2:6a7efb5e 10:05ef5677 2:6a7efb5e 4:4c732321 2:6a7efb5e 2:6a7efb5e 800:ab5e1714 4000:c8e112c2 2:6a7efb5e 2:aff3dd69 8:d8bef1ae 4:4c732321
+division.x 14:3d034998 2:e211a662 10:9055a88b 2:e211a662 4:3fcd901e 2:e211e9d5 2:e211a662 800:e9366dd0 4000:f0da3f9e 2:e211e9d5 2:6a7efe83 8:6d9e84fc 4:7c8b93d7
+division.y 14:afea5ce6 2:e211a662 10:672a46f6 2:e211a662 4:3fcd901e 2:e211e9d5 2:e211a662 800:1e9ebcd7 4000:7f6ab7b8 2:e211e9d5 2:6a7efe83 8:901030ed 4:1fecf731
+division.z 14:a1c79b0d 2:b3b46b34 10:2f54b99c 2:b3b46b34 4:19997f95 2:b3b46b34 2:b3b46b34 800:9295af6e 4000:a0c49419 2:b3b46b34 2:b3b469c7 8:65c3298f 4:19997f95
+galaxy.age 7:c3d214c0 8:ebb7c2cf 1:b27e2d19 1:3a4b573b 1:92d25425 1:86dfe632 1:17036fbb 40:8dda2896 100:e922e947 1:caf59cb1 1:586e28b9 2:a587ab18 1:609c6c20
+galaxy.category.DominantElliptical 1:0ed49823 1:e99f1702 - - - - 1:df9d105f - - - - - -
+galaxy.category.Elliptical 1:1d24b810 - - - - - - 9:8269a7b5 9:8269a7b5 - 1:b5706c3b - -
+galaxy.category.Intergalactic[] 3:a6d1b548 - - - - - - 6:472b46ad 15:7d9ff5fb - - - -
+galaxy.category.Intracluster[] 3:7d07d529 6:97619c52 - - - - - 3:efe5ed49 6:aec3c013 - - - -
+galaxy.category.Irregular[] 3:042c50e9 12:9539343a 3:504f75ce - 3:0efe1836 - - 75:610f213e 246:8b78634b - - 3:228c5500 3:0efe1836
+galaxy.category.Lenticular[] 2:eb6046f7 2:6e0f4242 - - - - - 2:dbe3f2c4 - 2:46c48733 - - -
+galaxy.category.Spiral[] 2:2cb9d74e - - 2:a337a525 - 2:ec3bd760 - 4:3ee1662f 4:3ee1662f - - 2:58e50b21 -
+galaxy.division_levels[].level 70:dc3c99b1 80:64b98e24 10:d006d319 10:d006d319 10:d006d319 10:d006d319 10:d006d319 400:eb1d0f2d 1000:afd74b37 10:d006d319 10:d006d319 20:d85cb172 10:d006d319
+galaxy.division_levels[].x_subdivisions 70:6e4c15a2 80:42f3a2e3 10:24f32c42 10:24f32c42 10:24f32c42 10:24f32c42 10:24f32c42 400:9ba0e14d 1000:e4d7e9c2 10:24f32c42 10:5edb617b 20:13c3ef87 10:24f32c42
+galaxy.division_levels[].y_subdivisions 70:6e4c15a2 80:42f3a2e3 10:24f32c42 10:24f32c42 10:24f32c42 10:24f32c42 10:24f32c42 400:9ba0e14d 1000:e4d7e9c2 10:24f32c42 10:5edb617b 20:13c3ef87 10:24f32c42
+galaxy.division_levels[].z_subdivisions 70:87264625 80:7f05d1d2 10:05ef5677 10:05ef5677 10:05ef5677 10:05ef5677 10:05ef5677 400:7b863114 1000:553e0b95 10:05ef5677 10:5edb617b 20:d1b073d6 10:05ef5677
+galaxy.divisions - 7:14657b1c - - - - - - - - - - -
+galaxy.divisions[][].index.x 70:3998e829 10:adb270c0 24:38810a25 10:acb3900f 13:8bc6faab 10:0772c89b 10:2a94e9bc 4000:eded02bb 19526:a0512603 10:aaac95d6 10:6331923a 29:253117b4 14:0b5134b2
+galaxy.divisions[][].index.y 70:5ed76610 10:adb270c0 24:cbdbdadc 10:acb3900f 13:8bc6faab 10:0772c89b 10:2a94e9bc 4000:9d6b7bc9 19526:9a6bdaf5 10:aaac95d6 10:6331923a 29:1df4da07 14:3c1309e1
+galaxy.divisions[][].index.z 70:b09cd1a6 10:8ebdd15b 24:4ad22185 10:6393e9ae 13:a1a6db59 10:f4de0e6f 10:7571ccb9 4000:8558abde 19526:d1f79bfc 10:6b17f209 10:c1cf5e8a 29:b3b770be 14:78cb131a
+galaxy.divisions[][].level 70:40e8d054 10:e6e983fc 24:f8ec1f6a 10:fb1ec17c 13:325498ab 10:fb1ec17c 10:fb1ec17c 4000:e47a4de6 19526:a793e753 10:fb1ec17c 10:fb1ec17c 29:1203a876 14:9e027e60
+galaxy.divisions[][].name 70:6b5f8be3 10:e097280d 24:66ae450f 10:a65e0e8d 13:a0ef3e0a 10:a65e0e8d 10:a65e0e8d 4000:a3879171 19526:bb7c2aa7 10:a65e0e8d 10:a65e0e8d 29:e73a3f6d 14:ff2950c3
+galaxy.divisions[][].region 70:278a722a 10:63ce256d 24:ebf7230f 10:e82ada53 13:c42730ce 10:e0886ff1 10:43601a93 4000:567f890f 19526:9da6f594 10:59b2bd0d 10:d50416e6 29:cd59027c 14:ff6476ea
+galaxy.divisions[][].size.x 70:36d7f35b 10:16288b5c 24:f962fa7d 10:5313135c 13:50b885d5 10:5313135c 10:5313135c 4000:dd7fbebe 19526:bedd7c94 10:5313135c 10:512bf148 29:c863fd51 14:c56c5294
+galaxy.divisions[][].size.y 70:36d7f35b 10:16288b5c 24:f962fa7d 10:5313135c 13:50b885d5 10:5313135c 10:5313135c 4000:dd7fbebe 19526:bedd7c94 10:5313135c 10:512bf148 29:c863fd51 14:c56c5294
+galaxy.divisions[][].size.z 70:d09d1b20 10:d1f8f14d 24:3dec9c11 10:98f083d6 13:29f2e06d 10:98f083d6 10:98f083d6 4000:02bb5e7a 19526:3fb41479 10:98f083d6 10:512bf148 29:3e16c55d 14:10dc9148
+galaxy.divisions[][].x 70:ee492306 10:3067eedd 24:1f63b1fe 10:c99ce294 13:479b4acf 10:578fcdde 10:cd284c70 4000:af9043fd 19526:75d0c86a 10:9a545bb7 10:6d94bb76 29:ad2e20ad 14:134961a6
+galaxy.divisions[][].y 70:d50bd2c7 10:3067eedd 24:6f0616db 10:c99ce294 13:479b4acf 10:578fcdde 10:cd284c70 4000:efa4be31 19526:991b8477 10:9a545bb7 10:6d94bb76 29:66b61ebf 14:f06a5bdc
+galaxy.divisions[][].z 70:721282c7 10:e0941289 24:e69b76e4 10:00c63ac4 13:a5729369 10:00db6e51 10:4004c8a1 4000:b8541171 19526:26107e39 10:4001241b 10:cc1e6106 29:3de635e0 14:51b8100a
+galaxy.divisions[][][] 70:977cb715 10:4f7aa2c2 24:e3a11b0f 10:b15bec30 13:ddfd9376 10:b15bec30 10:b15bec30 4000:1a020a64 19526:4e8361d1 10:b15bec30 10:b15bec30 29:bceb4898 14:00f5ef6b
+galaxy.divisions[][][].x 70:97447973 10:6b632c20 24:798d6603 10:dc4e0ed2 13:b524db63 10:c52fa295 10:66d1ff51 4000:2e25f700 19526:1b2f563a 10:c327dd35 10:686c156c 29:13955ffb 14:2cf9ae66
+galaxy.divisions[][][].y 70:ee2c2885 10:6b632c20 24:d41be618 10:dc4e0ed2 13:b524db63 10:c52fa295 10:66d1ff51 4000:a50e6dbb 19526:bd0ed5e6 10:c327dd35 10:686c156c 29:b8935e0e 14:de5c6a43
+galaxy.divisions[][][].z 70:cb574841 10:60808f30 24:34cb111a 10:6f221bb5 13:b52614ed 10:e17634bb 10:31c44d3a 4000:fac24105 19526:1c87c372 10:dac06576 10:13667d09 29:ccac88d7 14:7a7a1d97
+galaxy.galactic_map_layers[] 7:9aef9851 8:dae2891d 1:9693d5ed 1:01dfca9a 1:b3d14316 1:01dfca9a 1:766a7746 40:4cc965ae 100:3f43a992 1:8fd1f8c9 1:766a7746 2:77bf6a6b 1:fcf39e1d
+galaxy.hexes 7:19dcc8d9 8:ad543e4f 1:19c12dfa 1:4346bc63 1:b209ec17 1:7aa8dcd0 1:35732fbb 40:bcf7d015 100:bbd0575b 1:c41a03a9 1:ae1f2f74 2:3c1f03c4 1:18bd1297
+galaxy.index 7:1fb2a9a0 8:3ecb496c 1:a1bf5fdf 1:a1bf5fdf 1:a1bf5fdf 1:a1bf5fdf 1:a1bf5fdf 40:bd9a753b 100:1459bef1 1:a1bf5fdf 1:a1bf5fdf 2:195bc09c 1:a1bf5fdf
+galaxy.is_dominant 7:ba835c2b 8:7475b8ad 1:2e61fe9b 1:2e61fe9b 1:6675e023 1:2e61fe9b 1:6675e023 40:dd8e2374 100:5e45b460 1:2e61fe9b 1:2e61fe9b 2:cd63730c 1:2e61fe9b
+galaxy.is_major 7:dc969470 8:42f85b20 1:2e61fe9b 1:6675e023 1:6675e023 1:6675e023 1:6675e023 40:652ec488 100:fffb2ed2 1:6675e023 1:6675e023 2:5cbf206e 1:2e61fe9b
+galaxy.name 7:b89d766f 8:95e9c2cd 1:60532435 1:60532435 1:60532435 1:60532435 1:60532435 40:488dc5c2 100:1d1e0a1c 1:60532435 1:60532435 2:fadbbb57 1:60532435
+galaxy.neighborhood.density.Cluster[] - 24:064193d8 - - 3:0d1deaaa - 3:6be6c7c6 15:138c747e 33:f2e3fe2c - - - -
+galaxy.neighborhood.density.Group[] 14:6563ba19 - - 2:531a8971 - 2:7baee92d - 68:be65476e 168:05d17b89 2:09e62949 2:09e4fcbf 4:dd6b0b0e -
+galaxy.neighborhood.density.Void[] - - 2:55c83b00 - - - - 2:7b65fe21 10:5b94a386 - - - 2:55c815ed
+galaxy.neighborhood.universe.age 7:fdaa0f8c 8:73611521 1:aa0c1eb2 1:41eca3ef 1:3434f086 1:ae4589ff 1:e6ea8bf5 40:8ad97112 100:413718d4 1:ca918fb8 1:5850843b 2:48f36e5c 1:ae9c4b74
+galaxy.neighborhood.universe.era 7:a51e8c51 8:3cd5658f 1:4a464e13 1:2caac7de 1:1964f443 1:4a464e13 1:1964f443 40:4e164d51 100:43cdf03a 1:4a464e13 1:1964f443 2:4587347b 1:4a464e13
+galaxy.settings.celestial_body.do_not_generate_gaseous 7:ba835c2b 8:89e1dff3 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 40:dd8e2374 100:5e45b460 1:2e61fe9b 1:2e61fe9b 2:cd63730c 1:2e61fe9b
+galaxy.settings.celestial_body.do_not_generate_icy 7:ba835c2b 8:89e1dff3 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 40:dd8e2374 100:5e45b460 1:2e61fe9b 1:2e61fe9b 2:cd63730c 1:2e61fe9b
+galaxy.settings.celestial_body.do_not_generate_metallic 7:ba835c2b 8:89e1dff3 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 40:dd8e2374 100:5e45b460 1:2e61fe9b 1:2e61fe9b 2:cd63730c 1:2e61fe9b
+galaxy.settings.celestial_body.do_not_generate_rocky 7:ba835c2b 8:89e1dff3 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 40:dd8e2374 100:5e45b460 1:2e61fe9b 1:2e61fe9b 2:cd63730c 1:2e61fe9b
+galaxy.settings.celestial_body.gaseous_body_settings.fixed_special_traits 7:531521c5 8:2d610364 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 40:795a0b0a 100:bc734a37 1:59858d3f 1:59858d3f 2:c394aa5f 1:59858d3f
+galaxy.settings.celestial_body.gaseous_body_settings.forbidden_special_traits 7:531521c5 8:2d610364 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 40:795a0b0a 100:bc734a37 1:59858d3f 1:59858d3f 2:c394aa5f 1:59858d3f
+galaxy.settings.celestial_body.icy_body_settings 7:5714cbd4 8:2b52dccd 1:9e6682a8 1:9e6682a8 1:9e6682a8 1:9e6682a8 1:9e6682a8 40:5d0e4d75 100:06137ddf 1:9e6682a8 1:9e6682a8 2:5bd16239 1:9e6682a8
+galaxy.settings.celestial_body.telluric_body_settings 7:5714cbd4 8:2b52dccd 1:9e6682a8 1:9e6682a8 1:9e6682a8 1:9e6682a8 1:9e6682a8 40:5d0e4d75 100:06137ddf 1:9e6682a8 1:9e6682a8 2:5bd16239 1:9e6682a8
+galaxy.settings.galaxy.fixed_age 7:531521c5 8:2d610364 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 40:795a0b0a 100:bc734a37 1:59858d3f 1:59858d3f 2:c394aa5f 1:59858d3f
+galaxy.settings.galaxy.fixed_category - 8:2d610364 1:59858d3f 1:59858d3f - 1:59858d3f 1:59858d3f 40:795a0b0a 100:bc734a37 1:59858d3f 1:59858d3f 2:c394aa5f -
+galaxy.settings.galaxy.fixed_category.DominantElliptical 1:0ed49823 - - - - - - - - - - - -
+galaxy.settings.galaxy.fixed_category.Elliptical 1:1d24b810 - - - - - - - - - - - -
+galaxy.settings.galaxy.fixed_category.Intergalactic[] 3:a6d1b548 - - - - - - - - - - - -
+galaxy.settings.galaxy.fixed_category.Intracluster[] 3:7d07d529 - - - - - - - - - - - -
+galaxy.settings.galaxy.fixed_category.Irregular[] 3:042c50e9 - - - 3:0efe1836 - - - - - - - 3:0efe1836
+galaxy.settings.galaxy.fixed_category.Lenticular[] 2:eb6046f7 - - - - - - - - - - - -
+galaxy.settings.galaxy.fixed_category.Spiral[] 2:2cb9d74e - - - - - - - - - - - -
+galaxy.settings.galaxy.fixed_neighborhood 7:531521c5 - 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 40:795a0b0a 100:bc734a37 1:59858d3f 1:59858d3f 2:c394aa5f 1:59858d3f
+galaxy.settings.galaxy.fixed_neighborhood.Cluster[] - 24:064193d8 - - - - - - - - - - -
+galaxy.settings.galaxy.fixed_special_traits 7:531521c5 8:2d610364 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 40:795a0b0a 100:bc734a37 1:59858d3f 1:59858d3f 2:c394aa5f 1:59858d3f
+galaxy.settings.galaxy.fixed_sub_category 7:531521c5 8:2d610364 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 40:795a0b0a 100:bc734a37 1:59858d3f 1:59858d3f 2:c394aa5f 1:59858d3f
+galaxy.settings.galaxy.forbidden_special_traits 7:531521c5 8:2d610364 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 40:795a0b0a 100:bc734a37 1:59858d3f 1:59858d3f 2:c394aa5f 1:59858d3f
+galaxy.settings.galaxy.galactic_map_layers 7:1dc06665 8:089c23b6 1:91beb468 1:91beb468 - 1:91beb468 1:91beb468 40:7e87ae9b 100:16037d34 1:91beb468 1:91beb468 2:c3ff02dd -
+galaxy.settings.galaxy.galactic_map_layers[] - - - - 1:b3d14316 - - - - - - - 1:fcf39e1d
+galaxy.settings.galaxy.use_ours 7:ba835c2b 8:89e1dff3 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 40:9d54968e 100:9f5de444 1:2e61fe9b 1:2e61fe9b 2:dc319055 1:2e61fe9b
+galaxy.settings.sector.density_by_hex_instead_of_parsec 7:dc969470 8:6395f16d 1:6675e023 1:6675e023 1:6675e023 1:6675e023 1:6675e023 40:1ccbb17f 100:8022e528 1:6675e023 1:2e61fe9b 2:dc319055 1:6675e023
+galaxy.settings.sector.flat_map 7:dc969470 8:6395f16d 1:6675e023 1:6675e023 1:6675e023 1:6675e023 1:6675e023 40:1ccbb17f 100:8022e528 1:6675e023 1:2e61fe9b 2:dc319055 1:6675e023
+galaxy.settings.sector.hex_size[] 21:8b8f0ef5 24:9d2cb749 3:bbaeef6b 3:bbaeef6b 3:bbaeef6b 3:bbaeef6b 3:bbaeef6b 120:f99cfe4b 300:c86e1cf5 3:bbaeef6b 3:cdb39333 6:6211532a 3:bbaeef6b
+galaxy.settings.sector.level_1_size[] 21:ee32d434 24:5c9f0026 3:c615ab2d 3:c615ab2d 3:c615ab2d 3:c615ab2d 3:c615ab2d 120:6f244f3f 300:a41f4587 3:c615ab2d 3:c615ab2d 6:2336532d 3:c615ab2d
+galaxy.settings.sector.level_2_size[] 21:68003bc6 24:c01845a4 3:5a7a7041 3:5a7a7041 3:5a7a7041 3:5a7a7041 3:5a7a7041 120:401b1e76 300:e33e3001 3:5a7a7041 3:5a7a7041 6:38a18404 3:5a7a7041
+galaxy.settings.sector.level_3_size[] 21:ee32d434 24:5c9f0026 3:c615ab2d 3:c615ab2d 3:c615ab2d 3:c615ab2d 3:c615ab2d 120:6f244f3f 300:a41f4587 3:c615ab2d 3:c615ab2d 6:2336532d 3:c615ab2d
+galaxy.settings.sector.level_4_size[] 21:ee32d434 24:5c9f0026 3:c615ab2d 3:c615ab2d 3:c615ab2d 3:c615ab2d 3:c615ab2d 120:6f244f3f 300:a41f4587 3:c615ab2d 3:c615ab2d 6:2336532d 3:c615ab2d
+galaxy.settings.sector.level_5_size[] 21:ee32d434 24:5c9f0026 3:c615ab2d 3:c615ab2d 3:c615ab2d 3:c615ab2d 3:c615ab2d 120:6f244f3f 300:a41f4587 3:c615ab2d 3:c615ab2d 6:2336532d 3:c615ab2d
+galaxy.settings.sector.level_6_size[] 21:ee32d434 24:5c9f0026 3:c615ab2d 3:c615ab2d 3:c615ab2d 3:c615ab2d 3:c615ab2d 120:6f244f3f 300:a41f4587 3:c615ab2d 3:c615ab2d 6:2336532d 3:c615ab2d
+galaxy.settings.sector.level_7_size[] 21:ee32d434 24:5c9f0026 3:c615ab2d 3:c615ab2d 3:c615ab2d 3:c615ab2d 3:c615ab2d 120:6f244f3f 300:a41f4587 3:c615ab2d 3:c615ab2d 6:2336532d 3:c615ab2d
+galaxy.settings.sector.level_8_size[] 21:ee32d434 24:5c9f0026 3:c615ab2d 3:c615ab2d 3:c615ab2d 3:c615ab2d 3:c615ab2d 120:6f244f3f 300:a41f4587 3:c615ab2d 3:c615ab2d 6:2336532d 3:c615ab2d
+galaxy.settings.sector.level_9_size[] 21:ee32d434 24:5c9f0026 3:c615ab2d 3:c615ab2d 3:c615ab2d 3:c615ab2d 3:c615ab2d 120:6f244f3f 300:a41f4587 3:c615ab2d 3:c615ab2d 6:2336532d 3:c615ab2d
+galaxy.settings.sector.max_one_system_per_hex 7:dc969470 8:6395f16d 1:6675e023 1:6675e023 1:6675e023 1:6675e023 1:6675e023 40:1ccbb17f 100:8022e528 1:6675e023 1:2e61fe9b 2:dc319055 1:6675e023
+galaxy.settings.seed 7:2ee96529 8:f6034945 1:fe12a280 1:787083b5 1:70fc02dc 1:8aa118b5 1:053d6127 40:6d2722b5 100:546a4817 1:130be32b 1:815bae2d 2:a7ce9b14 1:0939a2f7
+galaxy.settings.star.blue_star_one_gen_chance 7:dd54976f 8:c16f2440 1:9fcc527e 1:9fcc527e 1:9fcc527e 1:9fcc527e 1:9fcc527e 40:144a4ef4 100:c44f71fb 1:9fcc527e 1:9fcc527e 2:777139e2 1:9fcc527e
+galaxy.settings.star.blue_star_three_gen_chance 7:4600afbc 8:1e28b4c8 1:a1bf5871 1:a1bf5871 1:a1bf5871 1:a1bf5871 1:a1bf5871 40:61d0474b 100:36f95d1c 1:a1bf5871 1:a1bf5871 2:4b3a5f5d 1:a1bf5871
+galaxy.settings.star.blue_star_two_gen_chance 7:29c5110a 8:1239ca2f 1:9e47ae1a 1:9e47ae1a 1:9e47ae1a 1:9e47ae1a 1:9e47ae1a 40:ad8f4440 100:1d8f331c 1:9e47ae1a 1:9e47ae1a 2:29908556 1:9e47ae1a
+galaxy.settings.star.brown_dwarf_gen_chance 7:f1b1e46e 8:83c6106f 1:dda19d20 1:dda19d20 1:dda19d20 1:dda19d20 1:dda19d20 40:5ee138f6 100:2f6dc581 1:dda19d20 1:dda19d20 2:564640d4 1:dda19d20
+galaxy.settings.star.fixed_age 7:531521c5 8:2d610364 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 40:795a0b0a 100:bc734a37 1:59858d3f 1:59858d3f 2:c394aa5f 1:59858d3f
+galaxy.settings.star.fixed_mass 7:531521c5 8:2d610364 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 40:795a0b0a 100:bc734a37 1:59858d3f 1:59858d3f 2:c394aa5f 1:59858d3f
+galaxy.settings.star.orange_dwarf_gen_chance 7:8e424b5b 8:7d96a601 1:fe0ff7f9 1:fe0ff7f9 1:fe0ff7f9 1:fe0ff7f9 1:fe0ff7f9 40:de4e482a 100:8a7a50d8 1:fe0ff7f9 1:fe0ff7f9 2:acd71143 1:fe0ff7f9
+galaxy.settings.star.red_dwarf_five_gen_chance 7:64e3d8f7 8:03e679ca 1:d39fe39e 1:d39fe39e 1:d39fe39e 1:d39fe39e 1:d39fe39e 40:d016e2ee 100:0a7dc607 1:d39fe39e 1:d39fe39e 2:c8400d91 1:d39fe39e
+galaxy.settings.star.red_dwarf_four_gen_chance 7:33cbf166 8:4d3260e2 1:02d37fe9 1:02d37fe9 1:02d37fe9 1:02d37fe9 1:02d37fe9 40:d71e0198 100:189a07f3 1:02d37fe9 1:02d37fe9 2:cb6d3792 1:02d37fe9
+galaxy.settings.star.red_dwarf_one_gen_chance 7:6d5843a7 8:bffaa803 1:3559de77 1:3559de77 1:3559de77 1:3559de77 1:3559de77 40:04e4048f 100:e1afde08 1:3559de77 1:3559de77 2:1fd38b01 1:3559de77
+galaxy.settings.star.red_dwarf_three_gen_chance 7:505adfdf 8:7b91f4f0 1:c93dc5a9 1:c93dc5a9 1:c93dc5a9 1:c93dc5a9 1:c93dc5a9 40:4504c646 100:a1be3f43 1:c93dc5a9 1:c93dc5a9 2:13f84511 1:c93dc5a9
+galaxy.settings.star.red_dwarf_two_gen_chance 7:a5f2940e 8:44feab5b 1:35498440 1:35498440 1:35498440 1:35498440 1:35498440 40:6b2d64d5 100:4ecd763f 1:35498440 1:35498440 2:07c51d28 1:35498440
+galaxy.settings.star.use_ours 7:ba835c2b 8:89e1dff3 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 40:dd8e2374 100:5e45b460 1:2e61fe9b 1:2e61fe9b 2:cd63730c 1:2e61fe9b
+galaxy.settings.star.violet_star_one_gen_chance 7:aa7118d3 8:e44a7be5 1:a1bf590c 1:a1bf590c 1:a1bf590c 1:a1bf590c 1:a1bf590c 40:d116f6e5 100:e45c8574 1:a1bf590c 1:a1bf590c 2:1dd2962d 1:a1bf590c
+galaxy.settings.star.violet_star_three_gen_chance 7:aa7118d3 8:e44a7be5 1:a1bf590c 1:a1bf590c 1:a1bf590c 1:a1bf590c 1:a1bf590c 40:d116f6e5 100:e45c8574 1:a1bf590c 1:a1bf590c 2:1dd2962d 1:a1bf590c
+galaxy.settings.star.violet_star_two_gen_chance 7:aa7118d3 8:e44a7be5 1:a1bf590c 1:a1bf590c 1:a1bf590c 1:a1bf590c 1:a1bf590c 40:d116f6e5 100:e45c8574 1:a1bf590c 1:a1bf590c 2:1dd2962d 1:a1bf590c
+galaxy.settings.star.white_star_gen_chance 7:780a398f 8:13310a94 1:1b23ba5b 1:1b23ba5b 1:1b23ba5b 1:1b23ba5b 1:1b23ba5b 40:46a442c2 100:78b17dbe 1:1b23ba5b 1:1b23ba5b 2:3b51bc71 1:1b23ba5b
+galaxy.settings.star.yellow_dwarf_gen_chance 7:8817a6d0 8:456697b4 1:6625506f 1:6625506f 1:6625506f 1:6625506f 1:6625506f 40:b6d171a2 100:f087970d 1:6625506f 1:6625506f 2:ffbf02c7 1:6625506f
+galaxy.settings.system.only_interesting 7:ba835c2b 8:89e1dff3 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 1:6675e023 1:2e61fe9b 40:1ccbb17f 100:5e45b460 1:2e61fe9b 1:2e61fe9b 2:cd63730c 1:2e61fe9b
+galaxy.settings.system.use_ours 7:ba835c2b 8:89e1dff3 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 40:dd8e2374 100:5e45b460 1:2e61fe9b 1:2e61fe9b 2:cd63730c 1:2e61fe9b
+galaxy.settings.universe.age_after 7:531521c5 8:2d610364 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 40:795a0b0a 100:bc734a37 1:59858d3f 1:59858d3f 2:c394aa5f 1:59858d3f
+galaxy.settings.universe.age_before 7:531521c5 8:2d610364 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 40:795a0b0a 100:bc734a37 1:59858d3f 1:59858d3f 2:c394aa5f 1:59858d3f
+galaxy.settings.universe.era_after 7:531521c5 8:2d610364 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 40:795a0b0a 100:bc734a37 1:59858d3f 1:59858d3f 2:c394aa5f 1:59858d3f
+galaxy.settings.universe.era_before 7:531521c5 8:2d610364 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 40:795a0b0a 100:bc734a37 1:59858d3f 1:59858d3f 2:c394aa5f 1:59858d3f
+galaxy.settings.universe.fixed_age 7:531521c5 8:2d610364 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 1:59858d3f 40:795a0b0a 100:bc734a37 1:59858d3f 1:59858d3f 2:c394aa5f 1:59858d3f
+galaxy.settings.universe.fixed_era 7:531521c5 8:2d610364 1:59858d3f 1:2caac7de 1:59858d3f 1:59858d3f 1:1964f443 40:795a0b0a 100:bc734a37 1:59858d3f 1:59858d3f 2:c394aa5f 1:59858d3f
+galaxy.settings.universe.use_ours 7:ba835c2b 8:89e1dff3 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 1:2e61fe9b 40:9d54968e 100:9f5de444 1:2e61fe9b 1:2e61fe9b 2:dc319055 1:2e61fe9b
+galaxy.special_traits[] 5:05617dc7 7:afa812d5 1:11f62b09 2:e96c2fea 2:3090e6a7 1:191f0059 2:607bca05 35:98dc9b3d 83:7ef7de58 1:c3f5658c - 2:e6a56ec3 1:6aa2fcba
+galaxy.special_traits[].Compact - - - - - - - 5:6ad81cff 15:82adc229 - - - -
+galaxy.special_traits[].Expansive - 1:5c2484e5 - 1:8f776b0f - - - - 1:1de7135a - - - -
+galaxy.special_traits[].Satellites 1:85d54b8e - - - - - - - - - 1:068e8704 - -
+galaxy.special_traits[].SubSize - - - - - - - 1:ce665004 5:ca261802 - - - -
+galaxy.special_traits[].SuperSize 1:e2371f97 - - - - - - 1:2e5b4493 - - - - -
+galaxy.sub_category 7:a887c2bf 8:d7417555 1:ffc2ba34 1:b902bab9 1:0b6df522 1:df334a3a 1:f92b75ba 40:6a333c33 100:220de2d4 1:d83122af 1:38db088f 2:b9bb891b 1:004635d0
+hex.contents 3:5d1a157d - 3:964d3c9c - 2:c5b3e000 - - 324:f1b47eb7 1703:aa9a2280 - - 1:1e11ba5e 1:ce47f0ae
+hex.contents[].all_objects[].id 31:92edcffa 11:8a316d76 6:d0b30a09 4:587e0e30 - 31:fa8398bf 4:3cea7004 788:159dcbea 1371:c13a9959 3:d5b56c58 22341:0c562bc0 7:5bc7d3a7 3:d5b56c58
+hex.contents[].all_objects[].object - 2:7c9f01d0 2:5dcb95d9 - - 3:b97642bf - 70:ba960b25 288:ef5137e4 1:c4ff48a9 2288:0b7d54c8 2:0415fcb6 1:c4ff48a9
+hex.contents[].all_objects[].object.GaseousBody.blackbody_temperature 3:91e8215f - - 1:64f9ef7e - 1:49b45197 1:642f6682 20:a86d7f26 19:57e6b998 - 1271:4384fa4a - -
+hex.contents[].all_objects[].object.GaseousBody.density 3:d1310f38 - - 1:c240a2d4 - 1:ab53a8c0 1:fc68f5f5 20:383d0bba 19:6dc207a1 - 1271:756c3f86 - -
+hex.contents[].all_objects[].object.GaseousBody.details.Cloud - - - - - - - - - - 8:27973aaa - -
+hex.contents[].all_objects[].object.GaseousBody.details.Gaseous.special_traits - - - - - - - 2:94cf5dc3 2:2f8bc57f - 257:b638957d - -
+hex.contents[].all_objects[].object.GaseousBody.details.Gaseous.special_traits[] 3:d7f5ff42 - - 1:0ca837b0 - 1:a1f79ffb 1:0ca837b0 17:214f10a8 15:776f5106 - 878:7e12a715 - -
+hex.contents[].all_objects[].object.GaseousBody.details.Gaseous.special_traits[].TideLocked 3:8c5ece53 - - 1:7b36d8d4 - - 1:7b36d8d4 6:fde3f5d7 9:98e49d6d - 893:a6c77c3a - -
+hex.contents[].all_objects[].object.GaseousBody.details.Gaseous.special_traits[].UnusualRotation - - - - - - - 3:420ef1ec 7:9d03aa79 - 352:9cc0fbda - -
+hex.contents[].all_objects[].object.GaseousBody.gravity 3:d2c358c7 - - 1:2a7b2a7b - 1:84621f90 1:e3a06abc 20:ba61b193 19:9aa5093a - 1271:a863900c - -
+hex.contents[].all_objects[].object.GaseousBody.mass 3:ae9273bf - - 1:ba732e58 - 1:deca5531 1:12e85b53 20:60c91245 19:193dbe2d - 1271:a8f308cb - -
+hex.contents[].all_objects[].object.GaseousBody.name 3:0f7ebc14 - - 1:bc9c9a6b - 1:4bcecf84 1:55121e3c 20:df39b968 19:f6adbf3a - 1271:815116d1 - -
+hex.contents[].all_objects[].object.GaseousBody.orbit.average_distance 3:69ea22a3 - - 1:03f513de - 1:2d284b5c 1:88584ba8 20:427f6829 19:6c6a803b - 1271:df388345 - -
+hex.contents[].all_objects[].object.GaseousBody.orbit.average_distance_from_system_center 3:897d9ea0 - - 1:656f4bf0 - 1:2b3b91e4 1:4cac5bcb 20:1a8c62dc 19:12c75360 - 1271:69297fc6 - -
+hex.contents[].all_objects[].object.GaseousBody.orbit.axial_tilt 3:1d49cb94 - - 1:0adc455e - 1:50e673f1 1:fbc66c76 20:4c8a9f86 19:563d3e1c - 1271:205449cf - -
+hex.contents[].all_objects[].object.GaseousBody.orbit.day_length 3:c0bcdc51 - - 1:a0d31556 - 1:764eed2b 1:a0d31556 20:0d52e90f 19:75f6690c - 1271:02892349 - -
+hex.contents[].all_objects[].object.GaseousBody.orbit.eccentricity 3:9452bae6 - - 1:79b6de4a - 1:bae44758 1:c243cb5e 20:e3904721 19:0359430f - 1271:70cabe52 - -
+hex.contents[].all_objects[].object.GaseousBody.orbit.id 3:13a0b88d - - 1:4cd37f46 - 1:07815976 1:4cd37f46 20:f4c6b368 19:7857716b - 1271:2b7b7891 - -
+hex.contents[].all_objects[].object.GaseousBody.orbit.inclination 3:2ce3de12 - - 1:c246d490 - 1:35ddf851 1:66d9f152 20:c824e5d7 19:9df8603b - 1271:46e038fd - -
+hex.contents[].all_objects[].object.GaseousBody.orbit.max_separation 3:69ea22a3 - - 1:03f513de - 1:daa9be9a 1:57526daf 20:aad68e53 19:43890c17 - 1271:65025879 - -
+hex.contents[].all_objects[].object.GaseousBody.orbit.min_separation 3:69ea22a3 - - 1:03f513de - 1:850498d7 1:5c583d03 20:3fc25541 19:ea7fa1d9 - 1271:1757d1d9 - -
+hex.contents[].all_objects[].object.GaseousBody.orbit.orbital_period 3:6460251f - - 1:24e70299 - 1:88437fae 1:c7b68ce0 20:45f98f0a 19:3fc5d0bd - 1271:2adcfdcf - -
+hex.contents[].all_objects[].object.GaseousBody.orbit.primary_body_id 3:8af214a4 - - 1:4cd379b9 - 1:4a53e928 1:4cd379b9 20:7009be1b 19:040a6aef - 1271:ec8fff50 - -
+hex.contents[].all_objects[].object.GaseousBody.orbit.rotation 3:6460251f - - 1:24e70299 - 1:0ff4f0c8 1:c7b68ce0 20:9ebbfcf0 19:95eb96d4 - 1271:6c57ae94 - -
+hex.contents[].all_objects[].object.GaseousBody.orbit.zone 3:dfb1b5de - - 1:fed8e56d - 1:f04c5839 1:0f52019d 20:b5362d14 19:097b5025 - 1271:f6caa639 - -
+hex.contents[].all_objects[].object.GaseousBody.orbital_point_id 3:13a0b88d - - 1:4cd37f46 - 1:07815976 1:4cd37f46 20:f4c6b368 19:7857716b - 1271:2b7b7891 - -
+hex.contents[].all_objects[].object.GaseousBody.radius 3:194ac4f7 - - 1:aa5ff42b - 1:493f38e5 1:e7b0329b 20:462c60d0 19:1e637d33 - 1271:41f4f153 - -
+hex.contents[].all_objects[].object.GaseousBody.size 3:b3f43275 - - 1:41c20d7c - 1:82618883 1:f85287a2 20:d6651aa0 19:ad087169 - 1271:a1995a54 - -
+hex.contents[].all_objects[].object.GaseousBody.stub 3:aafd735e - - 1:e326418f - 1:67465fd4 1:e326418f 20:c7f0809d 19:4b66fc8b - 1271:aec3b022 - -
+hex.contents[].all_objects[].object.GaseousBody.tidal_heating 3:8af214a4 - - 1:4cd379b9 - 1:4a53e928 1:4cd379b9 20:7009be1b 19:06d9fe9f - 1271:3ec5c207 - -
+hex.contents[].all_objects[].object.GaseousDisk.details.Belt.composition - - - - - - - - - - 4:572bb3cf - -
+hex.contents[].all_objects[].object.GaseousDisk.name - - - - - - - - - - 4:44032595 - -
+hex.contents[].all_objects[].object.GaseousDisk.orbit - - - - - - - - - - 4:41118f60 - -
+hex.contents[].all_objects[].object.GaseousDisk.orbital_point_id - - - - - - - - - - 4:c55fd0d5 - -
+hex.contents[].all_objects[].object.GaseousDisk.stub - - - - - - - - - - 4:fd559552 - -
+hex.contents[].all_objects[].object.IcyBody.blackbody_temperature - - - - - - - 6:f7acdd88 11:cedf2e4a - 283:9e4ed219 - -
+hex.contents[].all_objects[].object.IcyBody.density - - - - - - - 6:36162c1a 11:98b755ee - 283:03e8d50f - -
+hex.contents[].all_objects[].object.IcyBody.details.Icy.special_traits[] - - - - - - - 6:d45a78db 11:48d5ad73 - 283:3ebc83b4 - -
+hex.contents[].all_objects[].object.IcyBody.details.Icy.world_type - - - - - - - 6:e0055f12 11:503d11af - 283:f1a7fd56 - -
+hex.contents[].all_objects[].object.IcyBody.gravity - - - - - - - 6:a4f5ef6d 11:0837a832 - 283:35dec864 - -
+hex.contents[].all_objects[].object.IcyBody.mass - - - - - - - 6:fe36dfa2 11:1f72d9fc - 283:e8aa2d6d - -
+hex.contents[].all_objects[].object.IcyBody.name - - - - - - - 6:af0bfe0f 11:c0d22a6d - 283:024cb3bb - -
+hex.contents[].all_objects[].object.IcyBody.orbit.average_distance - - - - - - - 6:fb2499be 11:89e1496a - 283:d74b6df8 - -
+hex.contents[].all_objects[].object.IcyBody.orbit.average_distance_from_system_center - - - - - - - 6:411f7214 11:e60abd97 - 283:f59e84a2 - -
+hex.contents[].all_objects[].object.IcyBody.orbit.axial_tilt - - - - - - - 6:c17304b0 11:beb4a134 - 283:1b21b13d - -
+hex.contents[].all_objects[].object.IcyBody.orbit.day_length - - - - - - - 6:8cbc861d 11:6b4a19fa - 283:8c2472e5 - -
+hex.contents[].all_objects[].object.IcyBody.orbit.eccentricity - - - - - - - 6:88082495 11:3d646f2c - 283:117fe219 - -
+hex.contents[].all_objects[].object.IcyBody.orbit.id - - - - - - - 6:d7908dc7 11:0064e432 - 283:28820106 - -
+hex.contents[].all_objects[].object.IcyBody.orbit.inclination - - - - - - - 6:4522e417 11:37d0b7a9 - 283:7fb2e237 - -
+hex.contents[].all_objects[].object.IcyBody.orbit.max_separation - - - - - - - 6:d29f6797 11:98b5d056 - 283:c3e4eb29 - -
+hex.contents[].all_objects[].object.IcyBody.orbit.min_separation - - - - - - - 6:54433bc9 11:b23e4853 - 283:59d9b74c - -
+hex.contents[].all_objects[].object.IcyBody.orbit.orbital_period - - - - - - - 6:9174176c 11:4b8c3cca - 283:e7e4cfc8 - -
+hex.contents[].all_objects[].object.IcyBody.orbit.primary_body_id - - - - - - - 6:c43b144d 11:2c9422de - 283:35d3e7bb - -
+hex.contents[].all_objects[].object.IcyBody.orbit.rotation - - - - - - - 6:b99a1ae6 11:422a0ab3 - 283:819c99d3 - -
+hex.contents[].all_objects[].object.IcyBody.orbit.zone - - - - - - - 6:4f258678 11:c95a29ef - 283:c7caf9f3 - -
+hex.contents[].all_objects[].object.IcyBody.orbital_point_id - - - - - - - 6:d7908dc7 11:0064e432 - 283:28820106 - -
+hex.contents[].all_objects[].object.IcyBody.radius - - - - - - - 6:a6489173 11:d5d0d176 - 283:c650eb3e - -
+hex.contents[].all_objects[].object.IcyBody.size - - - - - - - 6:db4bfda1 11:6196b6cb - 283:e4fdc1c9 - -
+hex.contents[].all_objects[].object.IcyBody.stub - - - - - - - 6:45d4db4e 11:285c9a9b - 283:676d4b6c - -
+hex.contents[].all_objects[].object.IcyBody.tidal_heating - - - - - - - 6:500bb09d 11:97084fc8 - 283:2f212a57 - -
+hex.contents[].all_objects[].object.IcyDisk.details - - - - - - - - 2:a9c58b51 - 29:93d30f2d - -
+hex.contents[].all_objects[].object.IcyDisk.details.Belt.composition 7:98ab50be - - - - - 1:6f587c9c 29:cc0f159b 32:56b3e5cc - 1137:65b367b4 - -
+hex.contents[].all_objects[].object.IcyDisk.details.Ring.composition - - - - - 1:8e656ab5 - 4:f4d1e6f5 10:74643596 - 239:c421b284 - -
+hex.contents[].all_objects[].object.IcyDisk.details.Ring.level - - - - - 1:7ccaf392 - 4:0baafd15 10:b40dc3c1 - 239:3c641adf - -
+hex.contents[].all_objects[].object.IcyDisk.name 7:565e3050 - - - - 1:c566e37d 1:f9d05c84 33:279b363e 44:c151bc1c - 1405:08822eba - -
+hex.contents[].all_objects[].object.IcyDisk.orbit 7:08a42d42 - - - - 1:e9bfbb67 1:bea51a65 33:a8bf753c 44:dae0330f - 1405:30c0a437 - -
+hex.contents[].all_objects[].object.IcyDisk.orbital_point_id 7:618f1d37 - - - - 1:d34459e9 1:8863f9d6 33:39eed32f 44:07ee7c93 - 1405:8e36f1ea - -
+hex.contents[].all_objects[].object.IcyDisk.stub 7:a4816646 - - - - 1:71c2c2ac 1:1a6ddd4c 33:80fe3e6d 44:fa7f5e71 - 1405:c78db6cb - -
+hex.contents[].all_objects[].object.Star.age 4:99940126 3:88aa7855 4:e3945a2d 1:646d8df4 - 4:e86209af 1:44cd39bc 146:b524d03e 585:9f4ec1d9 2:6c867893 4750:17c9831e 5:c0bb9b67 2:b239d601
+hex.contents[].all_objects[].object.Star.luminosity 4:8e9fccda 3:d14d73b9 4:51b3336b 1:5f9f3a72 - 4:b369211d 1:b0462001 146:29dadd85 585:896fdd57 2:74097731 4750:c003b6d9 5:cc184354 2:8a41f933
+hex.contents[].all_objects[].object.Star.luminosity_class 4:a297d360 3:c863ada9 4:dc8ead87 1:bc97a978 - 4:8c3959b1 1:bc97a978 146:14fdb06e 585:6066166a 2:b4d07694 4750:c4b57e80 5:d58c9ba6 2:b4dbfe97
+hex.contents[].all_objects[].object.Star.mass 4:ca48da67 3:d98bfc2a 4:e810b2d6 1:509e5a68 - 4:bd0f9492 1:16a98eac 146:a21303e7 585:55f6be3d 2:27ace1ad 4750:c66a332c 5:9e4d211f 2:4622fdbf
+hex.contents[].all_objects[].object.Star.name 4:527f50a1 3:8f136953 4:b0aceb8a 1:6f8305d8 - 4:dbde2e8a 1:c5e76c2a 146:7b5eb772 585:37afd013 2:728af6af 4750:76a13f07 5:69b247fe 2:8624a2f8
+hex.contents[].all_objects[].object.Star.orbit 4:fc63180d - - 1:56157941 - - 1:56157941 27:8130ea91 137:40e02e1d - 1087:4e5a1539 1:56157941 -
+hex.contents[].all_objects[].object.Star.orbit.average_distance - 3:2ea3b41b 4:806f2d2d - - 4:e5552429 - 119:de02517e 448:404c9098 2:390a593f 3663:d8284eb0 4:d30cf076 2:0848b202
+hex.contents[].all_objects[].object.Star.orbit.average_distance_from_system_center - 3:0816b57d 4:806f2d2d - - 4:81e60871 - 119:71239c64 448:57cf99b1 2:390a593f 3663:e273bdce 4:d30cf076 2:0848b202
+hex.contents[].all_objects[].object.Star.orbit.axial_tilt - 3:d0cc095e 4:5a5b9d36 - - 4:884faac9 - 119:721f0c7a 448:6e467b51 2:965a1582 3663:6c4af1b0 4:96f4e891 2:965a1582
+hex.contents[].all_objects[].object.Star.orbit.day_length - 3:c7927066 4:311e239b - - 4:c6aad591 - 119:aa8c6d8f 448:422a2d72 2:ccac56e8 3663:61c09b50 4:4513364b 2:ccac56e8
+hex.contents[].all_objects[].object.Star.orbit.eccentricity - 3:5142de9f 4:65e1db25 - - 4:7f067322 - 119:7d4b8420 448:dcbb37d7 2:ac9b2c0a 3663:257a77fd 4:31ee2f4e 2:6db31967
+hex.contents[].all_objects[].object.Star.orbit.id - 3:32ad0bc6 4:e025cd4f - - 4:9f022cf8 - 119:076c2936 448:051f474d 2:4e17dfbd 3663:6be4b7d2 4:393447ea 2:4e17dfbd
+hex.contents[].all_objects[].object.Star.orbit.inclination - 3:d0cc095e 4:5a5b9d36 - - 4:884faac9 - 119:721f0c7a 448:6e467b51 2:965a1582 3663:6c4af1b0 4:96f4e891 2:965a1582
+hex.contents[].all_objects[].object.Star.orbit.max_separation - 3:3a06b864 4:2b11440d - - 4:f1ce3100 - 119:f207db0e 448:301e8a0e 2:091e2339 3663:4233600a 4:2c5009ee 2:1ba4b710
+hex.contents[].all_objects[].object.Star.orbit.min_separation - 3:aeea6fb2 4:a02c671b - - 4:1fe93b32 - 119:932fd7c7 448:120aff8c 2:20dfa7f5 3663:1b0a4dfe 4:37bb2b3d 2:a570d446
+hex.contents[].all_objects[].object.Star.orbit.orbital_period - 3:d0cc095e 4:5a5b9d36 - - 4:884faac9 - 119:721f0c7a 448:6e467b51 2:965a1582 3663:6c4af1b0 4:96f4e891 2:965a1582
+hex.contents[].all_objects[].object.Star.orbit.primary_body_id - 3:749ccc4a 4:15e78b72 - - 4:3ac453de - 119:387f3cee 448:0e8614af 2:2efa1b78 3663:ce583530 4:2a55274f 2:2efa1b78
+hex.contents[].all_objects[].object.Star.orbit.rotation - 3:d0cc095e 4:5a5b9d36 - - 4:884faac9 - 119:721f0c7a 448:6e467b51 2:965a1582 3663:6c4af1b0 4:96f4e891 2:965a1582
+hex.contents[].all_objects[].object.Star.orbit.zone - 3:d214ef38 4:afa9ce1a - - 4:59e59ed1 - 119:3014a17a 448:ffb7b181 2:b57426d2 3663:b7f3af44 4:dd838384 2:b57426d2
+hex.contents[].all_objects[].object.Star.orbital_point_id 4:3a6e6ec3 3:32ad0bc6 4:e025cd4f 1:89e5430e - 4:9f022cf8 1:89e5430e 146:858229b6 585:68da7ec0 2:4e17dfbd 4750:a2477609 5:f300c9e7 2:4e17dfbd
+hex.contents[].all_objects[].object.Star.population 4:e94f4fdc 3:8b43f668 4:ed236d47 1:01be4658 - 4:6b63c1d3 1:235297b9 146:883befc9 585:92e84bbe 2:d29d67f0 4750:67011748 5:7d3bb616 2:05dd756a
+hex.contents[].all_objects[].object.Star.radius 4:1f1a43e6 3:5e3a78ab 4:bf4dfdf7 1:f01bb7f3 - 4:8695ce90 1:01ff4d0b 146:2e810da8 585:acaac7c2 2:aa77c86b 4750:0b0192ad 5:45e28b54 2:5c8cb783
+hex.contents[].all_objects[].object.Star.special_traits 4:d1822926 1:1516ef68 2:7ea3497b 1:461e45c0 - 2:d358605b - 38:ace5cfe6 98:f25ce428 - 1509:3d91692f 1:8e8cf4c9 -
+hex.contents[].all_objects[].object.Star.special_traits[] - 1:276f3457 1:95100b32 - - - - 33:0741c60d 305:a1b8e693 1:be929333 629:9ac7f856 1:2df7adb1 -
+hex.contents[].all_objects[].object.Star.special_traits[].UnusualElementPresence[] - 12:164a83d6 8:9db158f9 - - 6:c938fbe7 8:b51afcc9 346:845728a3 1186:aa4ebc7a 2:a75bc981 11848:479be9f4 12:5b621a7c 8:9c46ec76
+hex.contents[].all_objects[].object.Star.spectral_type 1:164d6caf 1:8898d598 - - - - - - 108:afce4754 - 3129:dec0f9ff - -
+hex.contents[].all_objects[].object.Star.spectral_type.A - - - - - - - - 1:cfcd7289 - - - 1:89e54043
+hex.contents[].all_objects[].object.Star.spectral_type.F - - - - - - - 1:ffa2ad66 2:c2ecab6b - - - -
+hex.contents[].all_objects[].object.Star.spectral_type.G - - 1:5941cb02 - - - - 5:c924e691 13:a84e0ba1 - - - -
+hex.contents[].all_objects[].object.Star.spectral_type.K - - - - - 2:4a40ef1b - 47:dfb56e6b 107:32931da5 1:89e54e8f - 2:d24d605c -
+hex.contents[].all_objects[].object.Star.spectral_type.L 3:fa54c528 1:66b57a07 1:c6aaba93 - - - - 8:2d7450ef 70:75d3082c - 552:de8cce1d 1:3cf321f4 1:4cd379b9
+hex.contents[].all_objects[].object.Star.spectral_type.M - 1:83e537e0 2:93fab1da 1:89e543e5 - 2:7718bee7 1:89e57eb9 85:b350c04f 284:81432a6b 1:4cd3675f 1069:bc73fa04 2:86bb521f -
+hex.contents[].all_objects[].object.Star.temperature 4:65808fba 3:c5903f8d 4:d866755f 1:a1bef033 - 4:73d14af3 1:95981d5f 146:19a9aaea 585:e1713e31 2:b637527d 4750:eff99a4f 5:7a00aa33 2:3b707bd8
+hex.contents[].all_objects[].object.Star.zones[].end 21:0b289578 18:1b926e84 28:cbd3ce21 6:78b973c1 - 28:234ad5b3 6:b34dbe7c 994:8558323a 3646:8d87a871 14:64f31cbb 22954:2c28066c 34:7e1529d9 14:86a636ad
+hex.contents[].all_objects[].object.Star.zones[].start 21:2858f192 18:89dd34d1 28:f4c30ef7 6:1ccf893c - 28:4a9d9b7d 6:7be9cd14 994:697549b2 3646:88a52d30 14:21450f00 22954:275044af 34:39a669d5 14:8e511d28
+hex.contents[].all_objects[].object.Star.zones[].zone_type 21:075e6491 18:bdcdd625 28:d6832a97 6:98d4f606 - 28:ac5fe1c0 6:98d4f606 994:500c2fd9 3646:0c1c6ddd 14:340a3e5d 22954:b66fa3ec 34:784e0013 14:340a3e5d
+hex.contents[].all_objects[].object.TelluricBody.blackbody_temperature 12:98bce37b 5:fef03548 - 2:ab31a81f - 19:8df1dfd2 - 411:d364c568 336:e684184d - 10003:9bc9b914 - -
+hex.contents[].all_objects[].object.TelluricBody.density 12:df4bc273 5:f98efe8f - 2:25286e5d - 19:850436f5 - 411:5e316991 336:a7d0ec1c - 10003:f2dc008f - -
+hex.contents[].all_objects[].object.TelluricBody.details.Telluric.atmospheric_composition 12:3decddde 3:246235f5 - 2:3520cae6 - 11:f9f4f958 - 245:0505166b 240:9cb2eba1 - 9424:8ace9399 - -
+hex.contents[].all_objects[].object.TelluricBody.details.Telluric.atmospheric_composition[][] - 14:92f4e400 - - - 52:96056068 - 1316:c9a3e9a0 540:8517e730 - 1970:8d97af31 - -
+hex.contents[].all_objects[].object.TelluricBody.details.Telluric.atmospheric_pressure 12:ff684656 5:dd8bc36c - 2:38024a7c - 19:c7bfeb0d - 411:5a1da0c5 336:c8a26a43 - 10003:eb819693 - -
+hex.contents[].all_objects[].object.TelluricBody.details.Telluric.body_type 12:6f19fae5 5:26ab888f - 2:ad68b8f8 - 19:afe267b7 - 411:d7c4d3dd 336:f861266c - 10003:5e7d0c57 - -
+hex.contents[].all_objects[].object.TelluricBody.details.Telluric.climate 12:8444fd57 5:e46b0ccf - 2:7231ffd4 - 19:e2979762 - 411:9dc44632 336:c981a43d - 10003:4e4eb85a - -
+hex.contents[].all_objects[].object.TelluricBody.details.Telluric.core_heat 12:eca5c4ec 5:3236cc51 - 2:732b4790 - 19:629d4374 - 411:3ec2cfa7 336:919a3b22 - 10003:78524b29 - -
+hex.contents[].all_objects[].object.TelluricBody.details.Telluric.humidity 12:f6fc92e0 5:4e01510f - 2:d493faad - 19:d4184ef4 - 411:0043f07a 336:b0390e0a - 10003:13c4cd68 - -
+hex.contents[].all_objects[].object.TelluricBody.details.Telluric.hydrosphere 12:d9226859 5:a9341026 - 2:38024a7c - 19:d66ba0ce - 411:b3f199e1 336:1f73602e - 10003:825647ab - -
+hex.contents[].all_objects[].object.TelluricBody.details.Telluric.ice_over_land 12:afde2da8 5:af8292fe - 2:b70a227c - 19:8d196ac6 - 411:15ad9bc9 336:4ab281cf - 10003:2be83cd6 - -
+hex.contents[].all_objects[].object.TelluricBody.details.Telluric.ice_over_water 12:d9226859 5:a9341026 - 2:38024a7c - 19:0768540c - 411:97721da3 336:9327cc2b - 10003:411c9332 - -
+hex.contents[].all_objects[].object.TelluricBody.details.Telluric.land_area_percentage 12:735afacf 5:df8ba9fd - 2:676aeaaa - 19:bf2444c3 - 411:b3718ef4 336:fc4f19b2 - 10003:b7bc07bc - -
+hex.contents[].all_objects[].object.TelluricBody.details.Telluric.magnetic_field 12:182f0df0 5:ea1dc59c - 2:a37557f7 - 19:0524d593 - 411:cfc88328 336:6520bb84 - 10003:63de25b9 - -
+hex.contents[].all_objects[].object.TelluricBody.details.Telluric.special_traits[] 1:45f94e95 2:44bd0981 - - - 4:fc49dd42 - 72:9a8d084f 52:183d9007 - 1322:7c5abc40 - -
+hex.contents[].all_objects[].object.TelluricBody.details.Telluric.special_traits[].Lakes - - - - - 1:47e9dd7b - 38:c423a2ee 13:9e46da57 - 50:ca912e5c - -
+hex.contents[].all_objects[].object.TelluricBody.details.Telluric.special_traits[].Oceans - - - - - 3:538fa222 - 67:6f4e8808 9:9f9c6082 - 28:755518b8 - -
+hex.contents[].all_objects[].object.TelluricBody.details.Telluric.special_traits[].SpecificGeologicActivity 4:4be6f3a8 - - - - 2:0a57b02c - 34:5a9b1286 30:aa881bad - 856:f3511c7c - -
+hex.contents[].all_objects[].object.TelluricBody.details.Telluric.special_traits[].SpecificTerrainRelief - 1:75ce0452 - - - - - 39:f91b94e0 27:954b26d2 - 756:74314089 - -
+hex.contents[].all_objects[].object.TelluricBody.details.Telluric.special_traits[].SubSurfaceOceans - 2:70505513 - - - 3:5645d000 - 16:de71d38e 33:1606d9e7 - 309:410fda08 - -
+hex.contents[].all_objects[].object.TelluricBody.details.Telluric.special_traits[].TideLocked 6:46c2d9f3 1:9d32a00d - 1:2e56bf0e - 13:fa797f5e - 250:ba95c12d 230:dc56387f - 7791:291921c7 - -
+hex.contents[].all_objects[].object.TelluricBody.details.Telluric.special_traits[].UnusualAxialTilt 1:8508a077 1:93794eae - 1:47b83e77 - - - 48:7edc112a 41:793bafb6 - 1118:3ac57dde - -
+hex.contents[].all_objects[].object.TelluricBody.details.Telluric.special_traits[].UnusualCore 1:d7c7d0d8 1:d578050c - 1:e961221b - 2:acc3c192 - 37:0954fff8 27:6a65a597 - 846:bdaa672b - -
+hex.contents[].all_objects[].object.TelluricBody.details.Telluric.special_traits[].UnusualElementPresence[] - 26:5137128b - - - 22:40cfffe3 - 730:ef7e4c03 490:6ee3646d - 22044:4576b810 - -
+hex.contents[].all_objects[].object.TelluricBody.details.Telluric.special_traits[].UnusualMagneticField 4:44dd7a80 1:da655d65 - - - 2:d74a1f79 - 40:55fef1c3 29:3e0c9ce7 - 828:fd2df0e7 - -
+hex.contents[].all_objects[].object.TelluricBody.details.Telluric.special_traits[].UnusualRotation 1:e7c588e8 - - - - - - 112:b44755cd 71:358d4125 - 2301:82aee583 - -
+hex.contents[].all_objects[].object.TelluricBody.details.Telluric.special_traits[].UnusualVolatileDensity - 1:06973cf9 - - - 1:9251056b - 36:654b08b7 28:1aabad3c - 705:b2a8ff84 - -
+hex.contents[].all_objects[].object.TelluricBody.details.Telluric.tectonic_activity 12:8d1ecd4b 5:8aed1230 - 2:38024a7c - 19:c2fa38d9 - 411:0416f612 336:a95ee4b0 - 10003:570fd8df - -
+hex.contents[].all_objects[].object.TelluricBody.details.Telluric.temperature_category 12:b6af2618 5:6aed95f1 - 2:ccca5db7 - 19:80555139 - 411:5fab7b54 336:10f78bc0 - 10003:4498b181 - -
+hex.contents[].all_objects[].object.TelluricBody.details.Telluric.volcanism 12:0e5d743f 5:78ccafca - 2:38024a7c - 19:7c81a44b - 411:25e3a2f7 336:b512c778 - 10003:ffaa765a - -
+hex.contents[].all_objects[].object.TelluricBody.details.Telluric.world_type 12:b7b2a6c7 5:06ab97d1 - 2:deedc551 - 19:58a9433a - 411:8fa0a5b2 336:f1a3f3bb - 10003:9d324022 - -
+hex.contents[].all_objects[].object.TelluricBody.gravity 12:61426c32 5:0368a25c - 2:9c8e6688 - 19:8a478b28 - 411:f9945303 336:a344ab79 - 10003:6fe1b355 - -
+hex.contents[].all_objects[].object.TelluricBody.mass 12:7e2b3c30 5:a461592d - 2:aaf3d739 - 19:440dfb6e - 411:fc9e4424 336:e955032f - 10003:3d6b463f - -
+hex.contents[].all_objects[].object.TelluricBody.name 12:3963c18d 5:f5bbfeb0 - 2:0a494fe3 - 19:97c5ef78 - 411:93855316 336:3ab8ff86 - 10003:a4d68901 - -
+hex.contents[].all_objects[].object.TelluricBody.orbit.average_distance 12:34b0056b 5:045c96e7 - 2:b4dec3d5 - 19:2de8d460 - 411:414f6331 336:5a587636 - 10003:d5ea9319 - -
+hex.contents[].all_objects[].object.TelluricBody.orbit.average_distance_from_system_center 12:0f63ba79 5:d1d0bdfa - 2:d527bded - 19:06c06011 - 411:afe336eb 336:44f1936b - 10003:6436fe66 - -
+hex.contents[].all_objects[].object.TelluricBody.orbit.axial_tilt 12:958b471e 5:3ffa68b8 - 2:c0568264 - 19:30487637 - 411:71a4cda4 336:56ca4be9 - 10003:8b783f9f - -
+hex.contents[].all_objects[].object.TelluricBody.orbit.day_length 12:856c58fd 5:9d4575e5 - 2:3278b792 - 19:2293e190 - 411:7ae79aab 336:486964e8 - 10003:a57d254e - -
+hex.contents[].all_objects[].object.TelluricBody.orbit.eccentricity 12:0c1b46dd 5:43483df5 - 2:141af809 - 19:79211247 - 411:8a972390 336:975de75e - 10003:68afe1b5 - -
+hex.contents[].all_objects[].object.TelluricBody.orbit.id 12:16d2d03b 5:2139810d - 2:27a5f369 - 19:ee9230b8 - 411:29e1a290 336:df516cc0 - 10003:445532d9 - -
+hex.contents[].all_objects[].object.TelluricBody.orbit.inclination 12:dde5adcf 5:6537595d - 2:29e0809e - 19:20c629a3 - 411:ddd89662 336:aa5ff0b7 - 10003:c69d0efc - -
+hex.contents[].all_objects[].object.TelluricBody.orbit.max_separation 12:17ac85da 5:ec9a8f43 - 2:b645f2c0 - 19:29e3bb86 - 411:a84921b2 336:1378f09d - 10003:b5e9e795 - -
+hex.contents[].all_objects[].object.TelluricBody.orbit.min_separation 12:cc10f6be 5:fa588af7 - 2:d9ecf98e - 19:ebe8fd4b - 411:2553bc17 336:301e9242 - 10003:fd936ecb - -
+hex.contents[].all_objects[].object.TelluricBody.orbit.orbital_period 12:9aeedfee 5:2d118e40 - 2:c6104155 - 19:35ddf602 - 411:bb71e242 336:2ae3d956 - 10003:d1270473 - -
+hex.contents[].all_objects[].object.TelluricBody.orbit.primary_body_id 12:baa67e87 5:0d1b4701 - 2:71c15e26 - 19:12d4b408 - 411:f0e2362d 336:457dbcb4 - 10003:09e7721a - -
+hex.contents[].all_objects[].object.TelluricBody.orbit.rotation 12:30095cb6 5:44555cc7 - 2:548f287c - 19:cbdcde9c - 411:3ad6a248 336:80264163 - 10003:a171259d - -
+hex.contents[].all_objects[].object.TelluricBody.orbit.zone 12:768ca3ea 5:2595db7c - 2:072e9e78 - 19:fe6ce539 - 411:ea5f3ab8 336:7dd179df - 10003:d84a4f7f - -
+hex.contents[].all_objects[].object.TelluricBody.orbital_point_id 12:16d2d03b 5:2139810d - 2:27a5f369 - 19:ee9230b8 - 411:29e1a290 336:df516cc0 - 10003:445532d9 - -
+hex.contents[].all_objects[].object.TelluricBody.radius 12:07426bfb 5:29e1684a - 2:c4e05e1a - 19:31aab4df - 411:4589c498 336:27c50a67 - 10003:b053deec - -
+hex.contents[].all_objects[].object.TelluricBody.size 12:d1254ce6 5:1f982649 - 2:111d69b3 - 19:1244793a - 411:a03492ee 336:61f947a4 - 10003:860835a2 - -
+hex.contents[].all_objects[].object.TelluricBody.stub 12:987757b0 5:3dc84138 - 2:f14bdde4 - 19:52e3cdbb - 411:a4a9ad7a 336:2cf2a02b - 10003:4b01fdaa - -
+hex.contents[].all_objects[].object.TelluricBody.tidal_heating 12:6aad1435 5:27ee5bea - 2:71c15e26 - 19:1e94c35c - 411:f382664e 336:cf70d359 - 10003:3197f418 - -
+hex.contents[].all_objects[].object.TelluricDisk.details.Belt.composition 2:b1f9b1d8 1:d4f93257 - - - 3:bb98174f - 88:a869c1c0 72:269a1a49 - 1228:7c8a5091 - -
+hex.contents[].all_objects[].object.TelluricDisk.details.Ring.composition 3:6f62c58e - - - - - 1:e18535a6 14:5f88fdef 16:ec96eb19 - 1109:5aa4ad04 - -
+hex.contents[].all_objects[].object.TelluricDisk.details.Ring.level 3:96a17d6f - - - - - 1:b432a9c0 14:bbb55cc4 16:031bc175 - 1109:9bec2c6e - -
+hex.contents[].all_objects[].object.TelluricDisk.name 5:b5c5d580 1:1e440719 - - - 3:8fe1dc13 1:8665da43 102:f40eacb5 88:34a6991d - 2337:4997b07f - -
+hex.contents[].all_objects[].object.TelluricDisk.orbit 3:4296acd4 - - - - - 1:722f7771 14:1cbab6e1 16:d4f4c3f7 - 1109:69426b8e - -
+hex.contents[].all_objects[].object.TelluricDisk.orbit.average_distance 2:83a4da1e 1:635e7d94 - - - 3:bd0efa9e - 88:9c94b1b2 72:485869d6 - 1228:c5badabe - -
+hex.contents[].all_objects[].object.TelluricDisk.orbit.average_distance_from_system_center 2:83a4da1e 1:0e1618cd - - - 3:90f2c3ae - 88:9e83bff6 72:5ba92621 - 1228:37a75971 - -
+hex.contents[].all_objects[].object.TelluricDisk.orbit.axial_tilt 2:888a0a3e 1:f3b2c3b5 - - - 3:a9848f5d - 88:8e3f6e6d 72:ce7ffef6 - 1228:07051443 - -
+hex.contents[].all_objects[].object.TelluricDisk.orbit.day_length 2:7c6d3dc1 1:98916703 - - - 3:928ba881 - 88:f3d2010c 72:7832d072 - 1228:d1b185e9 - -
+hex.contents[].all_objects[].object.TelluricDisk.orbit.eccentricity 2:888a0a3e 1:f3b2c3b5 - - - 3:a9848f5d - 88:8e3f6e6d 72:ce7ffef6 - 1228:07051443 - -
+hex.contents[].all_objects[].object.TelluricDisk.orbit.id 2:2012e442 1:65322c58 - - - 3:eac6623e - 88:8418ce6c 72:78fa32da - 1228:ba688fe3 - -
+hex.contents[].all_objects[].object.TelluricDisk.orbit.inclination 2:888a0a3e 1:f3b2c3b5 - - - 3:a9848f5d - 88:8e3f6e6d 72:ce7ffef6 - 1228:07051443 - -
+hex.contents[].all_objects[].object.TelluricDisk.orbit.max_separation 2:888a0a3e 1:f3b2c3b5 - - - 3:a9848f5d - 88:8e3f6e6d 72:ce7ffef6 - 1228:07051443 - -
+hex.contents[].all_objects[].object.TelluricDisk.orbit.min_separation 2:888a0a3e 1:f3b2c3b5 - - - 3:a9848f5d - 88:8e3f6e6d 72:ce7ffef6 - 1228:07051443 - -
+hex.contents[].all_objects[].object.TelluricDisk.orbit.orbital_period 2:888a0a3e 1:f3b2c3b5 - - - 3:a9848f5d - 88:8e3f6e6d 72:ce7ffef6 - 1228:07051443 - -
+hex.contents[].all_objects[].object.TelluricDisk.orbit.primary_body_id 2:9b406069 1:6532ebaf - - - 3:f8f8fbbf - 88:1f29137e 72:a92fc780 - 1228:c1562ae9 - -
+hex.contents[].all_objects[].object.TelluricDisk.orbit.rotation 2:888a0a3e 1:f3b2c3b5 - - - 3:a9848f5d - 88:8e3f6e6d 72:ce7ffef6 - 1228:07051443 - -
+hex.contents[].all_objects[].object.TelluricDisk.orbit.zone 2:f3e7b7e8 1:0b5c6567 - - - 3:c8e5ff23 - 88:387ba036 72:f7ffcf7b - 1228:a90943f1 - -
+hex.contents[].all_objects[].object.TelluricDisk.orbital_point_id 5:d253cfc9 1:65322c58 - - - 3:eac6623e 1:c7ae66ca 102:02fd18b5 88:6ca637cf - 2337:929fead4 - -
+hex.contents[].all_objects[].object.TelluricDisk.stub 5:95863750 1:b712696d - - - 3:78ea9c5f 1:1c1e9e8a 102:487e880e 88:642047a6 - 2337:5b23f866 - -
+hex.contents[].all_objects[].orbits 23:50b78aae 8:44d353a9 2:8d067275 3:6398389f - 25:6e6fded6 2:3520cae6 597:a6168e3d 792:ae51ff7d 2:c9392ba2 16458:9e2199fd 2:86b49260 1:8eb87d5e
+hex.contents[].all_objects[].orbits[].average_distance 46:9084e135 10:9cdf0b73 29:6f465621 9:bcd3ed15 - 39:337ef88b 8:4d74cbb6 1419:edeea7c5 4243:0f45073e 2:7faeeec3 32612:7cb0c84d 53:edcac4a1 10:a501570c
+hex.contents[].all_objects[].orbits[].average_distance_from_system_center 46:fbcf5d52 10:6a072fd6 29:90af45e1 9:0301c485 - 39:c9269aa8 8:29b3a2f5 1419:d6dcddcd 4243:c47f1af1 2:7faeeec3 32612:d1c2bdc8 53:70f66ddb 10:093f5757
+hex.contents[].all_objects[].orbits[].axial_tilt 46:a3585094 10:dace3c01 29:d4ca517d 9:ccededfd - 39:fd71e5fa 8:dd69eaa3 1419:2e888fab 4243:e92c361c 2:9dafc28f 32612:e64b2be2 53:a1f9e2c8 10:542c767f
+hex.contents[].all_objects[].orbits[].day_length 46:a988bcb5 10:47cc614d 29:b003c783 9:3c294bed - 39:e9484908 8:e50040fd 1419:0737e31e 4243:0d4d2b09 2:2fdc605c 32612:36c2e0d5 53:ae191b29 10:4d7cb249
+hex.contents[].all_objects[].orbits[].eccentricity 46:94b3e8cd 10:41832b2b 29:0c16d6b6 9:12bfe259 - 39:af7e9b64 8:d7ab2c24 1419:fef6cef3 4243:e70d79aa 2:00739340 32612:a706724f 53:68c0d37f 10:c575db2b
+hex.contents[].all_objects[].orbits[].id 46:eebce161 10:d4697e7c 29:e18513fd 9:1659af00 - 39:14007eb3 8:58b2ffd0 1419:0b54acd1 4243:24cb2102 2:1c52bbd6 32612:4d53a55e 53:e10219f1 10:da4f2ed1
+hex.contents[].all_objects[].orbits[].inclination 46:0e116f6d 10:dace3c01 29:d4ca517d 9:2b870055 - 39:1cab2839 8:09d39d35 1419:128cdc3f 4243:7a7149d6 2:9dafc28f 32612:4dcd0805 53:a1f9e2c8 10:542c767f
+hex.contents[].all_objects[].orbits[].max_separation 46:76fc5331 10:6f330348 29:02313500 9:3037080e - 39:b072fd1b 8:7a02b7ea 1419:bac56c59 4243:2bbb02e9 2:5dd2cca8 32612:d95193b0 53:1b96bbfe 10:48377bdc
+hex.contents[].all_objects[].orbits[].min_separation 46:eb19c051 10:7c817a06 29:a99775bf 9:3037080e - 39:31f2266b 8:0d5c17ec 1419:39c65f8b 4243:64646505 2:d2d1a81d 32612:9445703f 53:6734240a 10:07ebfef8
+hex.contents[].all_objects[].orbits[].orbital_period 46:23896bcd 10:dace3c01 29:d4ca517d 9:8f5063f4 - 39:af0aa91f 8:a813988f 1419:50bacb81 4243:202cc642 2:9dafc28f 32612:43a0c89a 53:a1f9e2c8 10:542c767f
+hex.contents[].all_objects[].orbits[].primary_body_id 46:d9ebc5e7 10:0cb3beda 29:f12e02ed 9:7e6d84d0 - 39:2fa40758 8:b855f693 1419:ff0cccf4 4243:fc4df272 2:f766ac3d 32612:bfe3fcbf 53:410699e7 10:9580f62e
+hex.contents[].all_objects[].orbits[].rotation 46:40500181 10:dace3c01 29:d4ca517d 9:8f5063f4 - 39:8c7cbda8 8:a813988f 1419:4648c243 4243:9b46b534 2:9dafc28f 32612:91edbf75 53:a1f9e2c8 10:542c767f
+hex.contents[].all_objects[].orbits[].zone 46:b6954973 10:9c454ba4 29:3bb517cf 9:adf37a4b - 39:c2b6c139 8:590585a4 1419:5cf88a62 4243:951ac3a4 2:7015e05d 32612:54263885 53:45168e68 10:d0553eae
+hex.contents[].all_objects[].own_orbit 4:fc63180d 1:57c16447 2:5f121f07 1:56157941 - 1:b735c0ac 1:56157941 76:c0ddea93 297:c08a332b 1:722f7771 2462:b13cafec 3:5ffea84e 1:722f7771
+hex.contents[].all_objects[].own_orbit.average_distance 27:c35945f9 10:d453db25 4:806f2d2d 3:16e1b3b7 - 30:47e2a629 3:5bb5c249 712:01860669 1074:d84107f5 2:390a593f 19879:b986c1ef 4:d30cf076 2:0848b202
+hex.contents[].all_objects[].own_orbit.average_distance_from_system_center 27:bcebca33 10:349cb4c6 4:806f2d2d 3:5a487538 - 30:7cfbd930 3:e07e3849 712:611f6a31 1074:58487af9 2:390a593f 19879:4ba2ed12 4:d30cf076 2:0848b202
+hex.contents[].all_objects[].own_orbit.axial_tilt 27:60e3f293 10:60583988 4:5a5b9d36 3:4d03fd95 - 30:96600879 3:e5cf644b 712:3ab80513 1074:44b505a5 2:965a1582 19879:483ea110 4:96f4e891 2:965a1582
+hex.contents[].all_objects[].own_orbit.day_length 27:b21febc1 10:297fe508 4:311e239b 3:f0d9ff2e - 30:dddaf6cc 3:271aba2b 712:ba956d54 1074:e3cf930b 2:ccac56e8 19879:bbc7fa64 4:4513364b 2:ccac56e8
+hex.contents[].all_objects[].own_orbit.eccentricity 27:fa672523 10:7853092b 4:65e1db25 3:fe9bba22 - 30:68e7aae7 3:5f87a5e2 712:68535ea0 1074:1d79c6d5 2:ac9b2c0a 19879:fc41290d 4:31ee2f4e 2:6db31967
+hex.contents[].all_objects[].own_orbit.id 27:e2af4c7a 10:23b7ab5f 4:e025cd4f 3:d178057c - 30:a081dadb 3:0c28f33a 712:1827f7d2 1074:ad21ae07 2:4e17dfbd 19879:98572d3b 4:393447ea 2:4e17dfbd
+hex.contents[].all_objects[].own_orbit.inclination 27:d6d358b5 10:1799cc29 4:5a5b9d36 3:a1915d66 - 30:3d65ddde 3:077840d9 712:e94b5a3f 1074:340a030f 2:965a1582 19879:1ab4873a 4:96f4e891 2:965a1582
+hex.contents[].all_objects[].own_orbit.max_separation 27:64a084cc 10:37628cc6 4:2b11440d 3:59d4fddf - 30:8a8bc5b9 3:87346364 712:9f446c9d 1074:bd7b6363 2:091e2339 19879:393143fd 4:2c5009ee 2:1ba4b710
+hex.contents[].all_objects[].own_orbit.min_separation 27:3c32764a 10:9e98c738 4:a02c671b 3:8479d2b4 - 30:f796b97e 3:4d695acc 712:ab65e059 1074:a515b244 2:20dfa7f5 19879:94f949f2 4:37bb2b3d 2:a570d446
+hex.contents[].all_objects[].own_orbit.orbital_period 27:97968b36 10:482da0f4 4:5a5b9d36 3:05fe93c6 - 30:fb04800a 3:e9005c5d 712:3ab73277 1074:53ad74a3 2:965a1582 19879:5d017640 4:96f4e891 2:965a1582
+hex.contents[].all_objects[].own_orbit.primary_body_id 27:2d070710 10:6e1d2153 4:15e78b72 3:25102ab5 - 30:edc87580 3:74fb818c 712:92c75633 1074:d62caa04 2:2efa1b78 19879:9a9952a4 4:2a55274f 2:2efa1b78
+hex.contents[].all_objects[].own_orbit.rotation 27:f27c6e72 10:097b3454 4:5a5b9d36 3:34a5f33a - 30:fcd0e253 3:e9005c5d 712:391f6412 1074:269f546a 2:965a1582 19879:e10d6d71 4:96f4e891 2:965a1582
+hex.contents[].all_objects[].own_orbit.zone 27:b8effe39 10:220f5086 4:afa9ce1a 3:9193557e - 30:015bbf69 3:e1025ffd 712:a32c2475 1074:330ee3c8 2:b57426d2 19879:a02db355 4:dd838384 2:b57426d2
+hex.contents[].center_id 4:ddaf2ec2 1:62864804 2:8ab37744 1:37602bba - 1:3760261c 1:37602bba 76:0d3763b0 297:dcef2879 1:37602cc0 2462:a4bcfc07 3:b5dc99f0 1:37602cc0
+hex.contents[].main_star_id 4:ddaf2ec2 1:628647d8 2:68541ac4 1:37602bba - 1:37602bba 1:37602bba 76:132421fb 297:20667b24 1:37602bba 2462:0b02f79d 3:3c07b69f 1:37602bba
+hex.contents[].name 4:2e2c2e6c 1:c0fd5ea0 2:169882a1 1:cba6a5f0 - 1:a3da817f 1:059703ce 76:f9e3093f 297:3fa67152 1:1c6aa054 2462:dcf6d1a9 3:7432d131 1:5f161993
+hex.contents[].special_traits 4:e023ab43 1:1e11ba5e 2:fcaee447 1:544f0aa1 - 1:544f0aa1 1:544f0aa1 76:9ab63078 297:4e8a92c6 1:544f0aa1 2462:009b29f5 3:d4d39abd 1:544f0aa1
+hex.index.x 7:41bebdec 1:e76a12b7 5:fee374a4 1:36460912 2:3ecc4438 1:de00c003 1:d8d411ae 400:f1cf3bc0 2000:049b48a8 1:3e55724a 1:0b87544d 4:57c935a4 2:83166f86
+hex.index.y 7:67aacfaf 1:e76a12b7 5:02a6580b 1:36460912 2:3ecc4438 1:de00c003 1:d8d411ae 400:3b22c1f8 2000:aeddaa10 1:3e55724a 1:0b87544d 4:c748e1da 2:329a5bcf
+hex.index.z 7:387fde4b 1:e76a12b7 5:47060f63 1:1dee8fb3 2:55faefe4 1:1de3f0d2 1:d8d411ae 400:9a830ebe 2000:ee2a629c 1:4bb862f6 1:0b85186c 4:656a8c77 2:55faefe4
+hex.neighborhood.age 1:3eb008f1 - 2:c87696a4 1:3eb008f1 1:3eb008f1 1:3eb008f1 - 23:d0c0e66e 179:e8d96dd5 - - 1:5662531e -
+hex.neighborhood.age.Ancient 3:463d335b - 1:654a1637 - - - 1:6d5c6898 258:a009d888 1178:ee945bcb 1:61236d04 1:42f1c10b 1:83541344 -
+hex.neighborhood.age.Old 3:d0ee67ed 1:a9f454c6 2:23a79c9b - 1:d423bdbd - - 119:ab70fa75 643:1ef7784a - - 2:6bf4037d 1:77e3ea82
+hex.neighborhood.age.Young - - - - - - - - - - - - 1:6286448b
+neighborhood.density.Cluster[] - 3:049c2c04 - - 3:0d1deaaa - 3:6be6c7c6 15:138c747e 33:f2e3fe2c - - - -
+neighborhood.density.Group[] 2:7b658808 - - 2:531a8971 - 2:7baee92d - 68:be65476e 168:05d17b89 2:09e62949 2:09e4fcbf 2:09e25896 -
+neighborhood.density.Void[] - - 2:55c83b00 - - - - 2:7b65fe21 10:5b94a386 - - - 2:55c815ed
+neighborhood.universe.age 1:5eac4cc2 1:0f320362 1:aa0c1eb2 1:41eca3ef 1:3434f086 1:ae4589ff 1:e6ea8bf5 40:8ad97112 100:413718d4 1:ca918fb8 1:5850843b 1:02a85507 1:ae9c4b74
+neighborhood.universe.era 1:1964f443 1:4a464e13 1:4a464e13 1:2caac7de 1:1964f443 1:4a464e13 1:1964f443 40:4e164d51 100:43cdf03a 1:4a464e13 1:1964f443 1:4a464e13 1:4a464e13
+system - - - - - - - - - 1:3d50a781 - - -
+universe.age 1:5eac4cc2 1:0f320362 1:aa0c1eb2 1:41eca3ef 1:3434f086 1:ae4589ff 1:e6ea8bf5 40:8ad97112 100:413718d4 1:ca918fb8 1:5850843b 1:02a85507 1:ae9c4b74
+universe.era 1:1964f443 1:4a464e13 1:4a464e13 1:2caac7de 1:1964f443 1:4a464e13 1:1964f443 40:4e164d51 100:43cdf03a 1:4a464e13 1:1964f443 1:4a464e13 1:4a464e13

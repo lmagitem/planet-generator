@@ -1,9 +1,13 @@
 use super::types::{GalacticRegionMap, RegionGrid};
 use crate::diagnostics::types::{Diagnostics, GenerationWarning};
-use crate::galaxy::constants::REGION_GRID_RESOLUTION;
+use crate::galaxy::constants::{
+    DEFAULT_REGION_MAP_ELLIPTICAL, DEFAULT_REGION_MAP_IRREGULAR, DEFAULT_REGION_MAP_LENTICULAR,
+    DEFAULT_REGION_MAP_SPIRAL, REGION_GRID_RESOLUTION,
+};
 use crate::galaxy::map::hex::types::SpaceCoordinates;
 use crate::galaxy::map::types::GalacticRegion;
 use log::warn;
+use std::sync::OnceLock;
 
 /// The squared RGB distance under which a pixel is snapped to the nearest palette color.
 const MAX_PALETTE_SNAP_SQUARED_DISTANCE: i32 = 32 * 32;
@@ -25,6 +29,15 @@ pub(crate) const PAINTABLE_REGIONS: [GalacticRegion; 15] = [
     GalacticRegion::Association,
     GalacticRegion::Stream,
     GalacticRegion::Exile,
+];
+
+/// The default maps, each with its regions. Drawing a map is slow, so galaxies share the result of the first drawing.
+/// It is [None] for a map that can't be drawn without a warning, as each galaxy must report that warning itself.
+static DEFAULT_GRIDS: [(&str, OnceLock<Option<RegionGrid>>); 4] = [
+    (DEFAULT_REGION_MAP_SPIRAL, OnceLock::new()),
+    (DEFAULT_REGION_MAP_LENTICULAR, OnceLock::new()),
+    (DEFAULT_REGION_MAP_ELLIPTICAL, OnceLock::new()),
+    (DEFAULT_REGION_MAP_IRREGULAR, OnceLock::new()),
 ];
 
 impl GalacticRegionMap {
@@ -58,18 +71,36 @@ impl GalacticRegionMap {
 
         let mut layers = Vec::with_capacity(svgs.len());
         for (layer_index, svg) in svgs.iter().enumerate() {
-            let tree = match resvg::usvg::Tree::from_str(svg, &resvg::usvg::Options::default()) {
-                Ok(tree) => tree,
-                Err(error) => {
-                    warn!("Failed to parse SVG galactic map layer {layer_index}: {error}");
-                    diagnostics
-                        .push_warning(GenerationWarning::SvgLayerParseFailed { layer_index });
-                    return None;
-                }
+            let grid = match copy_default_grid(svg) {
+                Some(grid) => grid,
+                None => draw_layer(svg, layer_index, diagnostics)?,
             };
-            layers.push(rasterize_layer(&tree, layer_index, diagnostics)?);
+            layers.push(grid);
         }
         Some(GalacticRegionMap { layers, start, end })
+    }
+}
+
+/// Returns the shared regions of a default map, or [None] if the SVG is another map.
+fn copy_default_grid(svg: &str) -> Option<RegionGrid> {
+    let (_, grid) = DEFAULT_GRIDS.iter().find(|(default, _)| *default == svg)?;
+    grid.get_or_init(|| {
+        let mut diagnostics = Diagnostics::default();
+        let grid = draw_layer(svg, 0, &mut diagnostics);
+        grid.filter(|_| diagnostics.is_empty())
+    })
+    .clone()
+}
+
+/// Turns one SVG layer into a grid of regions. Returns [None], with a warning, if it can't be drawn.
+fn draw_layer(svg: &str, layer_index: usize, diagnostics: &mut Diagnostics) -> Option<RegionGrid> {
+    match resvg::usvg::Tree::from_str(svg, &resvg::usvg::Options::default()) {
+        Ok(tree) => rasterize_layer(&tree, layer_index, diagnostics),
+        Err(error) => {
+            warn!("Failed to parse SVG galactic map layer {layer_index}: {error}");
+            diagnostics.push_warning(GenerationWarning::SvgLayerParseFailed { layer_index });
+            None
+        }
     }
 }
 
@@ -356,7 +387,6 @@ mod tests {
     /// (or an accidental edit of the default SVGs) breaks this test. FNV-1a over the grid cells.
     #[test]
     fn default_maps_rasterize_deterministically() {
-        use crate::galaxy::constants::*;
         fn fnv1a(cells: &[GalacticRegion]) -> u64 {
             cells
                 .iter()
@@ -379,6 +409,17 @@ mod tests {
             let hash = fnv1a(&map.layers[0].cells);
             assert_eq!(hash, expected);
         }
+    }
+
+    #[test]
+    fn default_maps_are_drawn_once() {
+        for (svg, shared) in &DEFAULT_GRIDS {
+            let copy = copy_default_grid(svg).expect("A default map should be drawn once.");
+            let drawn = draw_layer(svg, 0, &mut Diagnostics::default());
+            assert_eq!(Some(&copy), drawn.as_ref());
+            assert_eq!(shared.get(), Some(&Some(copy)));
+        }
+        assert_eq!(copy_default_grid(FULL_ARM_SVG), None);
     }
 
     #[test]

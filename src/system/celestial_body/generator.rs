@@ -2,7 +2,6 @@ use crate::system::celestial_body::types::CelestialBodyComposition;
 use crate::system::celestial_body::types::CelestialBodySize;
 use crate::system::celestial_body::world::types::CelestialBodyWorldType;
 use seeded_dice_roller::SeededDiceRoller;
-use std::rc::Rc;
 
 pub(crate) fn get_size_constraint(size: CelestialBodySize, rng: &mut SeededDiceRoller) -> f32 {
     let (min, max) = match size {
@@ -49,13 +48,11 @@ pub(crate) fn downsize_world_by(size: CelestialBodySize, number: u8) -> Celestia
 }
 
 pub(crate) fn generate_acceptable_telluric_parameters(
-    _size_modifier: i32,
     mut rng: &mut SeededDiceRoller,
     mut min_density: f64,
     mut max_density: f64,
     size: CelestialBodySize,
     blackbody_temp: u32,
-    _planet_type: Rc<str>,
 ) -> (f32, CelestialBodySize, f64, f64) {
     let mut loop_number = 0;
     let mut density;

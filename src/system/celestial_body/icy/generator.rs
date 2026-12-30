@@ -4,9 +4,9 @@ use crate::system::celestial_body::generator::{
 use crate::system::celestial_body::icy::IcyBodyDetails;
 use crate::system::celestial_body::moon::types::{MoonDistance, ParentBodyInfo};
 use crate::system::celestial_body::moon::MoonGenerator;
-use crate::system::celestial_body::telluric::generator::generate_peculiarities;
+use crate::system::celestial_body::telluric::generator::make_belt;
+use crate::system::celestial_body::telluric::peculiarities::generate_peculiarities;
 use crate::system::celestial_body::telluric::types::TelluricBodyComposition;
-use crate::system::celestial_body::telluric::TelluricBodyDetails;
 use crate::system::celestial_body::traits::types::TelluricCoreDifference;
 use crate::system::celestial_body::traits::CelestialBodySpecialTrait;
 use crate::system::celestial_body::types::CelestialBodyComposition;
@@ -113,26 +113,21 @@ impl IcyBodyDetails {
         {
             if discriminant(&to_return.object) == discriminant(&AstronomicalObject::Void) {
                 generate_peculiarities(
-                    &ctx.system.coord,
-                    &ctx.system.system_index,
-                    &ctx.star_id,
-                    &body_id,
-                    ctx.settings(),
+                    ctx,
+                    body_id,
+                    size,
                     &mut min_density,
                     &mut max_density,
-                    &mut size,
                     &mut special_traits,
                 );
 
                 let (new_density, new_size, new_radius, new_mass) =
                     generate_acceptable_telluric_parameters(
-                        size_modifier,
                         &mut rng,
                         min_density,
                         max_density,
                         size,
                         blackbody_temp,
-                        "icy".into(),
                     );
                 density = new_density;
                 size = new_size;
@@ -372,12 +367,13 @@ impl IcyBodyDetails {
         } else if rolled_size <= 21 {
             // Frost belt
             to_return = if blackbody_temp >= 170 {
-                TelluricBodyDetails::make_dust_belt(
-                    &star_name,
+                make_belt(
+                    CelestialBeltType::Dust,
+                    star_name,
                     populated_orbit_index,
                     orbital_point_id,
-                    &own_orbit,
-                    &orbits,
+                    own_orbit.clone(),
+                    orbits.clone(),
                 )
             } else {
                 Self::make_frost_belt(
@@ -391,12 +387,13 @@ impl IcyBodyDetails {
         } else if rolled_size <= 61 {
             // Comet belt
             to_return = if blackbody_temp >= 170 {
-                TelluricBodyDetails::make_debris_disk(
-                    &star_name,
+                make_belt(
+                    CelestialBeltType::Debris,
+                    star_name,
                     populated_orbit_index,
                     orbital_point_id,
-                    &own_orbit,
-                    &orbits,
+                    own_orbit.clone(),
+                    orbits.clone(),
                 )
             } else {
                 Self::make_comet_belt(
@@ -410,12 +407,13 @@ impl IcyBodyDetails {
         } else if rolled_size <= 65 {
             // Comet cloud
             to_return = if blackbody_temp >= 170 {
-                TelluricBodyDetails::make_asteroid_belt(
-                    &star_name,
+                make_belt(
+                    CelestialBeltType::Asteroid,
+                    star_name,
                     populated_orbit_index,
                     orbital_point_id,
-                    &own_orbit,
-                    &orbits,
+                    own_orbit.clone(),
+                    orbits.clone(),
                 )
             } else {
                 Self::make_comet_cloud(
