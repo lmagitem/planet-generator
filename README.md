@@ -46,7 +46,7 @@ Some smaller problems, such as a map layer that couldn't be parsed, don't stop g
 
 The same seed and settings are meant to give the same content every time, as long as the versions and enabled features of the library and its dependencies, the Rust version and the platform stay the same, and no SVG map refers to another file. There is one known exception: if `sector.hex_size` is larger than (1, 1, 1), the systems of a hex can depend on which of its coordinates you ask for first, also after loading a saved galaxy.
 
-A golden test harness checks this for a set of sample settings, with the versions in this repository's `Cargo.lock`. Its stored results were last confirmed in debug and release builds on x86-64 Linux with Rust 1.95.0; the automatic tests only run debug builds.
+A golden test harness checks this for a set of sample settings, with the versions in this repository's `Cargo.lock`. Its stored results were last confirmed in debug and release builds on x86-64 Linux with Rust 1.95.0. The automatic tests check both kinds of build.
 
 The crates that read the colors and the compressed SVG images (SVGZ) of an SVG map (`svgtypes`, `flate2` and `miniz_oxide`) are pinned to exact versions, starting with the release after 0.0.8-pre-alpha. Other dependencies can still move with a `cargo update`, so keep your application's `Cargo.lock` under version control if existing seeds and saves must keep giving the same results.
 
