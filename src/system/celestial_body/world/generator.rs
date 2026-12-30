@@ -195,7 +195,6 @@ impl WorldGenerator {
             world_type,
             &special_traits,
             tidal_heating,
-            orbit.clone().unwrap_or_default().rotation,
             settings,
             distance_from_star,
         );
@@ -205,7 +204,7 @@ impl WorldGenerator {
             system_index,
             star_id,
             orbital_point_id,
-            orbit,
+            &own_orbit,
             density,
             size,
             core_heat,
@@ -3428,7 +3427,7 @@ impl WorldGenerator {
         system_index: u16,
         star_id: u32,
         orbital_point_id: u32,
-        orbit: Option<Orbit>,
+        own_orbit: &Orbit,
         density: f32,
         size: CelestialBodySize,
         core_heat: CelestialBodyCoreHeat,
@@ -3475,18 +3474,7 @@ impl WorldGenerator {
         } else {
             0
         };
-        modifier += {
-            let rotation_speed = orbit.clone().unwrap_or_default().rotation;
-            if rotation_speed <= 0.3 {
-                5
-            } else if rotation_speed <= 0.7 {
-                3
-            } else if rotation_speed <= 1.1 {
-                1
-            } else {
-                0
-            }
-        };
+        modifier += Self::get_rotation_modifier(own_orbit);
         modifier += if density >= 10.0 {
             5
         } else if density >= 7.0 {
@@ -3521,6 +3509,21 @@ impl WorldGenerator {
         magnetic_field
     }
 
+    /// The faster a world turns, the more it stirs its core. The rotation is given in days, and is
+    /// negative for a world that turns backwards.
+    fn get_rotation_modifier(own_orbit: &Orbit) -> i32 {
+        let days_per_turn = own_orbit.rotation.abs();
+        if days_per_turn <= 0.3 {
+            5
+        } else if days_per_turn <= 0.7 {
+            3
+        } else if days_per_turn <= 1.1 {
+            1
+        } else {
+            0
+        }
+    }
+
     fn generate_core_heat(
         coord: SpaceCoordinates,
         system_index: u16,
@@ -3534,7 +3537,6 @@ impl WorldGenerator {
         world_type: CelestialBodyWorldType,
         special_traits: &Vec<CelestialBodySpecialTrait>,
         tidal_heating: u32,
-        rotation_speed: f32,
         settings: &GenerationSettings,
         distance_from_star: f64,
     ) -> CelestialBodyCoreHeat {
@@ -3663,15 +3665,7 @@ impl WorldGenerator {
             } else {
                 -2
             };
-            core_heat_modifier += if rotation_speed <= 0.3 {
-                5
-            } else if rotation_speed <= 0.7 {
-                3
-            } else if rotation_speed <= 1.1 {
-                1
-            } else {
-                0
-            };
+            core_heat_modifier += Self::get_rotation_modifier(own_orbit);
             core_heat_modifier += if own_orbit.eccentricity > 0.3 {
                 2
             } else if own_orbit.eccentricity >= 0.1 {
@@ -4050,6 +4044,7 @@ mod tests {
                 orbital_point_id,
                 &Orbit {
                     eccentricity: 0.05, // 0
+                    rotation: 1.0,      // +1
                     ..Default::default()
                 },
                 CelestialBodySize::Small,       // -2
@@ -4057,8 +4052,7 @@ mod tests {
                 TelluricBodyComposition::Rocky, // 0
                 CelestialBodyWorldType::Rock,
                 traits,
-                0,   // tidal heating: 0
-                1.0, // rotation speed: +1
+                0, // tidal heating: 0
                 &settings,
                 1.0, // distance from star: 0
             )
@@ -4253,5 +4247,64 @@ mod tests {
         let averages = [0.0, 2.0, 10.0, 30.0, 60.0].map(average_tectonics);
 
         assert!(averages.windows(2).all(|w| w[0] < w[1]), "{averages:?}");
+    }
+
+    #[test]
+    fn fast_worlds_have_hotter_cores_and_stronger_fields() {
+        let count_strong_fields_and_intense_cores = |rotation| {
+            let own_orbit = Orbit {
+                rotation,
+                ..Default::default()
+            };
+            let settings = test_settings();
+            let strong_fields = (0..200)
+                .map(|orbital_point_id| {
+                    WorldGenerator::generate_magnetic_field(
+                        test_coord(),
+                        0,
+                        1,
+                        orbital_point_id,
+                        &own_orbit,
+                        5.5,
+                        CelestialBodySize::Standard,
+                        CelestialBodyCoreHeat::ActiveCore,
+                        &Vec::new(),
+                        &settings,
+                    )
+                })
+                .filter(|field| *field == MagneticFieldStrength::Strong)
+                .count();
+            let intense_cores = (0..200)
+                .map(|orbital_point_id| {
+                    WorldGenerator::generate_core_heat(
+                        test_coord(),
+                        0,
+                        1,
+                        4.5,
+                        orbital_point_id,
+                        &own_orbit,
+                        CelestialBodySize::Standard,
+                        5.5,
+                        TelluricBodyComposition::Rocky,
+                        CelestialBodyWorldType::Rock,
+                        &Vec::new(),
+                        0,
+                        &settings,
+                        1.0,
+                    )
+                })
+                .filter(|heat| *heat == CelestialBodyCoreHeat::IntenseCore)
+                .count();
+            (strong_fields, intense_cores)
+        };
+
+        let fast = count_strong_fields_and_intense_cores(0.25);
+        let slow = count_strong_fields_and_intense_cores(200.0);
+        let fast_backwards = count_strong_fields_and_intense_cores(-0.25);
+        let slow_backwards = count_strong_fields_and_intense_cores(-200.0);
+
+        assert!(fast.0 > slow.0 && fast.1 > slow.1, "{fast:?}, {slow:?}");
+        assert_eq!(fast_backwards, fast);
+        assert_eq!(slow_backwards, slow);
     }
 }
