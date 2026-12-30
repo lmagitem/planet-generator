@@ -82,7 +82,9 @@ fn orbits_around_a_star_keep_their_distance() {
     });
 }
 
-/// Gas giants need 0.5 AU between them, but other planets may be closer to them than that.
+/// Gas giants need 0.5 AU between them, but other planets may be closer to them than that. The
+/// first gas giant of a star is there before all other planets, so it says nothing about the second
+/// part.
 #[test]
 fn gas_giants_only_keep_their_distance_from_each_other() {
     let mut giants_close_to_another_planet = 0;
@@ -106,7 +108,10 @@ fn gas_giants_only_keep_their_distance_from_each_other() {
                             "{} has gas giants at {last_giant:?} and {distance} AU",
                             star.name
                         );
-                        if is_close(last_planet) {
+                        let is_first_giant = get_body(planet).is_some_and(|(_, traits)| {
+                            traits.contains(&CelestialBodySpecialTrait::ProtoGiant)
+                        });
+                        if is_close(last_planet) && !is_first_giant {
                             giants_close_to_another_planet += 1;
                         }
                         last_giant = Some(distance);

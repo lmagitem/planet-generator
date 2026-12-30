@@ -4210,7 +4210,7 @@ mod tests {
 
     #[test]
     fn land_can_be_dry_or_humid_near_water() {
-        // Without water around, the land alone would go from 0 to 50 %.
+        // With hardly any water, a world is half as humid as its roll says.
         let humidities = humidities(true, 0.01, 0.0, 99.99);
 
         assert!(humidities.iter().all(|h| (0.0..=50.1).contains(h)));
