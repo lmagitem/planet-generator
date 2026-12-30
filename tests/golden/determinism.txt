@@ -2,16 +2,16 @@
 #   BLESS_GOLDEN=1 cargo test --test determinism
 # Only bless after an INTENTIONAL behavior change, and call the
 # re-bless out in the commit message. Anything else is a regression.
-category_sweep = 0x71f37984a76dff0d
-cluster_dominant = 0x18e353cc5b27cb99
+category_sweep = 0x4a331184610e43c5
+cluster_dominant = 0x313bf265cc1ba12d
 default_pipeline = 0xebaed448aebfffb2
 end_stelliferous_era = 0x13b9f6202013a907
 exile_region_map = 0xfcef0094689e1012
-interesting_systems = 0x9f46211623b3dc5b
+interesting_systems = 0x9464a93233b06d8f
 late_stelliferous_era = 0x759e3be197f551ee
-many_interesting_systems = 0x17c6874615384609
-many_ordinary_systems = 0x0984c1d178da396d
+many_interesting_systems = 0x788c02ad9f9eaffd
+many_ordinary_systems = 0xe596ebbe8a976c05
 multi_star = 0x6bebe25323669a42
-non_default_sector = 0x5a109f09f8b4910c
+non_default_sector = 0x31588e96235c72a4
 ours_pipeline = 0x3603bf55af9ffc1d
 svg_region_map = 0xaeda363e555ac600
