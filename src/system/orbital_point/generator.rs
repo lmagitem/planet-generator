@@ -13,7 +13,7 @@ use crate::system::types::CataclysmSeverity;
 use crate::system::types::SystemPeculiarity;
 use crate::utils::conversion::ConversionUtils;
 use seeded_dice_roller::SeededDiceRoller;
-use std::mem::discriminant;
+use std::ops::Range;
 
 /// A planet or a moon whose orbit is being generated.
 pub(crate) struct OrbitingBody<'a> {
@@ -121,15 +121,21 @@ pub fn calculate_orbital_period_from_earth_masses(
 pub(crate) fn generate_path(body: &OrbitingBody, given_orbit: Orbit) -> Orbit {
     let orbital_period =
         calculate_orbital_period_from_earth_masses(body.distance, body.primary_mass(), body.mass);
-    let (eccentricity, min_separation, max_separation) = generate_eccentricity(body);
+    let eccentricity = generate_eccentricity(body);
+    // The body gets this much closer and farther than the average, as a share of the distance.
+    let stretch = if eccentricity < 0.001 {
+        0.0
+    } else {
+        eccentricity
+    };
     Orbit {
         average_distance: body.distance,
         average_distance_from_system_center: body.distance
             + given_orbit.average_distance_from_system_center,
         orbital_period: orbital_period as f32,
         eccentricity: eccentricity as f32,
-        min_separation,
-        max_separation,
+        min_separation: (1.0 - stretch) * body.distance,
+        max_separation: (1.0 + stretch) * body.distance,
         ..given_orbit
     }
 }
@@ -144,6 +150,7 @@ pub(crate) fn generate_turning(
     moons: &[OrbitalPoint],
     special_traits: &mut Vec<CelestialBodySpecialTrait>,
 ) -> Orbit {
+    // Each step sees the peculiarities that the steps before it have left on the list.
     let mut orbit = path;
     let tidal_braking = calculate_tidal_braking(body, moons);
     orbit.rotation = generate_rotation(body, &orbit, tidal_braking, moons, special_traits);
@@ -153,30 +160,92 @@ pub(crate) fn generate_turning(
     orbit
 }
 
+/// Generates how stretched the path is, from 0 for a circle to 0.8.
+///
+/// The orbits are rounder for all planets of a system with a conventional gas giant, for cold gas
+/// giants in an eccentric arrangement, and for all moons but the smallest.
+fn generate_eccentricity(body: &OrbitingBody) -> f64 {
+    let mut rng = body.dice("ect");
+    let arrangement = body.ctx.gas_giant_arrangement;
+    let modifier = if !body.is_moon() && arrangement == GasGiantArrangement::ConventionalGasGiant {
+        -6
+    } else if body.is_gas_giant
+        && arrangement == GasGiantArrangement::EccentricGasGiant
+        && body.blackbody_temperature < 170
+    {
+        -4
+    } else if body.is_moon() && body.size != CelestialBodySize::Puny {
+        -2
+    } else {
+        0
+    };
+    let eccentricity = match rng.roll(3, 6, modifier) {
+        ..=3 => 0.0,
+        4..=6 => 0.05,
+        7..=9 => 0.1,
+        10..=11 => 0.15,
+        12 => 0.2,
+        13 => 0.3,
+        14 => 0.4,
+        15 => 0.5,
+        16 => 0.6,
+        17 => 0.7,
+        _ => 0.8,
+    };
+    (eccentricity + rng.roll(1, 11, -6) as f64 * 0.01).clamp(0.0, 0.8)
+}
+
+/// Generates how far the axis leans over, from 0 to about 90 degrees.
+fn generate_axial_tilt(body: &OrbitingBody, special_traits: &[CelestialBodySpecialTrait]) -> f32 {
+    let mut rng = body.dice("axt");
+    let has_tilt = |difference| {
+        special_traits.contains(&CelestialBodySpecialTrait::UnusualAxialTilt(difference))
+    };
+    let modifier = if has_tilt(TelluricAxialTiltDifference::Minimal) {
+        -10
+    } else if has_tilt(TelluricAxialTiltDifference::Extreme) {
+        18
+    } else {
+        0
+    };
+    let tens = match rng.roll(3, 6, modifier) {
+        ..=6 => 0.0,
+        7..=9 => 10.0,
+        10..=12 => 20.0,
+        13..=14 => 30.0,
+        15..=16 => 40.0,
+        _ => match rng.roll(1, 6, 0) {
+            ..=2 => 50.0,
+            3..=4 => 60.0,
+            5 => 70.0,
+            _ => 80.0,
+        },
+    };
+    let degrees = tens + rng.roll(2, 6, -2) as f32;
+    let hundredths = rng.roll(1, 101, -51) as f32;
+    (degrees + hundredths / 100.0).max(0.0)
+}
+
+/// Generates the angle between the orbit and the plane in which most bodies move, in degrees.
+///
+/// Above 90 degrees, the body goes around the other way. That is a peculiarity, more common among
+/// small bodies and after a cataclysm.
 fn generate_inclination(
     body: &OrbitingBody,
     special_traits: &mut Vec<CelestialBodySpecialTrait>,
 ) -> f32 {
     let mut rng = body.dice("incl");
-    let size = body.size;
-
-    let mut modifier = if size == CelestialBodySize::Hypergiant
-        || size == CelestialBodySize::Supergiant
-        || size == CelestialBodySize::Giant
-    {
-        0
-    } else if size == CelestialBodySize::Large {
-        1
-    } else if size == CelestialBodySize::Standard {
-        2
-    } else if size == CelestialBodySize::Small {
-        3
-    } else if size == CelestialBodySize::Tiny {
-        5
-    } else {
-        8
+    let (size_modifier, retrograde_modifier) = match body.size {
+        CelestialBodySize::Hypergiant
+        | CelestialBodySize::Supergiant
+        | CelestialBodySize::Giant => (0, 0),
+        CelestialBodySize::Large => (1, 1),
+        CelestialBodySize::Standard => (2, 2),
+        CelestialBodySize::Small => (3, 3),
+        CelestialBodySize::Tiny => (5, 5),
+        CelestialBodySize::Puny => (8, 7),
     };
-    modifier += match body.around {
+    let neighborhood_modifier = match body.around {
         Primary::Planet { moon_distance, .. } => match moon_distance {
             MoonDistance::Any | MoonDistance::Ring => 0,
             MoonDistance::BeforeMajor
@@ -192,184 +261,41 @@ fn generate_inclination(
             GasGiantArrangement::EccentricGasGiant => 6,
         },
     };
-    let mut retrograde_modifier = if size == CelestialBodySize::Hypergiant
-        || size == CelestialBodySize::Supergiant
-        || size == CelestialBodySize::Giant
-    {
-        0
-    } else if size == CelestialBodySize::Large {
-        1
-    } else if size == CelestialBodySize::Standard {
-        2
-    } else if size == CelestialBodySize::Small {
-        3
-    } else if size == CelestialBodySize::Tiny {
-        5
-    } else {
-        7
-    };
+    let system_traits = body.ctx.system.system_traits.iter();
+    let cataclysm_modifier: i32 = system_traits
+        .map(|peculiarity| match peculiarity {
+            SystemPeculiarity::Cataclysm(CataclysmSeverity::Minor) => 6,
+            SystemPeculiarity::Cataclysm(CataclysmSeverity::Major) => 8,
+            SystemPeculiarity::Cataclysm(CataclysmSeverity::Extreme) => 10,
+            SystemPeculiarity::Cataclysm(CataclysmSeverity::Ultimate) => 12,
+            _ => 0,
+        })
+        .sum();
 
-    let system_traits = body.ctx.system.system_traits;
-    if system_traits.len() > 0 {
-        system_traits.iter().for_each(|t| {
-            if discriminant(t)
-                == discriminant(&SystemPeculiarity::Cataclysm(CataclysmSeverity::Major))
-            {
-                let to_apply = match t {
-                    SystemPeculiarity::Cataclysm(CataclysmSeverity::Minor) => 6,
-                    SystemPeculiarity::Cataclysm(CataclysmSeverity::Major) => 8,
-                    SystemPeculiarity::Cataclysm(CataclysmSeverity::Extreme) => 10,
-                    SystemPeculiarity::Cataclysm(CataclysmSeverity::Ultimate) => 12,
-                    _ => 0,
-                };
-                modifier += to_apply;
-                retrograde_modifier += to_apply;
-            }
-        });
+    let modifier = size_modifier + neighborhood_modifier + cataclysm_modifier;
+    // In hundredths of a degree.
+    let possible: Range<i32> = match rng.roll(3, 6, modifier) {
+        ..=8 => 0..150,
+        9..=11 => 100..500,
+        12..=13 => 350..1000,
+        14..=15 => 800..2500,
+        16..=17 => 1500..5000,
+        _ => match rng.roll(1, 6, 0) {
+            ..=2 => 2500..5000,
+            3..=4 => 2500..6000,
+            5 => 2500..7000,
+            _ => 2500..9000,
+        },
     };
-    let roll = rng.roll(3, 6, modifier);
+    let sides = possible.end.abs_diff(possible.start);
+    let inclination = rng.roll(1, sides, possible.start - 1) as f32 / 100.0;
 
-    let mut inclination: f32;
-    if roll <= 8 {
-        inclination = rng.roll(1, 150, -1) as f32 / 100.0;
-    } else if roll <= 11 {
-        inclination = rng.roll(1, 500 - 100, 100 - 1) as f32 / 100.0;
-    } else if roll <= 13 {
-        inclination = rng.roll(1, 1000 - 350, 350 - 1) as f32 / 100.0;
-    } else if roll <= 15 {
-        inclination = rng.roll(1, 2500 - 800, 800 - 1) as f32 / 100.0;
-    } else if roll <= 17 {
-        inclination = rng.roll(1, 5000 - 1500, 1500 - 1) as f32 / 100.0;
-    } else {
-        inclination = {
-            let second_roll = rng.roll(1, 6, 0);
-            if second_roll <= 2 {
-                rng.roll(1, 5000 - 2500, 2500 - 1) as f32 / 100.0
-            } else if second_roll <= 4 {
-                rng.roll(1, 6000 - 2500, 2500 - 1) as f32 / 100.0
-            } else if second_roll <= 5 {
-                rng.roll(1, 7000 - 2500, 2500 - 1) as f32 / 100.0
-            } else {
-                rng.roll(1, 9000 - 2500, 2500 - 1) as f32 / 100.0
-            }
-        };
+    if rng.roll(1, 100, retrograde_modifier + cataclysm_modifier) < 100 {
+        return inclination;
     }
-    if rng.roll(1, 100, retrograde_modifier) >= 100 {
-        inclination = 180.0 - inclination;
-
-        special_traits.push(CelestialBodySpecialTrait::RetrogradeOrbit);
-        if special_traits.len() > 1 {
-            special_traits.retain(|t| *t != CelestialBodySpecialTrait::NoPeculiarity);
-        }
-    }
-
-    inclination
-}
-
-fn generate_axial_tilt(body: &OrbitingBody, special_traits: &[CelestialBodySpecialTrait]) -> f32 {
-    let mut rng = body.dice("axt");
-
-    let modifier = if special_traits.contains(&CelestialBodySpecialTrait::UnusualAxialTilt(
-        TelluricAxialTiltDifference::Minimal,
-    )) {
-        -10
-    } else if special_traits.contains(&CelestialBodySpecialTrait::UnusualAxialTilt(
-        TelluricAxialTiltDifference::Extreme,
-    )) {
-        18
-    } else {
-        0
-    };
-    let roll = rng.roll(3, 6, modifier);
-
-    let mut axial_tilt: f32;
-    if roll <= 6 {
-        axial_tilt = rng.roll(2, 6, -2) as f32;
-    } else if roll <= 9 {
-        axial_tilt = 10.0 + rng.roll(2, 6, -2) as f32;
-    } else if roll <= 12 {
-        axial_tilt = 20.0 + rng.roll(2, 6, -2) as f32;
-    } else if roll <= 14 {
-        axial_tilt = 30.0 + rng.roll(2, 6, -2) as f32;
-    } else if roll <= 16 {
-        axial_tilt = 40.0 + rng.roll(2, 6, -2) as f32;
-    } else {
-        axial_tilt = {
-            let second_roll = rng.roll(1, 6, 0);
-            if second_roll <= 2 {
-                50.0 + rng.roll(2, 6, -2) as f32
-            } else if second_roll <= 4 {
-                60.0 + rng.roll(2, 6, -2) as f32
-            } else if second_roll <= 5 {
-                70.0 + rng.roll(2, 6, -2) as f32
-            } else {
-                80.0 + rng.roll(2, 6, -2) as f32
-            }
-        };
-    }
-    axial_tilt += rng.roll(1, 101, -51) as f32 / 100.0;
-    if axial_tilt < 0.0 {
-        axial_tilt = 0.0;
-    }
-
-    axial_tilt
-}
-
-/// Generates the eccentricity, and the smallest and largest distance that follow from it.
-fn generate_eccentricity(body: &OrbitingBody) -> (f64, f64, f64) {
-    let mut rng = body.dice("ect");
-    let orbit_distance = body.distance;
-    let gas_giant_arrangement = body.ctx.gas_giant_arrangement;
-    let eccentricity_modifier =
-        if !body.is_moon() && gas_giant_arrangement == GasGiantArrangement::ConventionalGasGiant {
-            -6
-        } else if body.is_gas_giant
-            && gas_giant_arrangement == GasGiantArrangement::EccentricGasGiant
-            && body.blackbody_temperature < 170
-        {
-            -4
-        } else if body.is_moon() && body.size != CelestialBodySize::Puny {
-            -2
-        } else {
-            0
-        };
-    let roll = rng.roll(3, 6, eccentricity_modifier);
-    let eccentricity = ((if roll <= 3 {
-        0.0
-    } else if roll <= 6 {
-        0.05
-    } else if roll <= 9 {
-        0.1
-    } else if roll <= 11 {
-        0.15
-    } else if roll <= 12 {
-        0.2
-    } else if roll <= 13 {
-        0.3
-    } else if roll <= 14 {
-        0.4
-    } else if roll <= 15 {
-        0.5
-    } else if roll <= 16 {
-        0.6
-    } else if roll <= 17 {
-        0.7
-    } else {
-        0.8
-    }) + (rng.roll(1, 11, -6) as f64 * 0.01))
-        .max(0.0)
-        .min(0.8);
-    let min_separation = if eccentricity < 0.001 {
-        orbit_distance
-    } else {
-        (1.0 - eccentricity) * orbit_distance
-    };
-    let max_separation = if eccentricity < 0.001 {
-        orbit_distance
-    } else {
-        (1.0 + eccentricity) * orbit_distance
-    };
-    (eccentricity, min_separation, max_separation)
+    special_traits.retain(|t| *t != CelestialBodySpecialTrait::NoPeculiarity);
+    special_traits.push(CelestialBodySpecialTrait::RetrogradeOrbit);
+    180.0 - inclination
 }
 
 #[cfg(test)]

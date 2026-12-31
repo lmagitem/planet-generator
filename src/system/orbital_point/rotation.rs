@@ -1,7 +1,6 @@
 //! How a body turns around itself: the tides that slow it down, its rotation and the length of its
 //! day.
 
-use crate::prelude::TelluricRotationDifference::Retrograde;
 use crate::system::celestial_body::moon::generator::get_major_moons;
 use crate::system::celestial_body::traits::types::TelluricRotationDifference;
 use crate::system::celestial_body::traits::types::TideLockTarget;
@@ -27,43 +26,42 @@ pub(super) fn calculate_tidal_braking(body: &OrbitingBody, moons: &[OrbitalPoint
             body.mass,
         )
     } else {
-        let moons_masses_and_radii: Vec<(f64, f64)> = moons
-            .iter()
-            .map(|o| {
-                if let AstronomicalObject::TelluricBody(moon)
-                | AstronomicalObject::IcyBody(moon)
-                | AstronomicalObject::GaseousBody(moon) = &o.object
-                {
-                    return (
-                        moon.mass,
-                        ConversionUtils::astronomical_units_to_earth_diameters(
-                            o.own_orbit
-                                .as_ref()
-                                .map_or(0.0, |orbit| orbit.average_distance),
-                        ),
-                    );
-                }
-                (0.0, 0.0)
-            })
-            .collect::<Vec<(f64, f64)>>();
         calculate_planet_tidal_braking(
             body.radius,
             body.primary_mass(),
             body.distance,
             star_age,
             body.mass,
-            moons_masses_and_radii,
+            &moons
+                .iter()
+                .filter_map(mass_and_distance)
+                .collect::<Vec<_>>(),
         )
     }
 }
 
+/// The mass of a moon in Earth masses, and its distance to its planet in Earth diameters.
+fn mass_and_distance(moon: &OrbitalPoint) -> Option<(f64, f64)> {
+    let (AstronomicalObject::TelluricBody(body)
+    | AstronomicalObject::IcyBody(body)
+    | AstronomicalObject::GaseousBody(body)) = &moon.object
+    else {
+        return None;
+    };
+    let orbit = moon.own_orbit.as_ref();
+    let distance = orbit.map_or(0.0, |orbit| orbit.average_distance);
+    let distance = ConversionUtils::astronomical_units_to_earth_diameters(distance);
+    Some((body.mass, distance))
+}
+
+/// The star and the moons of a planet both slow it down.
 fn calculate_planet_tidal_braking(
     planet_radius_in_earth_radii: f64,
     star_mass_in_earth_masses: f64,
     orbit_distance: f64,
     system_age_in_billion_years: f64,
     planet_mass_in_earth_masses: f64,
-    moons_masses_and_orbit: Vec<(f64, f64)>,
+    moons_masses_and_orbit: &[(f64, f64)],
 ) -> u32 {
     let star_mass_in_solar_masses =
         ConversionUtils::earth_mass_to_solar_mass(star_mass_in_earth_masses);
@@ -95,6 +93,7 @@ fn calculate_planet_tidal_braking(
     total_tidal_effect.round() as u32
 }
 
+/// Only its planet slows a moon down, the star does not count.
 fn calculate_moon_tidal_braking(
     moon_radius_in_earth_radii: f64,
     planet_mass_in_earth_masses: f64,
@@ -120,190 +119,152 @@ fn calculate_moon_tidal_braking(
     total_tidal_effect.round() as u32
 }
 
+/// Generates how long the body takes to turn around itself, in terran days.
+///
+/// The number is negative when the body turns the other way. That and a tide lock are peculiarities.
 pub(super) fn generate_rotation(
     body: &OrbitingBody,
-    this_orbit: &Orbit,
+    orbit: &Orbit,
     tidal_braking: u32,
     moons: &[OrbitalPoint],
     special_traits: &mut Vec<CelestialBodySpecialTrait>,
 ) -> f32 {
     let mut rng = body.dice("rot");
-    let size = body.size;
-
-    let mut rotation = 0.0;
-    if tidal_braking >= 50 {
-        tide_lock_given_body(
-            body,
-            this_orbit,
-            moons,
-            special_traits,
-            &mut rng,
-            &mut rotation,
-        );
+    let mut rotation = if tidal_braking < 50 {
+        generate_free_rotation(body.size, tidal_braking, special_traits, &mut rng)
     } else {
-        let modifier = if size == CelestialBodySize::Giant || size == CelestialBodySize::Large {
-            6
-        } else if size == CelestialBodySize::Standard {
-            10
-        } else if size == CelestialBodySize::Small {
-            14
-        } else if size == CelestialBodySize::Tiny {
-            18
-        } else if size == CelestialBodySize::Puny {
-            22
-        } else {
-            0
-        };
-
-        let mut unusually_slow_rotation = false;
-        let mut roll = rng.roll(3, 500, 297) as f32 / 100.0;
-
-        roll = if special_traits.contains(&CelestialBodySpecialTrait::UnusualRotation(
-            TelluricRotationDifference::Fast,
-        )) {
-            special_traits.retain(|t| {
-                *t != CelestialBodySpecialTrait::UnusualRotation(TelluricRotationDifference::Fast)
-            });
-            roll / 2.0
-        } else {
-            roll
-        };
-        if roll >= 16.0
-            || special_traits.contains(&CelestialBodySpecialTrait::UnusualRotation(
-                TelluricRotationDifference::Slow,
-            ))
-        {
-            special_traits.retain(|t| {
-                *t != CelestialBodySpecialTrait::UnusualRotation(TelluricRotationDifference::Slow)
-            });
-            unusually_slow_rotation = true
-        }
-        roll += modifier as f32 + tidal_braking as f32;
-        if roll >= 36.0 {
-            unusually_slow_rotation = true
-        }
-
-        rotation = roll / 24.0;
-
-        if unusually_slow_rotation {
-            let slow_roll = rng.roll(2, 6, 0);
-
-            if slow_roll == 7 {
-                rotation = rng.roll(1, 6, 0) as f32 * 2.0
-            } else if slow_roll == 8 {
-                rotation = rng.roll(1, 6, 0) as f32 * 5.0
-            } else if slow_roll == 9 {
-                rotation = rng.roll(1, 6, 0) as f32 * 10.0
-            } else if slow_roll == 10 {
-                rotation = rng.roll(1, 6, 0) as f32 * 20.0
-            } else if slow_roll == 11 {
-                rotation = rng.roll(1, 6, 0) as f32 * 50.0
-            } else if slow_roll == 12 {
-                rotation = rng.roll(1, 6, 0) as f32 * 100.0
-            }
-            if slow_roll > 6 {
-                // Up to half a day more or less, so that not all slow worlds turn in whole days.
-                rotation += (rng.roll(1, 101, -1) as f32 - 50.0) / 100.0;
-            }
-        }
-
-        if rotation >= this_orbit.orbital_period {
-            tide_lock_given_body(
-                body,
-                this_orbit,
-                moons,
-                special_traits,
-                &mut rng,
-                &mut rotation,
-            );
-        }
+        // Tides this strong have stopped the body.
+        f32::INFINITY
+    };
+    if rotation >= orbit.orbital_period {
+        rotation = generate_tide_lock(body, orbit, moons, special_traits, &mut rng);
     }
 
-    let retrograde_roll = rng.roll(3, 6, 0);
-    rotation = if !body.is_moon() && retrograde_roll >= 13 || retrograde_roll >= 17 {
-        special_traits.push(CelestialBodySpecialTrait::UnusualRotation(Retrograde));
-        -rotation
-    } else {
-        rotation
-    };
+    let retrograde_from = if body.is_moon() { 17 } else { 13 };
+    if rng.roll(3, 6, 0) >= retrograde_from {
+        special_traits.push(CelestialBodySpecialTrait::UnusualRotation(
+            TelluricRotationDifference::Retrograde,
+        ));
+        rotation = -rotation;
+    }
 
     if special_traits.is_empty() {
         special_traits.push(CelestialBodySpecialTrait::NoPeculiarity);
     } else if special_traits.len() > 1 {
         special_traits.retain(|t| *t != CelestialBodySpecialTrait::NoPeculiarity);
     }
-
     rotation
 }
 
-/// Tide-lock the given body, to its closest major moon if it's a planet that has one, to the body it orbits instead if not..
-fn tide_lock_given_body(
+/// Generates how long a body that is not tide-locked takes to turn around itself, in terran days.
+///
+/// Small bodies turn more slowly. The peculiarities for a fast or slow rotation shape the result, and
+/// come off the list.
+fn generate_free_rotation(
+    size: CelestialBodySize,
+    tidal_braking: u32,
+    special_traits: &mut Vec<CelestialBodySpecialTrait>,
+    rng: &mut SeededDiceRoller,
+) -> f32 {
+    let is_fast = take_rotation(special_traits, TelluricRotationDifference::Fast);
+    let is_slow = take_rotation(special_traits, TelluricRotationDifference::Slow);
+
+    let mut hours = rng.roll(3, 500, 297) as f32 / 100.0;
+    if is_fast {
+        hours /= 2.0;
+    }
+    let is_slow = is_slow || hours >= 16.0;
+
+    let size_modifier = match size {
+        CelestialBodySize::Hypergiant | CelestialBodySize::Supergiant => 0.0,
+        CelestialBodySize::Giant | CelestialBodySize::Large => 6.0,
+        CelestialBodySize::Standard => 10.0,
+        CelestialBodySize::Small => 14.0,
+        CelestialBodySize::Tiny => 18.0,
+        CelestialBodySize::Puny => 22.0,
+    };
+    hours += size_modifier + tidal_braking as f32;
+    if !is_slow && hours < 36.0 {
+        return hours / 24.0;
+    }
+
+    let factor = match rng.roll(2, 6, 0) {
+        ..=6 => return hours / 24.0,
+        7 => 2.0,
+        8 => 5.0,
+        9 => 10.0,
+        10 => 20.0,
+        11 => 50.0,
+        _ => 100.0,
+    };
+    let days = rng.roll(1, 6, 0) as f32 * factor;
+    // Up to half a day more or less, so that not all slow worlds turn in whole days.
+    days + (rng.roll(1, 101, -1) as f32 - 50.0) / 100.0
+}
+
+/// Takes a peculiarity of the rotation off the list, and says whether it was there.
+fn take_rotation(
+    special_traits: &mut Vec<CelestialBodySpecialTrait>,
+    difference: TelluricRotationDifference,
+) -> bool {
+    let before = special_traits.len();
+    special_traits.retain(|t| *t != CelestialBodySpecialTrait::UnusualRotation(difference));
+    special_traits.len() < before
+}
+
+/// Tide-locks the body: to its closest major moon if it is a planet that has one, otherwise to the
+/// body it orbits. Returns the rotation that follows, in terran days.
+///
+/// On a stretched orbit, the body may instead turn three times while it goes around twice, as
+/// Mercury does.
+fn generate_tide_lock(
     body: &OrbitingBody,
-    this_orbit: &Orbit,
+    orbit: &Orbit,
     moons: &[OrbitalPoint],
     special_traits: &mut Vec<CelestialBodySpecialTrait>,
     rng: &mut SeededDiceRoller,
-    rotation: &mut f32,
-) {
-    let orbital_period = this_orbit.orbital_period;
-    let closest_major_moon = if body.is_gas_giant {
-        None
+) -> f32 {
+    let closest_major_moon = get_major_moons(moons)
+        .filter(|_| !body.is_gas_giant)
+        .filter_map(|moon| moon.own_orbit.as_ref())
+        .min_by(|a, b| a.average_distance.total_cmp(&b.average_distance));
+
+    let is_resonant = f64::from(orbit.eccentricity) >= 0.1 && rng.roll(3, 6, 0) >= 16;
+    let (rotation, peculiarity) = if is_resonant {
+        (
+            2.0 / 3.0 * orbit.orbital_period,
+            CelestialBodySpecialTrait::UnusualRotation(TelluricRotationDifference::Resonant),
+        )
+    } else if let Some(moon_orbit) = closest_major_moon {
+        (
+            moon_orbit.orbital_period,
+            CelestialBodySpecialTrait::TideLocked(TideLockTarget::Satellite),
+        )
     } else {
-        get_major_moons(moons).min_by(|a, b| {
-            a.own_orbit
-                .clone()
-                .unwrap_or_default()
-                .average_distance
-                .partial_cmp(&b.own_orbit.clone().unwrap_or_default().average_distance)
-                .unwrap_or(std::cmp::Ordering::Equal)
-        })
+        (
+            orbit.orbital_period,
+            CelestialBodySpecialTrait::TideLocked(TideLockTarget::Orbited),
+        )
     };
-    let moon_period;
-
-    let mut to_add = if let Some(major_moon) = closest_major_moon {
-        moon_period = major_moon
-            .own_orbit
-            .clone()
-            .unwrap_or_default()
-            .orbital_period;
-        CelestialBodySpecialTrait::TideLocked(TideLockTarget::Satellite)
-    } else {
-        moon_period = 0.0;
-        CelestialBodySpecialTrait::TideLocked(TideLockTarget::Orbited)
-    };
-
-    if f64::from(this_orbit.eccentricity) >= 0.1 {
-        if rng.roll(3, 6, 0) >= 16 {
-            to_add =
-                CelestialBodySpecialTrait::UnusualRotation(TelluricRotationDifference::Resonant);
-            *rotation = 2.0 / 3.0 * orbital_period;
-        }
+    if !special_traits.contains(&peculiarity) {
+        special_traits.push(peculiarity);
     }
-
-    if to_add == CelestialBodySpecialTrait::TideLocked(TideLockTarget::Satellite) {
-        *rotation = moon_period;
-    } else if to_add == CelestialBodySpecialTrait::TideLocked(TideLockTarget::Orbited) {
-        *rotation = orbital_period;
-    }
-
-    if !special_traits.contains(&to_add) {
-        special_traits.push(to_add);
-    }
+    rotation
 }
 
-/// The time between two sunrises. For a moon, the period of its planet counts: that is how long it
-/// takes both to go around the star.
-pub(super) fn calculate_day_length(body: &OrbitingBody, this_orbit: &Orbit) -> f32 {
-    let sidereal_period: f32 = match body.around {
+/// The time between two sunrises, in terran days. For a moon, the period of its planet counts: that
+/// is how long it takes both to go around the star.
+pub(super) fn calculate_day_length(body: &OrbitingBody, orbit: &Orbit) -> f32 {
+    let year = match body.around {
         Primary::Planet { orbital_period, .. } => orbital_period,
-        Primary::Star => this_orbit.orbital_period,
+        Primary::Star => orbit.orbital_period,
     };
-    let day_length = if sidereal_period == this_orbit.rotation {
+    if year == orbit.rotation {
+        // The same side always faces the star.
         f32::INFINITY
     } else {
-        (sidereal_period * this_orbit.rotation) / (sidereal_period - this_orbit.rotation)
-    };
-    day_length
+        (year * orbit.rotation) / (year - orbit.rotation)
+    }
 }
 
 #[cfg(test)]
@@ -352,7 +313,7 @@ mod tests {
             orbit_distance,
             system_age_in_billion_years,
             planet_mass_in_earth_masses,
-            moons_masses_and_radii,
+            &moons_masses_and_radii,
         );
 
         assert_eq!(tidal_braking, 1);
