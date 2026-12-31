@@ -102,6 +102,8 @@ impl WorldGenerator {
         )
     }
 
+    /// Decides the core, the water, the air and the climate of a body whose size, mass and orbit are
+    /// known. Each step builds on the ones before it, and a few change what an earlier one decided.
     pub(crate) fn generate_world(
         ctx: &StarGenContext,
         world: CelestialBody,
@@ -113,52 +115,41 @@ impl WorldGenerator {
         tidal_heating: u32,
         is_moon: bool,
     ) -> OrbitalPoint {
+        let CelestialBodyDetails::Telluric(TelluricBodyDetails {
+            body_type,
+            mut world_type,
+            mut special_traits,
+            ..
+        }) = world.details
+        else {
+            // Unreachable: this generator is only called on telluric bodies. Record
+            // the broken invariant and return the body unmodified instead of panicking.
+            ctx.system.fail(GenerationError::InternalInvariant(
+                "WorldGenerator::generate_world requires telluric body details",
+            ));
+            let body = CelestialBody {
+                stub: false,
+                orbital_point_id,
+                tidal_heating,
+                ..world
+            };
+            return OrbitalPoint::new(
+                orbital_point_id,
+                Some(own_orbit),
+                AstronomicalObject::TelluricBody(body),
+                orbits,
+            );
+        };
         let CelestialBody {
             name,
-            orbit,
             mass,
             radius,
             density,
             gravity,
             mut blackbody_temperature,
             size,
-            details,
             ..
         } = world;
-        let (body_type, mut world_type, mut special_traits) = match details {
-            CelestialBodyDetails::Telluric(TelluricBodyDetails {
-                body_type,
-                world_type,
-                special_traits,
-                ..
-            }) => (body_type, world_type, special_traits),
-            other_details => {
-                // Unreachable: this generator is only called on telluric bodies. Record
-                // the broken invariant and return the body unmodified instead of panicking.
-                ctx.system.fail(GenerationError::InternalInvariant(
-                    "WorldGenerator::generate_world requires telluric body details",
-                ));
-                return OrbitalPoint::new(
-                    orbital_point_id,
-                    Some(own_orbit),
-                    AstronomicalObject::TelluricBody(CelestialBody::new(
-                        orbit,
-                        orbital_point_id,
-                        name,
-                        mass,
-                        radius,
-                        density,
-                        gravity,
-                        blackbody_temperature,
-                        tidal_heating,
-                        size,
-                        other_details,
-                    )),
-                    orbits,
-                );
-            }
-        };
-
         let basics = WorldBasics {
             ctx,
             id: orbital_point_id,
@@ -271,31 +262,6 @@ impl WorldGenerator {
             atmospheric_pressure,
         );
 
-        // TODO: Life
-        let life_level = {
-            // Bonii:
-            //
-            // Age of system
-            // Liquid water (scale with quantity)
-            // Yellow/orange/red star
-            //
-            // Malii:
-            //
-            // Not moderate zone
-            // Not main sequence
-            // No oxygen/carbon dioxide/methane in atmosphere
-            // No mangetosphere
-            // No atmosphere (scale)
-            // Carbon system
-            // Planet younger than 100 million years old/500 million years old/2 billion years old/4 billion years old
-            // Star population II or III
-            // Adjacent to belt?
-            // Variable/flare star
-            // High debris
-            // Is gas planet
-            LifeLevel::Sentient
-        };
-
         let climate = generate_climate(
             blackbody_temperature,
             world_type,
@@ -304,7 +270,7 @@ impl WorldGenerator {
             cryosphere,
             humidity,
             is_moon,
-            life_level,
+            generate_life_level(),
         );
 
         OrbitalPoint::new(
@@ -350,4 +316,29 @@ impl WorldGenerator {
             orbits.clone(),
         )
     }
+}
+
+fn generate_life_level() -> LifeLevel {
+    // TODO: Life
+    // Bonii:
+    //
+    // Age of system
+    // Liquid water (scale with quantity)
+    // Yellow/orange/red star
+    //
+    // Malii:
+    //
+    // Not moderate zone
+    // Not main sequence
+    // No oxygen/carbon dioxide/methane in atmosphere
+    // No mangetosphere
+    // No atmosphere (scale)
+    // Carbon system
+    // Planet younger than 100 million years old/500 million years old/2 billion years old/4 billion years old
+    // Star population II or III
+    // Adjacent to belt?
+    // Variable/flare star
+    // High debris
+    // Is gas planet
+    LifeLevel::Sentient
 }

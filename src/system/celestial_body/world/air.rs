@@ -20,6 +20,7 @@ use seeded_dice_roller::SeededDiceRoller;
 use std::cmp::Ordering;
 use std::mem::discriminant;
 
+/// The pressure of the air at the surface, in atmospheres.
 pub(super) fn generate_atmospheric_pressure(
     basics: &WorldBasics,
     world_type: CelestialBodyWorldType,

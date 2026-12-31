@@ -9,6 +9,8 @@ use crate::system::celestial_body::world::types::CelestialBodyWorldType;
 use crate::system::celestial_body::world::types::WorldClimateType;
 use crate::system::contents::utils::SPACE_TEMPERATURE;
 
+/// The temperature of the surface in kelvins. Bright ground reflects a part of the light, and thick
+/// air keeps the heat.
 pub(super) fn adjust_blackbody_temperature(
     basics: &WorldBasics,
     blackbody_temperature: u32,
@@ -77,6 +79,7 @@ pub(super) fn adjust_blackbody_temperature(
     (adjusted as u32).max(SPACE_TEMPERATURE)
 }
 
+/// Whether the world always shows the same side to the body that it orbits.
 pub(super) fn check_if_ribbon_world(special_traits: &[CelestialBodySpecialTrait]) -> bool {
     let mut is_ribbon_world = false;
     for special_trait in special_traits {
@@ -89,6 +92,7 @@ pub(super) fn check_if_ribbon_world(special_traits: &[CelestialBodySpecialTrait]
     is_ribbon_world
 }
 
+/// The climate of a terrestrial or ocean world. All the others are dead.
 pub(super) fn generate_climate(
     blackbody_temperature: u32,
     world_type: CelestialBodyWorldType,

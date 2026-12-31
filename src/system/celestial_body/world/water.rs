@@ -14,6 +14,8 @@ use crate::system::contents::elements::ElementPresenceOccurrence;
 use crate::system::star::types::StarPeculiarity;
 use std::cmp::Ordering;
 
+/// How much of the surface is covered by liquids, in percent. `compute_oceans` decides later which
+/// liquid it is.
 pub(super) fn generate_hydrosphere(
     basics: &WorldBasics,
     world_type: CelestialBodyWorldType,
@@ -151,6 +153,10 @@ pub(super) fn set_ocean_as_terrestrial_if_too_little_water(
     }
 }
 
+/// Adds oceans or lakes to the peculiarities of the world. Terrestrial and ocean worlds always have
+/// water, the others a liquid that suits their temperature. Returns the covered surface in percent and
+/// the air pressure, which can change so that the liquid can exist. Without a suitable liquid, the
+/// surface is dry.
 pub(super) fn compute_oceans(
     basics: &WorldBasics,
     world_type: CelestialBodyWorldType,
@@ -216,6 +222,8 @@ pub(super) fn compute_oceans(
     (hydrosphere, atmospheric_pressure)
 }
 
+/// Adds an ocean under the surface to the peculiarities of some icy worlds, if a hot core or strong
+/// tides melt their ice from below.
 pub(super) fn compute_subsurface_oceans(
     basics: &WorldBasics,
     world_type: CelestialBodyWorldType,
@@ -281,6 +289,7 @@ pub(super) fn compute_subsurface_oceans(
     }
 }
 
+/// Whether there is water on the surface, water under it, and any other liquid.
 pub(super) fn check_for_volatiles_presence(
     special_traits: &[CelestialBodySpecialTrait],
 ) -> (bool, bool, bool) {
@@ -312,6 +321,8 @@ pub(super) fn check_for_volatiles_presence(
     )
 }
 
+/// The surface covered by liquids, by ice over water and by ice over land, in percent. Ice takes its
+/// share from oceans and land alike, but next to other liquids than water it only lies on land.
 pub(super) fn generate_cryosphere_and_adjust_hydrosphere(
     basics: &WorldBasics,
     world_type: CelestialBodyWorldType,
@@ -411,6 +422,7 @@ pub(super) fn generate_cryosphere_and_adjust_hydrosphere(
     (hydrosphere, ice_over_water, ice_over_land)
 }
 
+/// The average humidity in percent, or -1 for a world that is too cold or has too little air.
 pub(super) fn generate_relative_humidity(
     basics: &WorldBasics,
     blackbody_temperature: u32,

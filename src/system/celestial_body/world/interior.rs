@@ -18,6 +18,7 @@ use seeded_dice_roller::CopyableWeightedResult;
 use seeded_dice_roller::PreparedRoll;
 use seeded_dice_roller::RollMethod;
 
+/// How hot the core still is. Small and old worlds have cooled down the most.
 pub(super) fn generate_core_heat(
     basics: &WorldBasics,
     world_type: CelestialBodyWorldType,
@@ -178,6 +179,7 @@ pub(super) fn generate_core_heat(
     }
 }
 
+/// How strong the magnetic field is. A hot core and a fast rotation make it stronger.
 pub(super) fn generate_magnetic_field(
     basics: &WorldBasics,
     special_traits: &[CelestialBodySpecialTrait],
@@ -273,6 +275,7 @@ fn get_rotation_modifier(own_orbit: &Orbit) -> i32 {
     }
 }
 
+/// How active the volcanoes are, from 0 to 100.
 pub(super) fn generate_volcanism(
     basics: &WorldBasics,
     world_type: CelestialBodyWorldType,
@@ -335,6 +338,7 @@ pub(super) fn generate_volcanism(
     roll
 }
 
+/// How much the plates move, from 0 to 100.
 pub(super) fn generate_tectonic_activity(
     basics: &WorldBasics,
     world_type: CelestialBodyWorldType,
