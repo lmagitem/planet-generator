@@ -20,7 +20,7 @@ use crate::system::contents::generator::{
 };
 use crate::system::contents::utils::{calculate_hill_sphere_radius, calculate_roche_limit};
 use crate::system::orbital_point::generator::{
-    complete_orbit_with_orbital_period, complete_orbit_with_rotation_and_axis,
+    generate_path, generate_turning, OrbitingBody, Primary,
 };
 use crate::system::orbital_point::types::AstronomicalObject;
 use crate::system::orbital_point::types::Orbit;
@@ -378,45 +378,25 @@ impl MoonGenerator {
                             } else {
                                 Vec::new()
                             };
-                        moon_stub.own_orbit = Some(complete_orbit_with_rotation_and_axis(
-                            ctx.system.coord,
-                            ctx.system.system_index,
-                            ctx.star_id,
-                            ctx.star_age,
-                            parent.planet_mass,
-                            Some(parent.planet_orbital_period),
-                            ctx.gas_giant_arrangement,
-                            ctx.system.system_traits,
-                            moon_id,
-                            &Some(complete_orbit_with_orbital_period(
-                                ctx.system.coord,
-                                ctx.system.system_index,
-                                ctx.star_id,
-                                parent.planet_mass,
-                                ctx.gas_giant_arrangement,
-                                moon_id,
-                                &moon_stub.own_orbit,
-                                moon_orbit_distance,
-                                parent.parent_orbit.average_distance_from_system_center,
-                                false,
-                                parent.blackbody_temperature,
-                                moon_clone.mass,
-                                moon_clone.size,
-                                true,
-                                ctx.settings(),
-                            )),
-                            moon_orbit_distance,
-                            false,
-                            parent.blackbody_temperature,
-                            moon_clone.mass,
-                            moon_clone.radius,
-                            moon_clone.size,
-                            &mut special_traits,
-                            &Vec::new(),
-                            true,
-                            moon_distance,
-                            ctx.settings(),
-                        ));
+                        let body = OrbitingBody {
+                            ctx,
+                            id: moon_id,
+                            distance: moon_orbit_distance,
+                            mass: moon_clone.mass,
+                            radius: moon_clone.radius,
+                            size: moon_clone.size,
+                            is_gas_giant: false,
+                            blackbody_temperature: parent.blackbody_temperature,
+                            around: Primary::Planet {
+                                mass: parent.planet_mass,
+                                orbital_period: parent.planet_orbital_period,
+                                moon_distance,
+                            },
+                        };
+                        let path =
+                            generate_path(&body, moon_stub.own_orbit.clone().unwrap_or_default());
+                        moon_stub.own_orbit =
+                            Some(generate_turning(&body, path, &[], &mut special_traits));
 
                         if let AstronomicalObject::TelluricBody(moon) = &mut moon_stub.object {
                             if let CelestialBodyDetails::Telluric(moon_details) = &mut moon.details
@@ -951,7 +931,7 @@ impl MoonGenerator {
 }
 
 pub(crate) fn get_major_moons(
-    moons: &Vec<OrbitalPoint>,
+    moons: &[OrbitalPoint],
 ) -> Filter<Iter<'_, OrbitalPoint>, fn(&&OrbitalPoint) -> bool> {
     moons.iter().filter(|moon_point| {
         if let AstronomicalObject::TelluricBody(moon) = &moon_point.object {

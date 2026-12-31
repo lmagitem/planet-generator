@@ -1,7 +1,7 @@
 use crate::system::celestial_body::generator::{
     generate_acceptable_telluric_parameters, get_world_type,
 };
-use crate::system::celestial_body::moon::types::{MoonDistance, ParentBodyInfo};
+use crate::system::celestial_body::moon::types::ParentBodyInfo;
 use crate::system::celestial_body::moon::MoonGenerator;
 use crate::system::celestial_body::telluric::peculiarities::generate_peculiarities;
 use crate::system::celestial_body::telluric::types::TelluricBodyComposition;
@@ -25,13 +25,12 @@ use crate::system::celestial_disk::CelestialDisk;
 use crate::system::contents::utils::{calculate_blackbody_temperature, calculate_surface_gravity};
 use crate::system::contents::zones::get_orbit_with_updated_zone;
 use crate::system::orbital_point::generator::{
-    complete_orbit_with_orbital_period, complete_orbit_with_rotation_and_axis,
+    generate_path, generate_turning, OrbitingBody, Primary,
 };
 use crate::system::orbital_point::types::AstronomicalObject;
 use crate::system::orbital_point::types::Orbit;
 use crate::system::orbital_point::OrbitalPoint;
 use crate::system::star::types::StarGenContext;
-use crate::utils::conversion::ConversionUtils;
 use crate::utils::string::StringUtils;
 use seeded_dice_roller::SeededDiceRoller;
 use std::fmt::Write as _;
@@ -310,29 +309,23 @@ fn generate_body(
         &mut rng,
     );
 
-    // A moon turns around its planet, not around the star: its period and rotation come from the moon generator.
-    let given_orbit = own_orbit.clone().unwrap_or_default();
-    let mut orbit = if is_moon {
-        given_orbit.clone()
-    } else {
-        complete_orbit_with_orbital_period(
-            ctx.system.coord,
-            ctx.system.system_index,
-            ctx.star_id,
-            ConversionUtils::solar_mass_to_earth_mass(ctx.star_mass),
-            ctx.gas_giant_arrangement,
-            body_id,
-            &own_orbit,
-            orbit_distance,
-            given_orbit.average_distance_from_system_center,
-            false,
-            blackbody_temp,
-            mass,
-            size,
-            is_moon,
-            ctx.settings(),
-        )
+    let body = OrbitingBody {
+        ctx,
+        id: body_id,
+        distance: orbit_distance,
+        mass,
+        radius,
+        size,
+        is_gas_giant: false,
+        blackbody_temperature: blackbody_temp,
+        around: Primary::Star,
     };
+    let given_orbit = own_orbit.clone().unwrap_or_default();
+    let mut orbit = given_orbit.clone();
+    // A moon turns around its planet, not around the star: its period and rotation come from the moon generator.
+    if !is_moon {
+        orbit = generate_path(&body, orbit);
+    }
     orbit = get_orbit_with_updated_zone(orbit, blackbody_temp);
 
     let moons = MoonGenerator::generate_planets_moons(
@@ -353,29 +346,7 @@ fn generate_body(
     );
 
     if !is_moon {
-        orbit = complete_orbit_with_rotation_and_axis(
-            ctx.system.coord,
-            ctx.system.system_index,
-            ctx.star_id,
-            ctx.star_age,
-            ConversionUtils::solar_mass_to_earth_mass(ctx.star_mass),
-            None,
-            ctx.gas_giant_arrangement,
-            ctx.system.system_traits,
-            body_id,
-            &Some(orbit),
-            orbit_distance,
-            false,
-            blackbody_temp,
-            mass,
-            radius,
-            size,
-            &mut special_traits,
-            &moons,
-            is_moon,
-            MoonDistance::Any,
-            ctx.settings(),
-        );
+        orbit = generate_turning(&body, orbit, &moons, &mut special_traits);
     }
 
     let world = WorldGenerator::bundle_world_first_pass(

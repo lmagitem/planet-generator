@@ -2,7 +2,7 @@ use crate::generator::types::GenerationSettings;
 use crate::prelude::types::{TelluricRotationDifference, TideLockTarget};
 use crate::system::celestial_body::gaseous::constants::MASS_TO_DENSITY_DATASET;
 use crate::system::celestial_body::gaseous::GaseousBodyDetails;
-use crate::system::celestial_body::moon::types::{MoonDistance, ParentBodyInfo};
+use crate::system::celestial_body::moon::types::ParentBodyInfo;
 use crate::system::celestial_body::moon::MoonGenerator;
 use crate::system::celestial_body::traits::CelestialBodySpecialTrait;
 use crate::system::celestial_body::types::CelestialBodyComposition;
@@ -18,14 +18,13 @@ use crate::system::contents::utils::{
 };
 use crate::system::contents::zones::get_orbit_with_updated_zone;
 use crate::system::orbital_point::generator::{
-    complete_orbit_with_orbital_period, complete_orbit_with_rotation_and_axis,
+    generate_path, generate_turning, OrbitingBody, Primary,
 };
 use crate::system::orbital_point::types::AstronomicalObject;
 use crate::system::orbital_point::types::Orbit;
 use crate::system::orbital_point::OrbitalPoint;
 use crate::system::star::types::StarGenContext;
 use crate::system::star::types::StarSpectralType;
-use crate::utils::conversion::ConversionUtils;
 use crate::utils::math::MathUtils;
 use crate::utils::string::StringUtils;
 use seeded_dice_roller::SeededDiceRoller;
@@ -143,23 +142,18 @@ impl GaseousBodyDetails {
             let surface_gravity = calculate_surface_gravity(density, radius);
             // TODO: Atmospheric composition
 
-            this_orbit = complete_orbit_with_orbital_period(
-                ctx.system.coord,
-                ctx.system.system_index,
-                ctx.star_id,
-                ConversionUtils::solar_mass_to_earth_mass(ctx.star_mass),
-                ctx.gas_giant_arrangement,
-                body_id,
-                &Some(orbit.clone()),
-                orbit_distance,
-                orbit.clone().average_distance_from_system_center,
-                true,
-                blackbody_temp,
+            let body = OrbitingBody {
+                ctx,
+                id: body_id,
+                distance: orbit_distance,
                 mass,
+                radius,
                 size,
-                false,
-                settings,
-            );
+                is_gas_giant: true,
+                blackbody_temperature: blackbody_temp,
+                around: Primary::Star,
+            };
+            this_orbit = generate_path(&body, orbit.clone());
             this_orbit = get_orbit_with_updated_zone(this_orbit.clone(), blackbody_temp);
 
             moons = MoonGenerator::generate_giants_moons(
@@ -180,29 +174,7 @@ impl GaseousBodyDetails {
             );
 
             let mut telluric_special_traits = Vec::new();
-            this_orbit = complete_orbit_with_rotation_and_axis(
-                ctx.system.coord,
-                ctx.system.system_index,
-                ctx.star_id,
-                ctx.star_age,
-                ConversionUtils::solar_mass_to_earth_mass(ctx.star_mass),
-                None,
-                ctx.gas_giant_arrangement,
-                ctx.system.system_traits,
-                body_id,
-                &Some(this_orbit),
-                orbit_distance,
-                true,
-                blackbody_temp,
-                mass,
-                radius,
-                size,
-                &mut telluric_special_traits,
-                &moons,
-                false,
-                MoonDistance::Any,
-                settings,
-            );
+            this_orbit = generate_turning(&body, this_orbit, &moons, &mut telluric_special_traits);
             if telluric_special_traits.contains(&CelestialBodySpecialTrait::UnusualRotation(
                 TelluricRotationDifference::Resonant,
             )) {

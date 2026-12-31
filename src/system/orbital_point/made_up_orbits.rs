@@ -23,14 +23,13 @@ use crate::system::celestial_body::types::{CelestialBodyDetails, CelestialBodySi
 use crate::system::celestial_body::CelestialBody;
 use crate::system::contents::types::GasGiantArrangement;
 use crate::system::orbital_point::generator::{
-    complete_orbit_with_orbital_period, complete_orbit_with_rotation_and_axis,
+    generate_path, generate_turning, OrbitingBody, Primary,
 };
 use crate::system::orbital_point::types::{AstronomicalObject, Orbit};
 use crate::system::orbital_point::OrbitalPoint;
 use crate::system::star::types::{StarGenContext, StarLuminosityClass, StarSpectralType};
 use crate::system::types::{CataclysmSeverity, SystemGenContext, SystemPeculiarity};
 use crate::universe::Universe;
-use crate::utils::conversion::ConversionUtils;
 use crate::utils::made_up::{near, pick, Steps};
 use seeded_dice_roller::SeededDiceRoller;
 use std::rc::Rc;
@@ -180,73 +179,39 @@ fn made_up_orbit(
     let radius = near(rng, &[0.1, 0.3, 1.0, 3.0, 11.0]);
     let size = made_up_size(rng);
     let is_gas_giant = !is_moon && rng.gen_bool();
-    let temperature = pick(rng, &[50, 169, 170, 171, 400]);
-    let given_orbit = Some(Orbit {
+    let blackbody_temperature = pick(rng, &[50, 169, 170, 171, 400]);
+    let given_orbit = Orbit {
         primary_body_id: 1,
         id: Some(id),
         average_distance_from_system_center: rng.gen_range(0.0..50.0),
         ..Default::default()
-    });
-    let (distance, orbited_mass, orbited_period, moon_distance, moons) = if is_moon {
-        (
-            near(rng, &[0.0005, 0.002, 0.01, 0.05]),
-            near(rng, &[1.0, 17.0, 318.0]),
-            Some(near(rng, &[10.0, 365.0, 4000.0]) as f32),
-            made_up_moon_distance(rng),
-            Vec::new(),
-        )
-    } else {
-        (
-            near(rng, &[0.05, 0.2, 0.4, 1.0, 5.0, 30.0]),
-            ConversionUtils::solar_mass_to_earth_mass(ctx.star_mass),
-            None,
-            MoonDistance::Any,
-            made_up_moons(rng),
-        )
     };
-    let mut special_traits = made_up_peculiarities(rng);
-    let first_half = complete_orbit_with_orbital_period(
-        ctx.system.coord,
-        ctx.system.system_index,
-        ctx.star_id,
-        orbited_mass,
-        ctx.gas_giant_arrangement,
+    let (distance, around, moons) = if is_moon {
+        let distance = near(rng, &[0.0005, 0.002, 0.01, 0.05]);
+        let planet = Primary::Planet {
+            mass: near(rng, &[1.0, 17.0, 318.0]),
+            orbital_period: near(rng, &[10.0, 365.0, 4000.0]) as f32,
+            moon_distance: made_up_moon_distance(rng),
+        };
+        (distance, planet, Vec::new())
+    } else {
+        let distance = near(rng, &[0.05, 0.2, 0.4, 1.0, 5.0, 30.0]);
+        (distance, Primary::Star, made_up_moons(rng))
+    };
+    let body = OrbitingBody {
+        ctx: &ctx,
         id,
-        &given_orbit,
         distance,
-        given_orbit
-            .as_ref()
-            .map_or(0.0, |orbit| orbit.average_distance_from_system_center),
-        is_gas_giant,
-        temperature,
-        mass,
-        size,
-        is_moon,
-        ctx.settings(),
-    );
-    let second_half = complete_orbit_with_rotation_and_axis(
-        ctx.system.coord,
-        ctx.system.system_index,
-        ctx.star_id,
-        ctx.star_age,
-        orbited_mass,
-        orbited_period,
-        ctx.gas_giant_arrangement,
-        ctx.system.system_traits,
-        id,
-        &Some(first_half.clone()),
-        distance,
-        is_gas_giant,
-        temperature,
         mass,
         radius,
         size,
-        &mut special_traits,
-        &moons,
-        is_moon,
-        moon_distance,
-        ctx.settings(),
-    );
+        is_gas_giant,
+        blackbody_temperature,
+        around,
+    };
+    let mut special_traits = made_up_peculiarities(rng);
+    let first_half = generate_path(&body, given_orbit);
+    let second_half = generate_turning(&body, first_half.clone(), &moons, &mut special_traits);
     (first_half, second_half, special_traits)
 }
 

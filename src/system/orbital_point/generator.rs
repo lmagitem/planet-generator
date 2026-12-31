@@ -1,5 +1,3 @@
-use crate::galaxy::map::hex::types::SpaceCoordinates;
-use crate::generator::types::GenerationSettings;
 use crate::prelude::TelluricRotationDifference::Retrograde;
 use crate::system::celestial_body::moon::generator::get_major_moons;
 use crate::system::celestial_body::moon::types::MoonDistance;
@@ -12,12 +10,65 @@ use crate::system::contents::types::GasGiantArrangement;
 use crate::system::orbital_point::types::AstronomicalObject;
 use crate::system::orbital_point::types::Orbit;
 use crate::system::orbital_point::OrbitalPoint;
+use crate::system::star::types::StarGenContext;
 use crate::system::types::CataclysmSeverity;
 use crate::system::types::SystemPeculiarity;
 use crate::utils::conversion::ConversionUtils;
 use crate::utils::math::MathUtils;
 use seeded_dice_roller::SeededDiceRoller;
 use std::mem::discriminant;
+
+/// A planet or a moon whose orbit is being generated.
+pub(crate) struct OrbitingBody<'a> {
+    pub ctx: &'a StarGenContext<'a>,
+    pub id: u32,
+    /// The average distance to what it turns around, in astronomical units.
+    pub distance: f64,
+    /// In Earth masses.
+    pub mass: f64,
+    /// In Earth radii.
+    pub radius: f64,
+    pub size: CelestialBodySize,
+    pub is_gas_giant: bool,
+    /// In kelvins.
+    pub blackbody_temperature: u32,
+    pub around: Primary,
+}
+
+/// What a body turns around.
+#[derive(Clone, Copy)]
+pub(crate) enum Primary {
+    /// The star of the context.
+    Star,
+    /// The planet of a moon.
+    Planet {
+        /// In Earth masses.
+        mass: f64,
+        /// How long the planet itself takes to go around its star, in terran days.
+        orbital_period: f32,
+        /// The group of moons that the moon belongs to.
+        moon_distance: MoonDistance,
+    },
+}
+
+impl OrbitingBody<'_> {
+    fn is_moon(&self) -> bool {
+        matches!(self.around, Primary::Planet { .. })
+    }
+
+    /// The mass of what the body turns around, in Earth masses.
+    fn primary_mass(&self) -> f64 {
+        match self.around {
+            Primary::Star => ConversionUtils::solar_mass_to_earth_mass(self.ctx.star_mass),
+            Primary::Planet { mass, .. } => mass,
+        }
+    }
+
+    /// The dice of one step in the generation of the orbit.
+    fn dice(&self, step: &str) -> SeededDiceRoller {
+        self.ctx.body_dice(self.id, step)
+    }
+}
 
 /// Calculates the orbital period between two bodies.
 ///
@@ -64,81 +115,47 @@ pub fn calculate_orbital_period_from_earth_masses(
     )
 }
 
-pub fn complete_orbit_with_orbital_period(
-    coord: SpaceCoordinates,
-    system_index: u16,
-    star_id: u32,
-    orbited_object_mass: f64,
-    gas_giant_arrangement: GasGiantArrangement,
-    orbital_point_id: u32,
-    own_orbit: &Option<Orbit>,
-    orbit_distance: f64,
-    orbited_distance_from_center: f64,
-    is_gas_giant: bool,
-    blackbody_temp: u32,
-    mass: f64,
-    size: CelestialBodySize,
-    is_moon: bool,
-    settings: &GenerationSettings,
-) -> Orbit {
-    let mut this_orbit = own_orbit.clone().unwrap_or_default();
-    this_orbit.average_distance = orbit_distance;
-    this_orbit.average_distance_from_system_center = orbit_distance + orbited_distance_from_center;
-    this_orbit.orbital_period =
-        calculate_orbital_period_from_earth_masses(orbit_distance, orbited_object_mass, mass)
-            as f32;
-    let (eccentricity, min_separation, max_separation) = calculate_planet_orbit_eccentricity(
-        &coord,
-        system_index,
-        star_id,
-        gas_giant_arrangement,
-        orbital_point_id,
-        orbit_distance,
-        &settings,
-        blackbody_temp,
-        size,
-        is_gas_giant,
-        is_moon,
-    );
-    this_orbit.eccentricity = eccentricity as f32;
-    this_orbit.min_separation = min_separation;
-    this_orbit.max_separation = max_separation;
-
-    this_orbit
+/// Generates the first half of an orbit: how long a turn takes and how stretched the path is.
+///
+/// `given_orbit` holds the ids, the zone, and how far what the body turns around is from the center
+/// of the system.
+///
+/// The moons of a planet depend on this half, and [`generate_turning`] depends on the moons.
+pub(crate) fn generate_path(body: &OrbitingBody, given_orbit: Orbit) -> Orbit {
+    let orbital_period =
+        calculate_orbital_period_from_earth_masses(body.distance, body.primary_mass(), body.mass);
+    let (eccentricity, min_separation, max_separation) = generate_eccentricity(body);
+    Orbit {
+        average_distance: body.distance,
+        average_distance_from_system_center: body.distance
+            + given_orbit.average_distance_from_system_center,
+        orbital_period: orbital_period as f32,
+        eccentricity: eccentricity as f32,
+        min_separation,
+        max_separation,
+        ..given_orbit
+    }
 }
 
-pub fn complete_orbit_with_rotation_and_axis(
-    coord: SpaceCoordinates,
-    system_index: u16,
-    star_id: u32,
-    star_age: f32,
-    orbited_object_mass: f64,
-    orbited_object_orbital_period: Option<f32>,
-    gas_giant_arrangement: GasGiantArrangement,
-    system_traits: &Vec<SystemPeculiarity>,
-    orbital_point_id: u32,
-    own_orbit: &Option<Orbit>,
-    orbit_distance: f64,
-    is_gas_giant: bool,
-    _blackbody_temp: u32,
-    mass: f64,
-    radius: f64,
-    size: CelestialBodySize,
+/// Generates the second half of an orbit: how the body turns around itself, and how its axis and
+/// its orbit are tilted.
+///
+/// `path` is the result of [`generate_path`], and `moons` are the moons of the body itself.
+pub(crate) fn generate_turning(
+    body: &OrbitingBody,
+    path: Orbit,
+    moons: &[OrbitalPoint],
     special_traits: &mut Vec<CelestialBodySpecialTrait>,
-    moons: &Vec<OrbitalPoint>,
-    is_moon: bool,
-    moon_distance: MoonDistance,
-    settings: &GenerationSettings,
 ) -> Orbit {
-    let mut this_orbit = own_orbit.clone().unwrap_or_default();
-    let eccentricity = this_orbit.eccentricity;
-    let tidal_braking = if is_moon {
+    let mut orbit = path;
+    let star_age = f64::from(body.ctx.star_age);
+    let tidal_braking = if body.is_moon() {
         calculate_moon_tidal_braking(
-            radius,
-            orbited_object_mass,
-            orbit_distance,
-            star_age as f64,
-            mass,
+            body.radius,
+            body.primary_mass(),
+            body.distance,
+            star_age,
+            body.mass,
         )
     } else {
         let moons_masses_and_radii: Vec<(f64, f64)> = moons
@@ -161,76 +178,27 @@ pub fn complete_orbit_with_rotation_and_axis(
             })
             .collect::<Vec<(f64, f64)>>();
         calculate_planet_tidal_braking(
-            radius,
-            orbited_object_mass,
-            orbit_distance,
-            star_age as f64,
-            mass,
+            body.radius,
+            body.primary_mass(),
+            body.distance,
+            star_age,
+            body.mass,
             moons_masses_and_radii,
         )
     };
-    this_orbit.rotation = generate_rotation_period(
-        coord,
-        system_index,
-        star_id,
-        orbital_point_id,
-        &mut this_orbit,
-        size,
-        is_gas_giant,
-        special_traits,
-        eccentricity as f64,
-        tidal_braking,
-        moons,
-        is_moon,
-        settings,
-    );
-    this_orbit.day_length =
-        calculate_day_length(orbited_object_orbital_period, is_moon, &this_orbit);
-    this_orbit.axial_tilt = generate_axial_tilt(
-        coord,
-        system_index,
-        star_id,
-        orbital_point_id,
-        special_traits,
-        settings,
-    );
-    this_orbit.inclination = generate_inclination(
-        &coord,
-        &system_index,
-        &star_id,
-        gas_giant_arrangement,
-        system_traits,
-        &orbital_point_id,
-        size,
-        is_moon,
-        moon_distance,
-        special_traits,
-        &settings,
-    );
-
-    this_orbit
+    orbit.rotation = generate_rotation(body, &orbit, tidal_braking, moons, special_traits);
+    orbit.day_length = calculate_day_length(body, &orbit);
+    orbit.axial_tilt = generate_axial_tilt(body, special_traits);
+    orbit.inclination = generate_inclination(body, special_traits);
+    orbit
 }
 
 fn generate_inclination(
-    coord: &SpaceCoordinates,
-    system_index: &u16,
-    star_id: &u32,
-    gas_giant_arrangement: GasGiantArrangement,
-    system_traits: &Vec<SystemPeculiarity>,
-    orbital_point_id: &u32,
-    size: CelestialBodySize,
-    is_moon: bool,
-    moon_distance: MoonDistance,
+    body: &OrbitingBody,
     special_traits: &mut Vec<CelestialBodySpecialTrait>,
-    settings: &&GenerationSettings,
 ) -> f32 {
-    let mut rng = SeededDiceRoller::new(
-        &settings.seed,
-        &format!(
-            "sys_{}_{}_str_{}_bdy{}_incl",
-            coord, system_index, star_id, orbital_point_id
-        ),
-    );
+    let mut rng = body.dice("incl");
+    let size = body.size;
 
     let mut modifier = if size == CelestialBodySize::Hypergiant
         || size == CelestialBodySize::Supergiant
@@ -248,8 +216,8 @@ fn generate_inclination(
     } else {
         8
     };
-    modifier += if is_moon {
-        match moon_distance {
+    modifier += match body.around {
+        Primary::Planet { moon_distance, .. } => match moon_distance {
             MoonDistance::Any | MoonDistance::Ring => 0,
             MoonDistance::BeforeMajor
             | MoonDistance::Close
@@ -257,18 +225,12 @@ fn generate_inclination(
             | MoonDistance::MajorGiantClose => -6,
             MoonDistance::Medium | MoonDistance::MediumOrFar => 3,
             MoonDistance::Far => 12,
-        }
-    } else {
-        0
-    };
-    modifier += if !is_moon {
-        match gas_giant_arrangement {
+        },
+        Primary::Star => match body.ctx.gas_giant_arrangement {
             GasGiantArrangement::ConventionalGasGiant => -3,
             GasGiantArrangement::NoGasGiant | GasGiantArrangement::EpistellarGasGiant => 0,
             GasGiantArrangement::EccentricGasGiant => 6,
-        }
-    } else {
-        0
+        },
     };
     let mut retrograde_modifier = if size == CelestialBodySize::Hypergiant
         || size == CelestialBodySize::Supergiant
@@ -287,6 +249,7 @@ fn generate_inclination(
         7
     };
 
+    let system_traits = body.ctx.system.system_traits;
     if system_traits.len() > 0 {
         system_traits.iter().for_each(|t| {
             if discriminant(t)
@@ -343,21 +306,8 @@ fn generate_inclination(
     inclination
 }
 
-fn generate_axial_tilt(
-    coord: SpaceCoordinates,
-    system_index: u16,
-    star_id: u32,
-    orbital_point_id: u32,
-    special_traits: &mut Vec<CelestialBodySpecialTrait>,
-    settings: &GenerationSettings,
-) -> f32 {
-    let mut rng = SeededDiceRoller::new(
-        &settings.seed,
-        &format!(
-            "sys_{}_{}_str_{}_bdy{}_axt",
-            coord, system_index, star_id, orbital_point_id
-        ),
-    );
+fn generate_axial_tilt(body: &OrbitingBody, special_traits: &[CelestialBodySpecialTrait]) -> f32 {
+    let mut rng = body.dice("axt");
 
     let modifier = if special_traits.contains(&CelestialBodySpecialTrait::UnusualAxialTilt(
         TelluricAxialTiltDifference::Minimal,
@@ -405,17 +355,12 @@ fn generate_axial_tilt(
     axial_tilt
 }
 
-fn calculate_day_length(
-    orbited_object_orbital_period: Option<f32>,
-    is_moon: bool,
-    this_orbit: &Orbit,
-) -> f32 {
-    let sidereal_period: f32 = if is_moon {
-        // Callers always provide the parent's orbital period for moons; falling
-        // back to the body's own period is deterministic and unreachable.
-        orbited_object_orbital_period.unwrap_or(this_orbit.orbital_period)
-    } else {
-        this_orbit.orbital_period
+/// The time between two sunrises. For a moon, the period of its planet counts: that is how long it
+/// takes both to go around the star.
+fn calculate_day_length(body: &OrbitingBody, this_orbit: &Orbit) -> f32 {
+    let sidereal_period: f32 = match body.around {
+        Primary::Planet { orbital_period, .. } => orbital_period,
+        Primary::Star => this_orbit.orbital_period,
     };
     let day_length = if sidereal_period == this_orbit.rotation {
         f32::INFINITY
@@ -425,37 +370,23 @@ fn calculate_day_length(
     day_length
 }
 
-fn generate_rotation_period(
-    coord: SpaceCoordinates,
-    system_index: u16,
-    star_id: u32,
-    orbital_point_id: u32,
-    this_orbit: &mut Orbit,
-    size: CelestialBodySize,
-    is_gas_giant: bool,
-    special_traits: &mut Vec<CelestialBodySpecialTrait>,
-    eccentricity: f64,
+fn generate_rotation(
+    body: &OrbitingBody,
+    this_orbit: &Orbit,
     tidal_braking: u32,
-    moons: &Vec<OrbitalPoint>,
-    is_moon: bool,
-    settings: &GenerationSettings,
+    moons: &[OrbitalPoint],
+    special_traits: &mut Vec<CelestialBodySpecialTrait>,
 ) -> f32 {
-    let mut rng = SeededDiceRoller::new(
-        &settings.seed,
-        &format!(
-            "sys_{}_{}_str_{}_bdy{}_rot",
-            coord, system_index, star_id, orbital_point_id
-        ),
-    );
+    let mut rng = body.dice("rot");
+    let size = body.size;
 
     let mut rotation = 0.0;
     if tidal_braking >= 50 {
         tide_lock_given_body(
-            special_traits,
+            body,
+            this_orbit,
             moons,
-            this_orbit.orbital_period,
-            is_gas_giant,
-            eccentricity,
+            special_traits,
             &mut rng,
             &mut rotation,
         );
@@ -528,11 +459,10 @@ fn generate_rotation_period(
 
         if rotation >= this_orbit.orbital_period {
             tide_lock_given_body(
-                special_traits,
+                body,
+                this_orbit,
                 moons,
-                this_orbit.orbital_period,
-                is_gas_giant,
-                eccentricity,
+                special_traits,
                 &mut rng,
                 &mut rotation,
             );
@@ -540,7 +470,7 @@ fn generate_rotation_period(
     }
 
     let retrograde_roll = rng.roll(3, 6, 0);
-    rotation = if !is_moon && retrograde_roll >= 13 || retrograde_roll >= 17 {
+    rotation = if !body.is_moon() && retrograde_roll >= 13 || retrograde_roll >= 17 {
         special_traits.push(CelestialBodySpecialTrait::UnusualRotation(Retrograde));
         -rotation
     } else {
@@ -558,15 +488,15 @@ fn generate_rotation_period(
 
 /// Tide-lock the given body, to its closest major moon if it's a planet that has one, to the body it orbits instead if not..
 fn tide_lock_given_body(
+    body: &OrbitingBody,
+    this_orbit: &Orbit,
+    moons: &[OrbitalPoint],
     special_traits: &mut Vec<CelestialBodySpecialTrait>,
-    moons: &Vec<OrbitalPoint>,
-    orbital_period: f32,
-    is_gas_giant: bool,
-    eccentricity: f64,
     rng: &mut SeededDiceRoller,
     rotation: &mut f32,
 ) {
-    let closest_major_moon = if is_gas_giant {
+    let orbital_period = this_orbit.orbital_period;
+    let closest_major_moon = if body.is_gas_giant {
         None
     } else {
         get_major_moons(moons).min_by(|a, b| {
@@ -592,7 +522,7 @@ fn tide_lock_given_body(
         CelestialBodySpecialTrait::TideLocked(TideLockTarget::Orbited)
     };
 
-    if eccentricity >= 0.1 {
+    if f64::from(this_orbit.eccentricity) >= 0.1 {
         if rng.roll(3, 6, 0) >= 16 {
             to_add =
                 CelestialBodySpecialTrait::UnusualRotation(TelluricRotationDifference::Resonant);
@@ -674,35 +604,20 @@ fn calculate_moon_tidal_braking(
     total_tidal_effect.round() as u32
 }
 
-pub fn calculate_planet_orbit_eccentricity(
-    coord: &SpaceCoordinates,
-    system_index: u16,
-    star_id: u32,
-    gas_giant_arrangement: GasGiantArrangement,
-    orbital_point_id: u32,
-    orbit_distance: f64,
-    settings: &GenerationSettings,
-    blackbody_temp: u32,
-    size: CelestialBodySize,
-    is_gas_giant: bool,
-    is_moon: bool,
-) -> (f64, f64, f64) {
-    let mut rng = SeededDiceRoller::new(
-        &settings.seed,
-        &format!(
-            "sys_{}_{}_str_{}_bdy{}_ect",
-            coord, system_index, star_id, orbital_point_id
-        ),
-    );
+/// Generates the eccentricity, and the smallest and largest distance that follow from it.
+fn generate_eccentricity(body: &OrbitingBody) -> (f64, f64, f64) {
+    let mut rng = body.dice("ect");
+    let orbit_distance = body.distance;
+    let gas_giant_arrangement = body.ctx.gas_giant_arrangement;
     let eccentricity_modifier =
-        if !is_moon && gas_giant_arrangement == GasGiantArrangement::ConventionalGasGiant {
+        if !body.is_moon() && gas_giant_arrangement == GasGiantArrangement::ConventionalGasGiant {
             -6
-        } else if is_gas_giant
+        } else if body.is_gas_giant
             && gas_giant_arrangement == GasGiantArrangement::EccentricGasGiant
-            && blackbody_temp < 170
+            && body.blackbody_temperature < 170
         {
             -4
-        } else if is_moon && size != CelestialBodySize::Puny {
+        } else if body.is_moon() && body.size != CelestialBodySize::Puny {
             -2
         } else {
             0

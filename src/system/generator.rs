@@ -747,7 +747,7 @@ fn update_existing_orbits(all_objects: &mut Vec<OrbitalPoint>) {
 /// per pair; both members carry the same value (aligned apsides), which the
 /// forbidden-zone formula (a1 + a2) * (1 -/+ e) relies upon.
 ///
-/// The curve mirrors the style of `calculate_planet_orbit_eccentricity` (a 3d6 table
+/// The curve mirrors the style of `generate_eccentricity` for planets (a 3d6 table
 /// plus a small jitter), weighted towards low values: most close binaries are tidally
 /// circularized, so the zero bucket (e <= 0.05) is the most likely outcome (~26%,
 /// exact 0.0 about half of that after jitter) and the result is clamped to 0.0..=0.6.

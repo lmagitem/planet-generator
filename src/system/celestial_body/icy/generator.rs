@@ -2,7 +2,7 @@ use crate::system::celestial_body::generator::{
     generate_acceptable_telluric_parameters, get_world_type,
 };
 use crate::system::celestial_body::icy::IcyBodyDetails;
-use crate::system::celestial_body::moon::types::{MoonDistance, ParentBodyInfo};
+use crate::system::celestial_body::moon::types::ParentBodyInfo;
 use crate::system::celestial_body::moon::MoonGenerator;
 use crate::system::celestial_body::telluric::generator::make_belt;
 use crate::system::celestial_body::telluric::peculiarities::generate_peculiarities;
@@ -24,13 +24,12 @@ use crate::system::contents::utils::{
 };
 use crate::system::contents::zones::get_orbit_with_updated_zone;
 use crate::system::orbital_point::generator::{
-    complete_orbit_with_orbital_period, complete_orbit_with_rotation_and_axis,
+    generate_path, generate_turning, OrbitingBody, Primary,
 };
 use crate::system::orbital_point::types::AstronomicalObject;
 use crate::system::orbital_point::types::Orbit;
 use crate::system::orbital_point::OrbitalPoint;
 use crate::system::star::types::StarGenContext;
-use crate::utils::conversion::ConversionUtils;
 use crate::utils::string::StringUtils;
 use seeded_dice_roller::SeededDiceRoller;
 use std::fmt::Write as _;
@@ -134,7 +133,6 @@ impl IcyBodyDetails {
                 radius = new_radius;
                 mass = new_mass;
 
-                let body_type = CelestialBodyComposition::Icy;
                 let surface_gravity = calculate_surface_gravity(density, radius);
                 let world_type = get_world_type(
                     size,
@@ -145,30 +143,22 @@ impl IcyBodyDetails {
                     &mut rng,
                 );
 
-                let mut this_orbit = if !is_moon {
-                    complete_orbit_with_orbital_period(
-                        ctx.system.coord,
-                        ctx.system.system_index,
-                        ctx.star_id,
-                        ConversionUtils::solar_mass_to_earth_mass(ctx.star_mass),
-                        ctx.gas_giant_arrangement,
-                        body_id,
-                        &own_orbit,
-                        orbit_distance,
-                        own_orbit
-                            .clone()
-                            .unwrap_or_default()
-                            .average_distance_from_system_center,
-                        body_type == CelestialBodyComposition::Gaseous,
-                        blackbody_temp,
-                        mass,
-                        size,
-                        is_moon,
-                        ctx.settings(),
-                    )
-                } else {
-                    own_orbit.clone().unwrap_or_default()
+                let body = OrbitingBody {
+                    ctx,
+                    id: body_id,
+                    distance: orbit_distance,
+                    mass,
+                    radius,
+                    size,
+                    is_gas_giant: false,
+                    blackbody_temperature: blackbody_temp,
+                    around: Primary::Star,
                 };
+                let mut this_orbit = own_orbit.clone().unwrap_or_default();
+                // A moon turns around its planet, not around the star: its period and rotation come from the moon generator.
+                if !is_moon {
+                    this_orbit = generate_path(&body, this_orbit);
+                }
 
                 moons = MoonGenerator::generate_planets_moons(
                     ctx,
@@ -187,33 +177,9 @@ impl IcyBodyDetails {
                     next_id,
                 );
 
-                this_orbit = if !is_moon {
-                    complete_orbit_with_rotation_and_axis(
-                        ctx.system.coord,
-                        ctx.system.system_index,
-                        ctx.star_id,
-                        ctx.star_age,
-                        ConversionUtils::solar_mass_to_earth_mass(ctx.star_mass),
-                        None,
-                        ctx.gas_giant_arrangement,
-                        ctx.system.system_traits,
-                        body_id,
-                        &Some(this_orbit),
-                        orbit_distance,
-                        body_type == CelestialBodyComposition::Gaseous,
-                        blackbody_temp,
-                        mass,
-                        radius,
-                        size,
-                        &mut special_traits,
-                        &moons,
-                        is_moon,
-                        MoonDistance::Any,
-                        ctx.settings(),
-                    )
-                } else {
-                    this_orbit
-                };
+                if !is_moon {
+                    this_orbit = generate_turning(&body, this_orbit, &moons, &mut special_traits);
+                }
 
                 to_return = WorldGenerator::bundle_world_first_pass(
                     ctx.star_name.clone(),
@@ -244,26 +210,18 @@ impl IcyBodyDetails {
             let radius = calculate_radius(mass, density as f64);
             let surface_gravity = calculate_surface_gravity(density, radius);
 
-            let mut this_orbit = complete_orbit_with_orbital_period(
-                ctx.system.coord,
-                ctx.system.system_index,
-                ctx.star_id,
-                ConversionUtils::solar_mass_to_earth_mass(ctx.star_mass),
-                ctx.gas_giant_arrangement,
-                body_id,
-                &own_orbit,
-                orbit_distance,
-                own_orbit
-                    .clone()
-                    .unwrap_or_default()
-                    .average_distance_from_system_center,
-                true,
-                blackbody_temp,
+            let body = OrbitingBody {
+                ctx,
+                id: body_id,
+                distance: orbit_distance,
                 mass,
+                radius,
                 size,
-                false,
-                ctx.settings(),
-            );
+                is_gas_giant: true,
+                blackbody_temperature: blackbody_temp,
+                around: Primary::Star,
+            };
+            let mut this_orbit = generate_path(&body, own_orbit.clone().unwrap_or_default());
             this_orbit = get_orbit_with_updated_zone(this_orbit.clone(), blackbody_temp);
 
             moons = MoonGenerator::generate_giants_moons(
@@ -283,29 +241,7 @@ impl IcyBodyDetails {
                 next_id,
             );
 
-            this_orbit = complete_orbit_with_rotation_and_axis(
-                ctx.system.coord,
-                ctx.system.system_index,
-                ctx.star_id,
-                ctx.star_age,
-                ConversionUtils::solar_mass_to_earth_mass(ctx.star_mass),
-                None,
-                ctx.gas_giant_arrangement,
-                ctx.system.system_traits,
-                body_id,
-                &Some(this_orbit),
-                orbit_distance,
-                true,
-                blackbody_temp,
-                mass,
-                radius,
-                size,
-                &mut special_traits,
-                &moons,
-                false,
-                MoonDistance::Any,
-                ctx.settings(),
-            );
+            this_orbit = generate_turning(&body, this_orbit, &moons, &mut special_traits);
 
             to_return = OrbitalPoint::new(
                 body_id,
