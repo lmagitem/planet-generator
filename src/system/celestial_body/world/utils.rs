@@ -33,7 +33,7 @@ pub fn get_category_from_temperature(blackbody_temperature: u32) -> WorldTempera
 }
 
 pub fn has_element_in_normal_amount_or_more(
-    special_traits: &Vec<CelestialBodySpecialTrait>,
+    special_traits: &[CelestialBodySpecialTrait],
     element: ChemicalComponent,
 ) -> bool {
     special_traits.iter().any(|c| {

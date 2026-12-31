@@ -8,8 +8,10 @@ use crate::system::star::types::StarSpectralType;
 use crate::system::star::types::StarZone;
 use crate::system::types::StellarEvolution;
 use crate::system::types::SystemGenContext;
+use seeded_dice_roller::SeededDiceRoller;
 use serde::{Deserialize, Serialize};
 use smart_default::SmartDefault;
+use std::fmt::Write as _;
 use std::mem::discriminant;
 use std::rc::Rc;
 pub mod generator;
@@ -165,6 +167,23 @@ impl<'a> StarGenContext<'a> {
     /// receive an overridden value; it keeps an explicit param instead.
     pub(crate) fn settings(&self) -> &'a GenerationSettings {
         self.system.settings
+    }
+
+    /// The dice of one step in the generation of a body. `step` is a short name such as `core`.
+    pub(crate) fn body_dice(&self, body_id: u32, step: &str) -> SeededDiceRoller {
+        let SystemGenContext {
+            settings,
+            coord,
+            system_index,
+            ..
+        } = self.system;
+        let star_id = self.star_id;
+        self.system.with_step(&settings.seed, |text| {
+            let _ = write!(
+                text,
+                "sys_{coord}_{system_index}_str_{star_id}_bdy{body_id}_{step}"
+            );
+        })
     }
 }
 
