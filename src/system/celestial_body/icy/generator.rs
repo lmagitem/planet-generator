@@ -195,13 +195,13 @@ mod tests {
     use crate::generator::types::GenerationSettings;
     use crate::system::contents::types::GasGiantArrangement;
     use crate::system::contents::utils::calculate_blackbody_temperature;
-    use crate::system::star::types::{StarLuminosityClass, StarSpectralType};
+    use crate::system::star::types::{StarLuminosityClass, StarSpectralType, ZoneType};
     use crate::system::types::SystemGenContext;
     use crate::universe::Universe;
     use std::collections::BTreeSet;
 
-    /// The kinds of belts and the sizes of planets that form around a star like the Sun, where it is this warm.
-    fn what_forms_at(temperature: u32) -> BTreeSet<String> {
+    /// What forms on 3,000 icy orbits in the inner zone of a star like the Sun, where it is this warm.
+    fn icy_bodies_at(temperature: u32) -> Vec<OrbitalPoint> {
         let settings = GenerationSettings::default();
         let hex = GalacticHex::default();
         let coord = SpaceCoordinates::new(1, 2, 3);
@@ -226,12 +226,15 @@ mod tests {
         assert_eq!(calculate_blackbody_temperature(1.0, distance), temperature);
         (0..3_000)
             .map(|id| {
-                let orbit = Some(Orbit::default());
+                let orbit = Orbit {
+                    zone: ZoneType::InnerZone,
+                    ..Orbit::default()
+                };
                 let (point, _moons) = IcyBodyDetails::generate_icy_body(
                     &ctx,
                     id,
                     0,
-                    orbit,
+                    Some(orbit),
                     distance,
                     Vec::new(),
                     &mut 10_000,
@@ -239,15 +242,23 @@ mod tests {
                     false,
                     None,
                 );
-                match point.object {
-                    AstronomicalObject::TelluricBody(body) | AstronomicalObject::IcyBody(body) => {
-                        body.size.to_string()
-                    }
-                    AstronomicalObject::TelluricDisk(disk) | AstronomicalObject::IcyDisk(disk) => {
-                        disk.details.to_string()
-                    }
-                    other => panic!("An icy orbit should not hold this: {other}"),
+                point
+            })
+            .collect()
+    }
+
+    /// The kinds of belts and the sizes of planets among them.
+    fn what_forms_at(temperature: u32) -> BTreeSet<String> {
+        icy_bodies_at(temperature)
+            .into_iter()
+            .map(|point| match point.object {
+                AstronomicalObject::TelluricBody(body) | AstronomicalObject::IcyBody(body) => {
+                    body.size.to_string()
                 }
+                AstronomicalObject::TelluricDisk(disk) | AstronomicalObject::IcyDisk(disk) => {
+                    disk.details.to_string()
+                }
+                other => panic!("An icy orbit should not hold this: {other}"),
             })
             .collect()
     }
@@ -279,5 +290,18 @@ mod tests {
         assert!(large
             .iter()
             .all(|size| cold.contains(size) && !warm.contains(size)));
+    }
+
+    #[test]
+    fn icy_planets_with_a_mild_temperature_are_in_the_habitable_zone() {
+        for point in icy_bodies_at(300) {
+            if matches!(
+                point.object,
+                AstronomicalObject::TelluricBody(_) | AstronomicalObject::IcyBody(_)
+            ) {
+                let zone = point.own_orbit.map(|orbit| orbit.zone);
+                assert_eq!(zone, Some(ZoneType::BioZone));
+            }
+        }
     }
 }
