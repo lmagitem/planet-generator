@@ -114,8 +114,7 @@ pub fn calculate_orbital_period_from_earth_masses(
 
 /// Generates the first half of an orbit: how long a turn takes and how stretched the path is.
 ///
-/// `given_orbit` holds the ids, the zone, and how far what the body turns around is from the center
-/// of the system.
+/// `given_orbit` holds the ids, the zone, and how far the body is from the center of the system.
 ///
 /// The moons of a planet depend on this half, and [`generate_turning`] depends on the moons.
 pub(crate) fn generate_path(body: &OrbitingBody, given_orbit: Orbit) -> Orbit {
@@ -130,8 +129,6 @@ pub(crate) fn generate_path(body: &OrbitingBody, given_orbit: Orbit) -> Orbit {
     };
     Orbit {
         average_distance: body.distance,
-        average_distance_from_system_center: body.distance
-            + given_orbit.average_distance_from_system_center,
         orbital_period: orbital_period as f32,
         eccentricity: eccentricity as f32,
         min_separation: (1.0 - stretch) * body.distance,

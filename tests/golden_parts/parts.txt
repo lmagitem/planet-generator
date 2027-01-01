@@ -43,7 +43,7 @@ galaxy.divisions[][][].x 70:97447973 10:6b632c20 24:798d6603 10:dc4e0ed2 13:b524
 galaxy.divisions[][][].y 70:ee2c2885 10:6b632c20 24:d41be618 10:dc4e0ed2 13:b524db63 10:c52fa295 10:66d1ff51 4000:a50e6dbb 19526:bd0ed5e6 10:c327dd35 10:686c156c 29:b8935e0e 14:de5c6a43
 galaxy.divisions[][][].z 70:cb574841 10:60808f30 24:34cb111a 10:6f221bb5 13:b52614ed 10:e17634bb 10:31c44d3a 4000:fac24105 19526:1c87c372 10:dac06576 10:13667d09 29:ccac88d7 14:7a7a1d97
 galaxy.galactic_map_layers[] 7:9aef9851 8:dae2891d 1:9693d5ed 1:01dfca9a 1:b3d14316 1:01dfca9a 1:766a7746 40:4cc965ae 100:3f43a992 1:8fd1f8c9 1:766a7746 2:77bf6a6b 1:fcf39e1d
-galaxy.hexes 7:44fe18c7 8:385fb621 1:3a8ef1bd 1:8930917a 1:b209ec17 1:fb91cdcc 1:a68f710f 40:b3b3a8fe 100:a8238e6d 1:72a540fe 1:c9274314 2:2a6a9344 1:c002077e
+galaxy.hexes 7:a350c602 8:f4094407 1:3a8ef1bd 1:9a9ff65e 1:b209ec17 1:60d8471a 1:c4d6ec41 40:560c0846 100:0c87cd03 1:72a540fe 1:925adc65 2:2a6a9344 1:c002077e
 galaxy.index 7:1fb2a9a0 8:3ecb496c 1:a1bf5fdf 1:a1bf5fdf 1:a1bf5fdf 1:a1bf5fdf 1:a1bf5fdf 40:bd9a753b 100:1459bef1 1:a1bf5fdf 1:a1bf5fdf 2:195bc09c 1:a1bf5fdf
 galaxy.is_dominant 7:ba835c2b 8:7475b8ad 1:2e61fe9b 1:2e61fe9b 1:6675e023 1:2e61fe9b 1:6675e023 40:dd8e2374 100:5e45b460 1:2e61fe9b 1:2e61fe9b 2:cd63730c 1:2e61fe9b
 galaxy.is_major 7:dc969470 8:42f85b20 1:2e61fe9b 1:6675e023 1:6675e023 1:6675e023 1:6675e023 40:652ec488 100:fffb2ed2 1:6675e023 1:6675e023 2:5cbf206e 1:2e61fe9b
@@ -140,7 +140,7 @@ hex.contents[].all_objects[].object.GaseousBody.gravity 6:d8f51b4f - - 1:2a7b2a7
 hex.contents[].all_objects[].object.GaseousBody.mass 6:d77697f4 - - 1:ba732e58 - 1:ef5738db 1:12e85b53 24:81be9909 23:b561be13 - 1645:90408194 - -
 hex.contents[].all_objects[].object.GaseousBody.name 6:0b50345c - - 1:bc9c9a6b - 1:26ca39f7 1:55121e3c 24:0acabeaa 23:a849a72d - 1645:6a746c45 - -
 hex.contents[].all_objects[].object.GaseousBody.orbit.average_distance 6:6ef03cf2 - - 1:9c2e6d32 - 1:2bf7727f 1:6f0d4be8 24:c4993676 23:281778ea - 1645:c835d868 - -
-hex.contents[].all_objects[].object.GaseousBody.orbit.average_distance_from_system_center 6:bedac3fa - - 1:eb92350e - 1:11a31d28 1:20ff660a 24:4d80223d 23:dd350c49 - 1645:4672fae6 - -
+hex.contents[].all_objects[].object.GaseousBody.orbit.average_distance_from_system_center 6:6ef03cf2 - - 1:9c2e6d32 - 1:2bf7727f 1:6f0d4be8 24:2427f686 23:20d44d82 - 1645:817d5d85 - -
 hex.contents[].all_objects[].object.GaseousBody.orbit.axial_tilt 6:5fcf8db7 - - 1:0adc455e - 1:58372eef 1:fbc66c76 24:9814a275 23:b392f0e6 - 1645:0851d769 - -
 hex.contents[].all_objects[].object.GaseousBody.orbit.day_length 6:6c91a0bf - - 1:a0d31556 - 1:a0d31556 1:a0d31556 24:37b509a6 23:be4a72ad - 1645:38ebb633 - -
 hex.contents[].all_objects[].object.GaseousBody.orbit.eccentricity 6:e12250f8 - - 1:79b6de4a - 1:c25ca4fd 1:c243cb5e 24:eada826c 23:30ab2b13 - 1645:1d4a6d8a - -
@@ -172,7 +172,7 @@ hex.contents[].all_objects[].object.IcyBody.gravity - - - - - - - 14:28296985 15
 hex.contents[].all_objects[].object.IcyBody.mass - - - - - - - 14:dc823cc8 15:5260b9f2 - 748:efb5e377 - -
 hex.contents[].all_objects[].object.IcyBody.name - - - - - - - 14:f65dccb9 15:c1548d55 - 748:f15deec9 - -
 hex.contents[].all_objects[].object.IcyBody.orbit.average_distance - - - - - - - 14:b68115a1 15:86d15f35 - 748:e08a240a - -
-hex.contents[].all_objects[].object.IcyBody.orbit.average_distance_from_system_center - - - - - - - 14:995d3425 15:75768e15 - 748:27032760 - -
+hex.contents[].all_objects[].object.IcyBody.orbit.average_distance_from_system_center - - - - - - - 14:2591e172 15:9fbc222a - 748:790b98d8 - -
 hex.contents[].all_objects[].object.IcyBody.orbit.axial_tilt - - - - - - - 14:3521ba7f 15:b1d595f0 - 748:d2859c11 - -
 hex.contents[].all_objects[].object.IcyBody.orbit.day_length - - - - - - - 14:3d77ba2c 15:6cd97cb5 - 748:29e58e59 - -
 hex.contents[].all_objects[].object.IcyBody.orbit.eccentricity - - - - - - - 14:5c195cf9 15:46ede761 - 748:10a385e5 - -
@@ -269,7 +269,7 @@ hex.contents[].all_objects[].object.TelluricBody.gravity 5:a136c2ad 9:f7864cd0 -
 hex.contents[].all_objects[].object.TelluricBody.mass 5:59e81b64 9:dcc17535 - 1:c27e8eaa - 14:b5f46c70 1:1683f0d0 619:e0ba992c 486:b3ee2fa7 - 15371:e92f38ed - -
 hex.contents[].all_objects[].object.TelluricBody.name 5:ede6153f 9:67cbb082 - 1:4d420267 - 14:9525f39d 1:f9d05c84 619:f2bdf587 486:a02be441 - 15371:b15b362f - -
 hex.contents[].all_objects[].object.TelluricBody.orbit.average_distance 5:4f996b1d 9:75e46619 - 1:f1e69d80 - 14:c23251db 1:3d5608f7 619:7e7de378 486:5c05bfd3 - 15371:3775387e - -
-hex.contents[].all_objects[].object.TelluricBody.orbit.average_distance_from_system_center 5:0e8c48fd 9:6b8d8b67 - 1:77e6749f - 14:7889177d 1:44891d21 619:7b261d03 486:94b35401 - 15371:0f9373d0 - -
+hex.contents[].all_objects[].object.TelluricBody.orbit.average_distance_from_system_center 5:4f996b1d 9:fe98630c - 1:f1e69d80 - 14:585be3cc 1:3d5608f7 619:33742bad 486:69c2784e - 15371:52fd0bc7 - -
 hex.contents[].all_objects[].object.TelluricBody.orbit.axial_tilt 5:6e307894 9:50c0ea1d - 1:99b41d86 - 14:69610cf8 1:59336314 619:fbb9557b 486:702aa0d0 - 15371:670bcfde - -
 hex.contents[].all_objects[].object.TelluricBody.orbit.day_length 5:4d027da0 9:d658872e - 1:74d7a357 - 14:c1f12c81 1:224ad8bd 619:3a5fa55e 486:7f897c20 - 15371:5fa415df - -
 hex.contents[].all_objects[].object.TelluricBody.orbit.eccentricity 5:66a9ad55 9:25935f6e - 1:f7f9d701 - 14:d464ec7d 1:f7c87ca9 619:b58d0434 486:b806a2f4 - 15371:5664e4e8 - -
@@ -308,7 +308,7 @@ hex.contents[].all_objects[].object.TelluricDisk.orbital_point_id 7:13ceb65e 2:e
 hex.contents[].all_objects[].object.TelluricDisk.stub 7:0d3df448 2:5e25fc36 - 1:1c1e9e8a - 1:153045d8 1:1c1e9e8a 80:7001f94a 74:1e9ac472 - 2511:3e901345 - -
 hex.contents[].all_objects[].orbits 18:d6793153 12:d6a0dd6d 2:8d067275 3:6398389f - 15:b3dbb3cf 2:3520cae6 777:80510f9a 882:3841be2b 2:c9392ba2 21808:b2e3c28f 2:86b49260 1:8eb87d5e
 hex.contents[].all_objects[].orbits[].average_distance 37:22ca270d 15:32907439 21:3750c9c0 7:53aff726 - 19:4bfb2db1 8:9dc3c714 1167:0ad17106 3137:2b6357b4 2:c795c1ed 30663:9e4d43d8 28:9854917d 13:0bc8cb56
-hex.contents[].all_objects[].orbits[].average_distance_from_system_center 37:43cf78e1 15:0167e32b 21:802482b1 7:c6feb5c5 - 19:e852f804 8:844d617a 1167:6145d6ce 3137:b97a2535 2:c795c1ed 30663:d4deaecf 28:d189b123 13:42390edb
+hex.contents[].all_objects[].orbits[].average_distance_from_system_center 37:a200714e 15:0167e32b 21:802482b1 7:53aff726 - 19:68f06d7a 8:695e42c3 1167:1be45a1c 3137:7994a006 2:c795c1ed 30663:4bc51e35 28:d189b123 13:42390edb
 hex.contents[].all_objects[].orbits[].axial_tilt 37:7bfcd0b0 15:b51144ce 21:17be849a 7:59e897ad - 19:1b9e8486 8:dd69eaa3 1167:64c1aa60 3137:aa2acf96 2:9dafc28f 30663:ccb964d1 28:29e0aa44 13:3154f8e6
 hex.contents[].all_objects[].orbits[].day_length 37:ebd5cfc0 15:dbefa2ec 21:f9f6a4a2 7:b83b3a69 - 19:42f8defd 8:e50040fd 1167:da5a4f0b 3137:b7919b72 2:2fdc605c 30663:4ad52142 28:48526937 13:ce1a5221
 hex.contents[].all_objects[].orbits[].eccentricity 37:c1367c5a 15:5f4414ae 21:a8435d4b 7:fc214244 - 19:1a05500b 8:d7ab2c24 1167:605f05fd 3137:131d07e4 2:00739340 30663:e2517d59 28:93b6656b 13:55ba274d
@@ -322,7 +322,7 @@ hex.contents[].all_objects[].orbits[].rotation 37:feb76b84 15:5d1206d5 21:17be84
 hex.contents[].all_objects[].orbits[].zone 37:9a9ac7d9 15:3ee250ac 21:d8d55b99 7:05441840 - 19:70bb7753 8:590585a4 1167:b69672b1 3137:0c17c6b1 2:7015e05d 30663:5863fd61 28:c22c9608 13:25189d70
 hex.contents[].all_objects[].own_orbit 4:fc63180d 1:57c16447 2:5f121f07 1:56157941 - 1:56157941 1:56157941 76:546474ce 297:c08a332b 1:722f7771 2462:b13cafec 3:5ffea84e 1:722f7771
 hex.contents[].all_objects[].own_orbit.average_distance 24:3d2161c4 15:0668c754 4:fa81de1d 3:054524b9 - 17:3dc0511e 3:c4423bb0 927:f5b4df3b 1204:923ae7bf 2:274136dd 26095:45533345 4:bd3dc548 2:c9b61b34
-hex.contents[].all_objects[].own_orbit.average_distance_from_system_center 24:68dd03fc 15:ac0fee6d 4:fa81de1d 3:a3d36a1f - 17:d5ea0eb1 3:abac21a1 927:d201ebc2 1204:4a38330e 2:274136dd 26095:290dcbcc 4:bd3dc548 2:c9b61b34
+hex.contents[].all_objects[].own_orbit.average_distance_from_system_center 24:5204c435 15:566401aa 4:fa81de1d 3:054524b9 - 17:17497f19 3:57d583ec 927:d7834109 1204:c6915f1d 2:274136dd 26095:d1c454f0 4:bd3dc548 2:c9b61b34
 hex.contents[].all_objects[].own_orbit.axial_tilt 24:9f0877cd 15:9166a481 4:5a5b9d36 3:c184d67a - 17:7271e631 3:aafd9289 927:a101f266 1204:e4fe0a48 2:965a1582 26095:5df8bef7 4:96f4e891 2:965a1582
 hex.contents[].all_objects[].own_orbit.day_length 24:10c80549 15:716d6617 4:311e239b 3:3562b749 - 17:6df6dd05 3:c77bb52f 927:ad7aa0a5 1204:8916562b 2:ccac56e8 26095:2e7675d2 4:4513364b 2:ccac56e8
 hex.contents[].all_objects[].own_orbit.eccentricity 24:0e0dd4f8 15:15d95f9e 4:65e1db25 3:fe9bba22 - 17:da9c0ca7 3:6d2d8a17 927:f984ef5a 1204:fd94b57c 2:ac9b2c0a 26095:5c6710bc 4:31ee2f4e 2:6db31967

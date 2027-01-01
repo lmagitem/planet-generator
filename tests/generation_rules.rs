@@ -191,6 +191,41 @@ fn only_retrograde_worlds_turn_backwards() {
     });
 }
 
+/// A planet is as far from the center of the system as its star, plus its distance from that star.
+/// The same goes for a moon and its planet.
+#[test]
+fn distances_from_the_center_of_a_system_add_up() {
+    let mut planets_of_a_pair = 0;
+    let mut moons = 0;
+    for_each_system(|system| {
+        for point in &system.all_objects {
+            let (Some((body, _)), Some(orbit)) = (get_body(point), &point.own_orbit) else {
+                continue;
+            };
+            let primary = system
+                .get_point(orbit.primary_body_id)
+                .expect("a body should turn around something in its system");
+            let primary_distance = primary
+                .own_orbit
+                .as_ref()
+                .map_or(0.0, |orbit| orbit.average_distance_from_system_center);
+            let expected = primary_distance + orbit.average_distance;
+            let distance = orbit.average_distance_from_system_center;
+            assert!(
+                (distance - expected).abs() <= expected * 1e-9,
+                "{} is {distance} AU from the center instead of {expected} AU",
+                body.name
+            );
+            if get_body(primary).is_some() {
+                moons += 1;
+            } else if primary_distance > 0.0 {
+                planets_of_a_pair += 1;
+            }
+        }
+    });
+    assert!(planets_of_a_pair > 0 && moons > 0);
+}
+
 #[test]
 fn every_world_has_a_size_and_a_mass() {
     for_each_system(|system| {

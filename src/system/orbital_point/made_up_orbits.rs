@@ -38,7 +38,7 @@ const ORBITS: u32 = 60_000;
 
 /// One hash for each step, over all orbits.
 const STORED: &[(&str, u64)] = &[
-    ("distance", 0xcb30a239863e64c1),
+    ("distance", 0x64477db83502c3c4),
     ("period", 0xad797cbc7e42b7bb),
     ("eccentricity", 0xcd14a366449691ef),
     ("separation", 0xae3a2a81e6e7a143),
@@ -47,7 +47,7 @@ const STORED: &[(&str, u64)] = &[
     ("axial tilt", 0xe553a73debcdf4a7),
     ("inclination", 0xb6d997fe9f3f28df),
     ("peculiarities", 0x436e44f6c42deef7),
-    ("everything", 0xc555f6c42b0e53b6),
+    ("everything", 0x6d1526f1d47c9890),
 ];
 
 fn made_up_star<'a>(
