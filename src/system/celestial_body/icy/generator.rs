@@ -29,19 +29,14 @@ enum RolledIcyBody {
     /// Comets that surround the star on all sides, like the Oort cloud.
     CometCloud,
     World(RolledWorld),
-    Giant(RolledGiant),
-}
-
-struct RolledGiant {
-    size: CelestialBodySize,
-    min_density: f64,
-    max_density: f64,
+    Giant,
+    Supergiant,
 }
 
 /// Picks what has formed on an icy orbit. The lowest rolls give belts, and the higher the roll, the bigger the planet.
 fn icy_body_from_roll(roll: i64, blackbody_temperature: u32) -> RolledIcyBody {
     use CelestialBeltType::{Asteroid, Comet, Debris, Dust, Frost};
-    use CelestialBodySize::{Giant, Large, Small, Standard, Supergiant, Tiny};
+    use CelestialBodySize::{Large, Small, Standard, Tiny};
     use RolledIcyBody::{Belt, CometCloud, World};
 
     // Where it is warmer, a belt of ice dries out and leaves its dust and rocks.
@@ -71,17 +66,9 @@ fn icy_body_from_roll(roll: i64, blackbody_temperature: u32) -> RolledIcyBody {
         // Ice small giant
         256..=305 => World(RolledWorld::new(Large, 1.2, 1.6)),
         // Ice giant
-        306..=395 => RolledIcyBody::Giant(RolledGiant {
-            size: Giant,
-            min_density: 0.6,
-            max_density: 1.3,
-        }),
+        306..=395 => RolledIcyBody::Giant,
         // Ice supergiant
-        396.. => RolledIcyBody::Giant(RolledGiant {
-            size: Supergiant,
-            min_density: 0.9,
-            max_density: 1.6,
-        }),
+        396.. => RolledIcyBody::Supergiant,
     }
 }
 
@@ -141,30 +128,61 @@ impl IcyBodyDetails {
             RolledIcyBody::World(world) => {
                 generate_world_and_moons(&ICY, place, world, is_moon, fixed_size, &mut rng, next_id)
             }
-            RolledIcyBody::Giant(giant) => generate_ice_giant(&place, &giant, &mut rng, next_id),
+            RolledIcyBody::Giant => generate_ice_giant(&place, roll_giant(&mut rng), next_id),
+            RolledIcyBody::Supergiant => {
+                generate_ice_giant(&place, roll_supergiant(&mut rng), next_id)
+            }
         }
     }
 }
 
-/// Generates an ice giant and its moons.
+/// An ice giant or supergiant with its mass in Earth's masses and its density in g/cm³.
+struct RolledGiant {
+    size: CelestialBodySize,
+    mass: f64,
+    density: f32,
+}
+
+/// Rolls a giant of 2 to 16 Earths. Uranus weighs 14.5.
+fn roll_giant(rng: &mut SeededDiceRoller) -> RolledGiant {
+    RolledGiant {
+        size: CelestialBodySize::Giant,
+        mass: rng.roll(1, 1400, 200 - 1) as f64 / 100.0,
+        density: roll_density(0.6, 1.3, rng),
+    }
+}
+
+/// Rolls a giant of 20 to 100 Earths. The heavier a planet gets while it grows, the more gas it pulls in, until it ends
+/// up as a gas giant. So the heavier an ice supergiant, the rarer it is: half of them stay below 34 Earths.
+fn roll_supergiant(rng: &mut SeededDiceRoller) -> RolledGiant {
+    let roll = rng.roll(1, 1000, -1) as f64 / 1000.0;
+    let mass = 20.0 / (1.0 - 0.8 * roll);
+    // The more a planet weighs, the more it squeezes its own ice and gas. The lowest density is for a planet with about
+    // a third of gas, the highest for one with very little. Uranus would have a factor of 0.33 and Neptune of 0.40.
+    let squeezing = mass.sqrt();
+    RolledGiant {
+        size: CelestialBodySize::Supergiant,
+        mass,
+        density: roll_density(0.14 * squeezing, 0.48 * squeezing, rng),
+    }
+}
+
+fn roll_density(min: f64, max: f64, rng: &mut SeededDiceRoller) -> f32 {
+    let (min, max) = ((min * 1000.0) as u32, (max * 1000.0) as u32);
+    rng.roll(1, max - min + 1, min as i32 - 1) as f32 / 1000.0
+}
+
+/// Generates the orbit and the moons of an ice giant.
 fn generate_ice_giant(
     place: &BodyPlace,
-    giant: &RolledGiant,
-    rng: &mut SeededDiceRoller,
+    giant: RolledGiant,
     next_id: &mut u32,
 ) -> (OrbitalPoint, Vec<OrbitalPoint>) {
-    let &RolledGiant {
+    let RolledGiant {
         size,
-        min_density,
-        max_density,
+        mass,
+        density,
     } = giant;
-    let mass = roll_mass(size, rng);
-    let density = rng.roll(
-        1,
-        ((max_density * 1000.0) as u32 - (min_density * 1000.0) as u32) + 1,
-        (min_density * 1000.0) as i32 - 1,
-    ) as f32
-        / 1000.0;
     complete_giant(place, size, mass, density, next_id, |special_traits| {
         CelestialBodyDetails::Icy(IcyBodyDetails::new(
             CelestialBodyWorldType::VolatilesGiant,
@@ -172,19 +190,6 @@ fn generate_ice_giant(
         ))
     })
     .into_point(AstronomicalObject::IcyBody)
-}
-
-/// The mass of an ice giant in Earth's masses.
-fn roll_mass(size: CelestialBodySize, rng: &mut SeededDiceRoller) -> f64 {
-    if size == CelestialBodySize::Supergiant {
-        // `roll * roll`, NOT `powf(2.0)`: release builds inline `powf(x, 2.0)`
-        // as a multiplication while debug builds call libm `pow`, and the two
-        // do not always round identically — see tests/determinism.rs.
-        let roll = rng.roll(1, 1000, 200 - 1) as f64;
-        roll * roll / 100.0
-    } else {
-        rng.roll(1, 1400, 200 - 1) as f64 / 100.0
-    }
 }
 
 #[cfg(test)]
@@ -303,5 +308,32 @@ mod tests {
                 assert_eq!(zone, Some(ZoneType::BioZone));
             }
         }
+    }
+
+    #[test]
+    fn ice_supergiants_are_heavier_than_neptune_and_smaller_than_saturn() {
+        // In the radius and mass of the Earth.
+        const SATURN_RADIUS: f64 = 9.1;
+        const NEPTUNE_MASS: f64 = 17.1;
+        let masses: Vec<f64> = icy_bodies_at(100)
+            .into_iter()
+            .filter_map(|point| match point.object {
+                AstronomicalObject::IcyBody(body) if body.size == CelestialBodySize::Supergiant => {
+                    Some(body)
+                }
+                _ => None,
+            })
+            .map(|body| {
+                let (mass, radius) = (body.mass, body.radius);
+                assert!(mass > NEPTUNE_MASS && mass <= 100.0, "{mass} Earths");
+                assert!(
+                    radius < SATURN_RADIUS,
+                    "{radius} times as wide as the Earth"
+                );
+                mass
+            })
+            .collect();
+        let heavy = masses.iter().filter(|mass| **mass > 50.0).count();
+        assert!(heavy > 0 && heavy < masses.len() / 2);
     }
 }

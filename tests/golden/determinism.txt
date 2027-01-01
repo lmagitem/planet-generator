@@ -12,6 +12,6 @@ late_stelliferous_era = 0x505ecb094813e652
 many_interesting_systems = 0x289d9b6d74073c31
 many_ordinary_systems = 0x8bd4706c2b2a452b
 multi_star = 0xdb6ef9bb5d4b55bf
-non_default_sector = 0x25bde08aa012b908
+non_default_sector = 0x5d3d8d51b9fdd7d6
 ours_pipeline = 0xe3441b8d8037c947
 svg_region_map = 0x2a99bd96768fe438
