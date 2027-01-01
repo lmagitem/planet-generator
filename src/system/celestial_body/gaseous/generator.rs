@@ -1,31 +1,20 @@
 use crate::generator::types::GenerationSettings;
 use crate::system::celestial_body::gaseous::constants::MASS_TO_DENSITY_DATASET;
 use crate::system::celestial_body::gaseous::GaseousBodyDetails;
-use crate::system::celestial_body::moon::types::ParentBodyInfo;
-use crate::system::celestial_body::moon::MoonGenerator;
+use crate::system::celestial_body::giant::{complete_giant, Giant};
+use crate::system::celestial_body::place::BodyPlace;
 use crate::system::celestial_body::traits::CelestialBodySpecialTrait;
 use crate::system::celestial_body::types::CelestialBodyComposition;
 use crate::system::celestial_body::types::CelestialBodyDetails;
 use crate::system::celestial_body::types::CelestialBodySize;
 use crate::system::celestial_body::CelestialBody;
 use crate::system::celestial_disk::belt::types::CelestialBeltType;
-use crate::system::celestial_disk::belt::CelestialBeltDetails;
-use crate::system::celestial_disk::types::CelestialDiskType;
-use crate::system::celestial_disk::CelestialDisk;
-use crate::system::contents::utils::{
-    calculate_blackbody_temperature, calculate_radius, calculate_surface_gravity,
-};
-use crate::system::contents::zones::get_orbit_with_updated_zone;
-use crate::system::orbital_point::generator::{
-    generate_path, generate_turning, OrbitingBody, Primary,
-};
 use crate::system::orbital_point::types::AstronomicalObject;
 use crate::system::orbital_point::types::Orbit;
 use crate::system::orbital_point::OrbitalPoint;
 use crate::system::star::types::StarGenContext;
 use crate::system::star::types::StarSpectralType;
 use crate::utils::math::MathUtils;
-use crate::utils::string::StringUtils;
 use seeded_dice_roller::SeededDiceRoller;
 use std::fmt::Write as _;
 use std::mem::discriminant;
@@ -48,9 +37,6 @@ impl GaseousBodyDetails {
                 ctx.system.coord, ctx.system.system_index, ctx.star_id, body_id
             );
         });
-        let mut moons: Vec<OrbitalPoint> = Vec::new();
-        let mut object = AstronomicalObject::Void;
-        let mut this_orbit = orbit.clone();
         let mut special_traits: Vec<CelestialBodySpecialTrait>;
         let is_proto_giant = if let Some(traits) = &settings
             .celestial_body
@@ -74,42 +60,36 @@ impl GaseousBodyDetails {
         );
         let roll_result = rng.roll(1, 400, size_modifier);
 
-        let mut mass: f64 = 0.0;
-        let mut size = CelestialBodySize::Puny;
-        let blackbody_temp = calculate_blackbody_temperature(ctx.star_luminosity, orbit_distance);
+        let mass;
+        let size;
+        let place = BodyPlace::new(
+            ctx,
+            body_id,
+            populated_orbit_index,
+            Some(orbit),
+            orbit_distance,
+            Vec::new(),
+        );
         if !is_proto_giant && roll_result <= 2 {
             // TODO: Gas cloud
-            object = AstronomicalObject::GaseousBody(CelestialBody::new(
+            let cloud = AstronomicalObject::GaseousBody(CelestialBody::new(
                 None, // No need to fill it inside the object, a call to update_existing_orbits will be made at the end of the generation
                 body_id,
-                format!(
-                    "{}{}",
-                    ctx.star_name,
-                    StringUtils::number_to_lowercase_letter(populated_orbit_index as u8 + 1)
-                )
-                .into(),
+                place.name(),
                 0.0,
                 0.0,
                 0.0,
                 0.0,
-                blackbody_temp,
+                place.blackbody_temperature,
                 0,
                 CelestialBodySize::Large,
                 CelestialBodyDetails::Cloud(CelestialBodyComposition::Gaseous),
             ));
+            let point = OrbitalPoint::new(body_id, place.own_orbit, cloud, Vec::new());
+            return (point, Vec::new());
         } else if !is_proto_giant && roll_result <= 6 {
             // TODO: Gas belt
-            object = AstronomicalObject::GaseousDisk(CelestialDisk::new(
-                None, // No need to fill it inside the object, a call to update_existing_orbits will be made at the end of the generation
-                body_id,
-                format!(
-                    "{}{}",
-                    ctx.star_name,
-                    StringUtils::number_to_lowercase_letter(populated_orbit_index as u8 + 1)
-                )
-                .into(),
-                CelestialDiskType::Belt(CelestialBeltDetails::new(CelestialBeltType::GasBelt)),
-            ));
+            return (place.into_belt(CelestialBeltType::GasBelt), Vec::new());
         } else if roll_result <= 106 {
             // Gas planet (2 to 16 masses)
             mass = rng.roll(1, 1600 - (200 - 1), 200 - 1) as f64 / 100.0;
@@ -132,84 +112,28 @@ impl GaseousBodyDetails {
             size = CelestialBodySize::Hypergiant;
         }
 
-        if discriminant(&object) == discriminant(&AstronomicalObject::Void) {
-            let density = MathUtils::round_f32_to_precision(
-                (interpolate_density(mass) + (rng.roll(1, 61, -31) as f64 / 100.0)) as f32,
-                4,
-            );
-            let radius = calculate_radius(mass, density as f64);
-            let surface_gravity = calculate_surface_gravity(density, radius);
-            // TODO: Atmospheric composition
-
-            let body = OrbitingBody {
-                ctx,
-                id: body_id,
-                distance: orbit_distance,
-                mass,
-                radius,
-                size,
-                is_gas_giant: true,
-                blackbody_temperature: blackbody_temp,
-                around: Primary::Star,
-            };
-            this_orbit = generate_path(&body, orbit.clone());
-            this_orbit = get_orbit_with_updated_zone(this_orbit.clone(), blackbody_temp);
-
-            moons = MoonGenerator::generate_giants_moons(
-                ctx,
-                &ParentBodyInfo {
-                    parent_orbit: this_orbit.clone(),
-                    planet_id: body_id,
-                    planet_size: size,
-                    planet_mass: mass,
-                    planet_density: density,
-                    planet_radius: radius,
-                    planet_orbital_period: this_orbit.orbital_period,
-                    blackbody_temperature: blackbody_temp,
-                },
-                populated_orbit_index,
-                false,
-                next_id,
-            );
-
-            let mut turning_traits = Vec::new();
-            this_orbit = generate_turning(&body, this_orbit, &moons, &mut turning_traits);
-            // The list of a gas giant without any peculiarity stays empty.
-            turning_traits.retain(|t| *t != CelestialBodySpecialTrait::NoPeculiarity);
-            special_traits.append(&mut turning_traits);
-
-            object = AstronomicalObject::GaseousBody(CelestialBody::new(
-                None, // No need to fill it inside the object, a call to update_existing_orbits will be made at the end of the generation
-                body_id,
-                format!(
-                    "{}{}",
-                    ctx.star_name,
-                    StringUtils::number_to_lowercase_letter(populated_orbit_index as u8 + 1)
-                )
-                .into(),
-                mass,
-                radius,
-                density,
-                surface_gravity,
-                blackbody_temp,
-                0,
-                size,
-                CelestialBodyDetails::Gaseous(GaseousBodyDetails::new(special_traits)),
-            ));
-        }
-
+        let density = MathUtils::round_f32_to_precision(
+            (interpolate_density(mass) + (rng.roll(1, 61, -31) as f64 / 100.0)) as f32,
+            4,
+        );
+        // TODO: Atmospheric composition
+        let Giant { body, orbit, moons } = complete_giant(
+            &place,
+            size,
+            mass,
+            density,
+            next_id,
+            |mut turning_traits| {
+                // The list of a gas giant without any peculiarity stays empty.
+                turning_traits.retain(|t| *t != CelestialBodySpecialTrait::NoPeculiarity);
+                special_traits.append(&mut turning_traits);
+                CelestialBodyDetails::Gaseous(GaseousBodyDetails::new(special_traits))
+            },
+        );
+        let planet = AstronomicalObject::GaseousBody(body);
+        let moon_orbits = moons.iter().filter_map(|o| o.own_orbit.clone()).collect();
         (
-            OrbitalPoint::new(
-                body_id,
-                Some(this_orbit),
-                object,
-                moons
-                    .clone()
-                    .iter()
-                    .filter(|o| o.own_orbit.is_some())
-                    .map(|o| o.own_orbit.clone().unwrap_or_default())
-                    .collect::<Vec<Orbit>>(),
-            ),
+            OrbitalPoint::new(body_id, Some(orbit), planet, moon_orbits),
             moons,
         )
     }
