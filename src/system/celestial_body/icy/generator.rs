@@ -513,3 +513,97 @@ impl IcyBodyDetails {
         temperature < 321
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::galaxy::map::hex::types::SpaceCoordinates;
+    use crate::galaxy::map::hex::GalacticHex;
+    use crate::generator::types::GenerationSettings;
+    use crate::system::contents::types::GasGiantArrangement;
+    use crate::system::star::types::{StarLuminosityClass, StarSpectralType};
+    use crate::system::types::SystemGenContext;
+    use crate::universe::Universe;
+    use std::collections::BTreeSet;
+
+    /// The kinds of belts and the sizes of planets that form around a star like the Sun, where it is this warm.
+    fn what_forms_at(temperature: u32) -> BTreeSet<String> {
+        let settings = GenerationSettings::default();
+        let hex = GalacticHex::default();
+        let coord = SpaceCoordinates::new(1, 2, 3);
+        let ordinary = Vec::new();
+        let system =
+            SystemGenContext::new(0, &settings, coord, 0, &ordinary, &hex, Universe::default());
+        let ctx = StarGenContext {
+            system: &system,
+            star_id: 0,
+            star_name: "Made-up".into(),
+            star_age: 4.6,
+            star_mass: 1.0,
+            star_luminosity: 1.0,
+            star_type: StarSpectralType::G(2),
+            star_class: StarLuminosityClass::V,
+            star_traits: Vec::new(),
+            primary_star_mass: 1.0,
+            gas_giant_arrangement: GasGiantArrangement::NoGasGiant,
+        };
+        // At 1 AU from the Sun, a body without air has 278 K.
+        let distance = (278.0 / f64::from(temperature)).powi(2);
+        assert_eq!(calculate_blackbody_temperature(1.0, distance), temperature);
+        (0..3_000)
+            .map(|id| {
+                let orbit = Some(Orbit::default());
+                let (point, _moons) = IcyBodyDetails::generate_icy_body(
+                    &ctx,
+                    id,
+                    0,
+                    orbit,
+                    distance,
+                    Vec::new(),
+                    &mut 10_000,
+                    0,
+                    false,
+                    None,
+                );
+                match point.object {
+                    AstronomicalObject::TelluricBody(body) | AstronomicalObject::IcyBody(body) => {
+                        body.size.to_string()
+                    }
+                    AstronomicalObject::TelluricDisk(disk) | AstronomicalObject::IcyDisk(disk) => {
+                        disk.details.to_string()
+                    }
+                    other => panic!("An icy orbit should not hold this: {other}"),
+                }
+            })
+            .collect()
+    }
+
+    #[test]
+    fn belts_of_ice_need_less_than_170_kelvin() {
+        let (of_ice, of_rock) = (
+            ["Frost Belt", "Comet Belt", "Shell"],
+            ["Dust Belt", "Debris Belt", "Asteroid Belt"],
+        );
+        let (cold, warm) = (what_forms_at(169), what_forms_at(170));
+        assert!(of_ice
+            .iter()
+            .all(|belt| cold.contains(*belt) && !warm.contains(*belt)));
+        assert!(of_rock
+            .iter()
+            .all(|belt| warm.contains(*belt) && !cold.contains(*belt)));
+    }
+
+    #[test]
+    fn large_icy_planets_need_less_than_321_kelvin() {
+        let large = [
+            CelestialBodySize::Large,
+            CelestialBodySize::Giant,
+            CelestialBodySize::Supergiant,
+        ]
+        .map(|size| size.to_string());
+        let (cold, warm) = (what_forms_at(320), what_forms_at(321));
+        assert!(large
+            .iter()
+            .all(|size| cold.contains(size) && !warm.contains(size)));
+    }
+}
