@@ -71,29 +71,31 @@ impl<'a> BodyPlace<'a> {
             Ash, Asteroid, Comet, Debris, Dust, Frost, GasBelt, Meteoroid, Ore,
         };
 
+        let to_object = match belt_type {
+            Dust | Meteoroid | Ore | Debris | Asteroid | Ash => AstronomicalObject::TelluricDisk,
+            Frost | Comet => AstronomicalObject::IcyDisk,
+            GasBelt => AstronomicalObject::GaseousDisk,
+        };
         let details = CelestialDiskType::Belt(CelestialBeltDetails::new(belt_type));
-        match belt_type {
-            Dust | Meteoroid | Ore | Debris | Asteroid | Ash => {
-                let orbit = self.own_orbit.clone();
-                self.into_disk(details, orbit, AstronomicalObject::TelluricDisk)
-            }
-            Frost | Comet => self.into_disk(details, None, AstronomicalObject::IcyDisk),
-            GasBelt => self.into_disk(details, None, AstronomicalObject::GaseousDisk),
-        }
+        self.into_disk(details, to_object)
     }
 
     /// Puts a cloud of comets here, which surrounds the star on all sides.
     pub fn into_comet_cloud(self) -> OrbitalPoint {
-        self.into_disk(CelestialDiskType::Shell, None, AstronomicalObject::IcyDisk)
+        self.into_disk(CelestialDiskType::Shell, AstronomicalObject::IcyDisk)
     }
 
     fn into_disk(
         self,
         details: CelestialDiskType,
-        orbit: Option<Orbit>,
         to_object: fn(CelestialDisk) -> AstronomicalObject,
     ) -> OrbitalPoint {
-        let disk = CelestialDisk::new(orbit, self.id, self.name(), details);
+        let disk = CelestialDisk::new(
+            None, // No need to fill it inside the object, a call to update_existing_orbits will be made at the end of the generation
+            self.id,
+            self.name(),
+            details,
+        );
         OrbitalPoint::new(self.id, self.own_orbit, to_object(disk), self.orbits)
     }
 }

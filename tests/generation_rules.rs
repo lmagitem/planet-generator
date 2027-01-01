@@ -282,6 +282,30 @@ fn every_planet_lists_its_moons_and_rings() {
 }
 
 #[test]
+fn every_belt_and_ring_knows_its_orbit() {
+    let mut belts = 0;
+    let mut rings = 0;
+    for_each_system(|system| {
+        for point in &system.all_objects {
+            let (AstronomicalObject::TelluricDisk(disk)
+            | AstronomicalObject::IcyDisk(disk)
+            | AstronomicalObject::GaseousDisk(disk)) = &point.object
+            else {
+                continue;
+            };
+            assert!(disk.orbit.is_some(), "{} has no orbit", disk.name);
+            assert_eq!(disk.orbit, point.own_orbit, "{}", disk.name);
+            assert_eq!(disk.orbital_point_id, point.id, "{}", disk.name);
+            match disk.details {
+                CelestialDiskType::Ring(_) => rings += 1,
+                _ => belts += 1,
+            }
+        }
+    });
+    assert!(belts > 0 && rings > 0);
+}
+
+#[test]
 fn every_world_has_a_size_and_a_mass() {
     for_each_system(|system| {
         for point in &system.all_objects {
