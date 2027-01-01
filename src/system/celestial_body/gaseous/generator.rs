@@ -1,5 +1,4 @@
 use crate::generator::types::GenerationSettings;
-use crate::prelude::types::{TelluricRotationDifference, TideLockTarget};
 use crate::system::celestial_body::gaseous::constants::MASS_TO_DENSITY_DATASET;
 use crate::system::celestial_body::gaseous::GaseousBodyDetails;
 use crate::system::celestial_body::moon::types::ParentBodyInfo;
@@ -173,36 +172,11 @@ impl GaseousBodyDetails {
                 next_id,
             );
 
-            let mut telluric_special_traits = Vec::new();
-            this_orbit = generate_turning(&body, this_orbit, &moons, &mut telluric_special_traits);
-            if telluric_special_traits.contains(&CelestialBodySpecialTrait::UnusualRotation(
-                TelluricRotationDifference::Resonant,
-            )) {
-                special_traits.push(CelestialBodySpecialTrait::UnusualRotation(
-                    TelluricRotationDifference::Resonant,
-                ))
-            }
-            if telluric_special_traits.contains(&CelestialBodySpecialTrait::UnusualRotation(
-                TelluricRotationDifference::Retrograde,
-            )) {
-                special_traits.push(CelestialBodySpecialTrait::UnusualRotation(
-                    TelluricRotationDifference::Retrograde,
-                ))
-            }
-            if telluric_special_traits.contains(&CelestialBodySpecialTrait::TideLocked(
-                TideLockTarget::Orbited,
-            )) {
-                special_traits.push(CelestialBodySpecialTrait::TideLocked(
-                    TideLockTarget::Orbited,
-                ))
-            }
-            if telluric_special_traits.contains(&CelestialBodySpecialTrait::TideLocked(
-                TideLockTarget::Satellite,
-            )) {
-                special_traits.push(CelestialBodySpecialTrait::TideLocked(
-                    TideLockTarget::Satellite,
-                ))
-            }
+            let mut turning_traits = Vec::new();
+            this_orbit = generate_turning(&body, this_orbit, &moons, &mut turning_traits);
+            // The list of a gas giant without any peculiarity stays empty.
+            turning_traits.retain(|t| *t != CelestialBodySpecialTrait::NoPeculiarity);
+            special_traits.append(&mut turning_traits);
 
             object = AstronomicalObject::GaseousBody(CelestialBody::new(
                 None, // No need to fill it inside the object, a call to update_existing_orbits will be made at the end of the generation

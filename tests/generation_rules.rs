@@ -191,6 +191,32 @@ fn only_retrograde_worlds_turn_backwards() {
     });
 }
 
+/// An inclination above 90 degrees stands for a body that goes around the other way.
+#[test]
+fn only_retrograde_orbits_go_backwards() {
+    let mut giants_going_backwards = 0;
+    for_each_system(|system| {
+        for point in &system.all_objects {
+            let (Some((body, special_traits)), Some(orbit)) = (get_body(point), &point.own_orbit)
+            else {
+                continue;
+            };
+            let goes_backwards = orbit.inclination > 90.0;
+            assert_eq!(
+                goes_backwards,
+                special_traits.contains(&CelestialBodySpecialTrait::RetrogradeOrbit),
+                "{} has an inclination of {} degrees and is {special_traits:?}",
+                body.name,
+                orbit.inclination
+            );
+            if goes_backwards && matches!(point.object, AstronomicalObject::GaseousBody(_)) {
+                giants_going_backwards += 1;
+            }
+        }
+    });
+    assert!(giants_going_backwards > 0);
+}
+
 /// A planet is as far from the center of the system as its star, plus its distance from that star.
 /// The same goes for a moon and its planet.
 #[test]
