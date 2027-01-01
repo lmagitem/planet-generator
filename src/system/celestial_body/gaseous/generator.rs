@@ -3,18 +3,14 @@ use crate::system::celestial_body::gaseous::constants::MASS_TO_DENSITY_DATASET;
 use crate::system::celestial_body::gaseous::GaseousBodyDetails;
 use crate::system::celestial_body::moon::types::ParentBodyInfo;
 use crate::system::celestial_body::moon::MoonGenerator;
+use crate::system::celestial_body::place::BodyPlace;
 use crate::system::celestial_body::traits::CelestialBodySpecialTrait;
 use crate::system::celestial_body::types::CelestialBodyComposition;
 use crate::system::celestial_body::types::CelestialBodyDetails;
 use crate::system::celestial_body::types::CelestialBodySize;
 use crate::system::celestial_body::CelestialBody;
 use crate::system::celestial_disk::belt::types::CelestialBeltType;
-use crate::system::celestial_disk::belt::CelestialBeltDetails;
-use crate::system::celestial_disk::types::CelestialDiskType;
-use crate::system::celestial_disk::CelestialDisk;
-use crate::system::contents::utils::{
-    calculate_blackbody_temperature, calculate_radius, calculate_surface_gravity,
-};
+use crate::system::contents::utils::{calculate_radius, calculate_surface_gravity};
 use crate::system::contents::zones::get_orbit_with_updated_zone;
 use crate::system::orbital_point::generator::{
     generate_path, generate_turning, OrbitingBody, Primary,
@@ -25,7 +21,6 @@ use crate::system::orbital_point::OrbitalPoint;
 use crate::system::star::types::StarGenContext;
 use crate::system::star::types::StarSpectralType;
 use crate::utils::math::MathUtils;
-use crate::utils::string::StringUtils;
 use seeded_dice_roller::SeededDiceRoller;
 use std::fmt::Write as _;
 use std::mem::discriminant;
@@ -76,18 +71,21 @@ impl GaseousBodyDetails {
 
         let mut mass: f64 = 0.0;
         let mut size = CelestialBodySize::Puny;
-        let blackbody_temp = calculate_blackbody_temperature(ctx.star_luminosity, orbit_distance);
+        let place = BodyPlace::new(
+            ctx,
+            body_id,
+            populated_orbit_index,
+            Some(orbit.clone()),
+            orbit_distance,
+            Vec::new(),
+        );
+        let blackbody_temp = place.blackbody_temperature;
         if !is_proto_giant && roll_result <= 2 {
             // TODO: Gas cloud
             object = AstronomicalObject::GaseousBody(CelestialBody::new(
                 None, // No need to fill it inside the object, a call to update_existing_orbits will be made at the end of the generation
                 body_id,
-                format!(
-                    "{}{}",
-                    ctx.star_name,
-                    StringUtils::number_to_lowercase_letter(populated_orbit_index as u8 + 1)
-                )
-                .into(),
+                place.name(),
                 0.0,
                 0.0,
                 0.0,
@@ -99,17 +97,7 @@ impl GaseousBodyDetails {
             ));
         } else if !is_proto_giant && roll_result <= 6 {
             // TODO: Gas belt
-            object = AstronomicalObject::GaseousDisk(CelestialDisk::new(
-                None, // No need to fill it inside the object, a call to update_existing_orbits will be made at the end of the generation
-                body_id,
-                format!(
-                    "{}{}",
-                    ctx.star_name,
-                    StringUtils::number_to_lowercase_letter(populated_orbit_index as u8 + 1)
-                )
-                .into(),
-                CelestialDiskType::Belt(CelestialBeltDetails::new(CelestialBeltType::GasBelt)),
-            ));
+            return (place.into_belt(CelestialBeltType::GasBelt), Vec::new());
         } else if roll_result <= 106 {
             // Gas planet (2 to 16 masses)
             mass = rng.roll(1, 1600 - (200 - 1), 200 - 1) as f64 / 100.0;
@@ -181,12 +169,7 @@ impl GaseousBodyDetails {
             object = AstronomicalObject::GaseousBody(CelestialBody::new(
                 None, // No need to fill it inside the object, a call to update_existing_orbits will be made at the end of the generation
                 body_id,
-                format!(
-                    "{}{}",
-                    ctx.star_name,
-                    StringUtils::number_to_lowercase_letter(populated_orbit_index as u8 + 1)
-                )
-                .into(),
+                place.name(),
                 mass,
                 radius,
                 density,

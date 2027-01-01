@@ -8,6 +8,7 @@ pub mod gaseous;
 pub mod generator;
 pub mod icy;
 pub mod moon;
+mod place;
 pub mod telluric;
 pub mod traits;
 pub mod types;

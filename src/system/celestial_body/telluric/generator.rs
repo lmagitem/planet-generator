@@ -3,6 +3,7 @@ use crate::system::celestial_body::generator::{
 };
 use crate::system::celestial_body::moon::types::ParentBodyInfo;
 use crate::system::celestial_body::moon::MoonGenerator;
+use crate::system::celestial_body::place::BodyPlace;
 use crate::system::celestial_body::telluric::peculiarities::generate_peculiarities;
 use crate::system::celestial_body::telluric::types::TelluricBodyComposition;
 use crate::system::celestial_body::telluric::TelluricBodyDetails;
@@ -19,44 +20,34 @@ use crate::system::celestial_body::world::types::WorldTemperatureCategory;
 use crate::system::celestial_body::world::WorldGenerator;
 use crate::system::celestial_body::CelestialBody;
 use crate::system::celestial_disk::belt::types::CelestialBeltType;
-use crate::system::celestial_disk::belt::CelestialBeltDetails;
-use crate::system::celestial_disk::types::CelestialDiskType;
-use crate::system::celestial_disk::CelestialDisk;
-use crate::system::contents::utils::{calculate_blackbody_temperature, calculate_surface_gravity};
+use crate::system::contents::utils::calculate_surface_gravity;
 use crate::system::contents::zones::get_orbit_with_updated_zone;
 use crate::system::orbital_point::generator::{
     generate_path, generate_turning, OrbitingBody, Primary,
 };
-use crate::system::orbital_point::types::AstronomicalObject;
 use crate::system::orbital_point::types::Orbit;
 use crate::system::orbital_point::OrbitalPoint;
 use crate::system::star::types::StarGenContext;
-use crate::utils::string::StringUtils;
 use seeded_dice_roller::SeededDiceRoller;
-use std::fmt::Write as _;
 
-/// Telluric bodies are either rocky or metallic. The kind decides which sizes, densities and belts are possible.
-struct TelluricKind {
-    composition: TelluricBodyComposition,
-    body_type: CelestialBodyComposition,
+/// What a planet or moon with a solid surface is made of: mostly rock, metal or ice.
+pub(crate) struct TelluricKind {
+    pub composition: TelluricBodyComposition,
+    pub body_type: CelestialBodyComposition,
     /// The range of densities for a moon of this kind. Its size depends on its planet instead.
-    moon: RolledWorld,
-    /// Picks what has formed on an orbit. The lowest rolls give belts, and the higher the roll, the bigger the planet.
-    from_roll: fn(i64) -> RolledBody,
+    pub moon: RolledWorld,
 }
 
 const ROCKY: TelluricKind = TelluricKind {
     composition: TelluricBodyComposition::Rocky,
     body_type: CelestialBodyComposition::Rocky,
     moon: RolledWorld::new(CelestialBodySize::Puny, 3.0, 5.5),
-    from_roll: rocky_body_from_roll,
 };
 
 const METALLIC: TelluricKind = TelluricKind {
     composition: TelluricBodyComposition::Metallic,
     body_type: CelestialBodyComposition::Metallic,
     moon: RolledWorld::new(CelestialBodySize::Puny, 5.0, 9.0),
-    from_roll: metallic_body_from_roll,
 };
 
 /// What has formed on an orbit: a planet, or a belt if the matter there never gathered into one.
@@ -66,7 +57,7 @@ enum RolledBody {
 }
 
 #[derive(Clone, Copy)]
-struct RolledWorld {
+pub(crate) struct RolledWorld {
     size: CelestialBodySize,
     min_density: f64,
     max_density: f64,
@@ -74,7 +65,7 @@ struct RolledWorld {
 }
 
 impl RolledWorld {
-    const fn new(size: CelestialBodySize, min_density: f64, max_density: f64) -> Self {
+    pub const fn new(size: CelestialBodySize, min_density: f64, max_density: f64) -> Self {
         Self {
             size,
             min_density,
@@ -83,7 +74,7 @@ impl RolledWorld {
         }
     }
 
-    const fn coreless(self) -> Self {
+    pub const fn coreless(self) -> Self {
         Self {
             is_coreless: true,
             ..self
@@ -91,6 +82,7 @@ impl RolledWorld {
     }
 }
 
+/// Picks what has formed on a rocky orbit. The lowest rolls give belts, and the higher the roll, the bigger the planet.
 fn rocky_body_from_roll(roll: i64) -> RolledBody {
     use CelestialBeltType::{Ash, Asteroid, Debris};
     use CelestialBodySize::{Large, Small, Standard, Tiny};
@@ -117,6 +109,7 @@ fn rocky_body_from_roll(roll: i64) -> RolledBody {
     }
 }
 
+/// Picks what has formed on a metallic orbit, in the same order as for rocky ones.
 fn metallic_body_from_roll(roll: i64) -> RolledBody {
     use CelestialBeltType::{Dust, Meteoroid, Ore};
     use CelestialBodySize::{Large, Small, Standard, Tiny};
@@ -168,17 +161,20 @@ impl TelluricBodyDetails {
         fixed_size: Option<CelestialBodySize>,
     ) -> (OrbitalPoint, Vec<OrbitalPoint>) {
         generate_body(
-            ROCKY,
-            ctx,
-            body_id,
-            populated_orbit_index,
-            own_orbit,
-            orbit_distance,
-            orbits,
-            next_id,
+            &ROCKY,
+            rocky_body_from_roll,
+            BodyPlace::new(
+                ctx,
+                body_id,
+                populated_orbit_index,
+                own_orbit,
+                orbit_distance,
+                orbits,
+            ),
             size_modifier,
             is_moon,
             fixed_size,
+            next_id,
         )
     }
 
@@ -196,17 +192,20 @@ impl TelluricBodyDetails {
         fixed_size: Option<CelestialBodySize>,
     ) -> (OrbitalPoint, Vec<OrbitalPoint>) {
         generate_body(
-            METALLIC,
-            ctx,
-            body_id,
-            populated_orbit_index,
-            own_orbit,
-            orbit_distance,
-            orbits,
-            next_id,
+            &METALLIC,
+            metallic_body_from_roll,
+            BodyPlace::new(
+                ctx,
+                body_id,
+                populated_orbit_index,
+                own_orbit,
+                orbit_distance,
+                orbits,
+            ),
             size_modifier,
             is_moon,
             fixed_size,
+            next_id,
         )
     }
 }
@@ -250,48 +249,50 @@ fn generate_body_stub(
 
 /// Generates a planet with its moons, a single moon, or a belt if no planet has formed on this orbit.
 fn generate_body(
-    kind: TelluricKind,
-    ctx: &StarGenContext,
-    body_id: u32,
-    populated_orbit_index: u32,
-    own_orbit: Option<Orbit>,
-    orbit_distance: f64,
-    orbits: Vec<Orbit>,
-    next_id: &mut u32,
+    kind: &TelluricKind,
+    from_roll: fn(i64) -> RolledBody,
+    place: BodyPlace,
     size_modifier: i32,
     is_moon: bool,
     fixed_size: Option<CelestialBodySize>,
+    next_id: &mut u32,
 ) -> (OrbitalPoint, Vec<OrbitalPoint>) {
-    let mut rng = ctx.system.with_step(&ctx.system.settings.seed, |step| {
-        let _ = write!(
-            step,
-            "sys_{}_{}_str_{}_bdy{}",
-            ctx.system.coord, ctx.system.system_index, ctx.star_id, body_id
-        );
-    });
+    let mut rng = place.dice();
     // Decides what has formed on the orbit of a planet. Moons don't need it, but it has to be rolled for them too:
     // the rolls after it depend on it.
     let roll = rng.roll(1, 400, size_modifier);
     let rolled_body = if is_moon {
         RolledBody::World(kind.moon)
     } else {
-        (kind.from_roll)(roll)
+        from_roll(roll)
     };
-    let rolled_world = match rolled_body {
-        RolledBody::World(world) => world,
-        RolledBody::Belt(belt_type) => {
-            let belt = make_belt(
-                belt_type,
-                &ctx.star_name,
-                populated_orbit_index,
-                body_id,
-                own_orbit,
-                orbits,
-            );
-            return (belt, Vec::new());
+    match rolled_body {
+        RolledBody::Belt(belt_type) => (place.into_belt(belt_type), Vec::new()),
+        RolledBody::World(world) => {
+            generate_world_and_moons(kind, place, world, is_moon, fixed_size, &mut rng, next_id)
         }
-    };
-    let blackbody_temp = calculate_blackbody_temperature(ctx.star_luminosity, orbit_distance);
+    }
+}
+
+/// Generates a planet with its moons, or a single moon, once the roll has decided how big and dense it may be.
+pub(crate) fn generate_world_and_moons(
+    kind: &TelluricKind,
+    place: BodyPlace,
+    rolled_world: RolledWorld,
+    is_moon: bool,
+    fixed_size: Option<CelestialBodySize>,
+    rng: &mut SeededDiceRoller,
+    next_id: &mut u32,
+) -> (OrbitalPoint, Vec<OrbitalPoint>) {
+    let BodyPlace {
+        ctx,
+        id,
+        populated_orbit_index,
+        own_orbit,
+        distance,
+        blackbody_temperature,
+        orbits,
+    } = place;
     let Characteristics {
         size,
         density,
@@ -302,43 +303,46 @@ fn generate_body(
     } = generate_characteristics(
         kind.body_type,
         ctx,
-        body_id,
+        id,
         rolled_world,
         fixed_size,
-        blackbody_temp,
-        &mut rng,
+        blackbody_temperature,
+        rng,
     );
 
     let body = OrbitingBody {
         ctx,
-        id: body_id,
-        distance: orbit_distance,
+        id,
+        distance,
         mass,
         radius,
         size,
         is_gas_giant: false,
-        blackbody_temperature: blackbody_temp,
+        blackbody_temperature,
         around: Primary::Star,
     };
-    let given_orbit = own_orbit.clone().unwrap_or_default();
+    let given_orbit = own_orbit.unwrap_or_default();
     let mut orbit = given_orbit.clone();
     // A moon turns around its planet, not around the star: its period and rotation come from the moon generator.
     if !is_moon {
         orbit = generate_path(&body, orbit);
     }
-    orbit = get_orbit_with_updated_zone(orbit, blackbody_temp);
+    // Icy bodies keep the zone of their star until their air is made.
+    if kind.composition != TelluricBodyComposition::Icy {
+        orbit = get_orbit_with_updated_zone(orbit, blackbody_temperature);
+    }
 
     let moons = MoonGenerator::generate_planets_moons(
         ctx,
         &ParentBodyInfo {
             parent_orbit: given_orbit,
-            planet_id: body_id,
+            planet_id: id,
             planet_size: size,
             planet_mass: mass,
             planet_density: density,
             planet_radius: radius,
             planet_orbital_period: orbit.orbital_period,
-            blackbody_temperature: blackbody_temp,
+            blackbody_temperature,
         },
         populated_orbit_index,
         is_moon,
@@ -352,11 +356,11 @@ fn generate_body(
     let world = WorldGenerator::bundle_world_first_pass(
         ctx.star_name.clone(),
         populated_orbit_index,
-        body_id,
+        id,
         orbit,
         orbits,
         size,
-        blackbody_temp,
+        blackbody_temperature,
         density,
         radius,
         mass,
@@ -433,31 +437,4 @@ fn generate_characteristics(
         world_type,
         special_traits,
     }
-}
-
-/// Creates a belt of rock, metal or dust around a star.
-pub(crate) fn make_belt(
-    belt_type: CelestialBeltType,
-    star_name: &str,
-    populated_orbit_index: u32,
-    orbital_point_id: u32,
-    own_orbit: Option<Orbit>,
-    orbits: Vec<Orbit>,
-) -> OrbitalPoint {
-    OrbitalPoint::new(
-        orbital_point_id,
-        own_orbit.clone(),
-        AstronomicalObject::TelluricDisk(CelestialDisk::new(
-            own_orbit,
-            orbital_point_id,
-            format!(
-                "{}{}",
-                star_name,
-                StringUtils::number_to_lowercase_letter(populated_orbit_index as u8 + 1)
-            )
-            .into(),
-            CelestialDiskType::Belt(CelestialBeltDetails::new(belt_type)),
-        )),
-        orbits,
-    )
 }
