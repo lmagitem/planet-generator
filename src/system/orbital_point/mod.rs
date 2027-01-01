@@ -2,6 +2,9 @@ use crate::system::orbital_point::types::AstronomicalObject;
 use crate::system::orbital_point::types::Orbit;
 use serde::{Deserialize, Serialize};
 pub mod generator;
+#[cfg(test)]
+mod made_up_orbits;
+mod rotation;
 pub mod types;
 pub mod utils;
 

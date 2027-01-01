@@ -33,8 +33,8 @@ use crate::system::star::types::{
 };
 use crate::system::types::{SystemGenContext, SystemPeculiarity};
 use crate::universe::Universe;
+use crate::utils::made_up::{near, pick, Steps};
 use seeded_dice_roller::SeededDiceRoller;
-use std::fmt::Debug;
 use std::rc::Rc;
 
 const WORLDS: u32 = 40_000;
@@ -56,21 +56,6 @@ const STORED: &[(&str, u64)] = &[
     ("climate", 0x525c3912cfbea655),
     ("everything", 0xc0c8f187e7121ffa),
 ];
-
-fn pick<T: Copy>(rng: &mut SeededDiceRoller, values: &[T]) -> T {
-    values[rng.gen_range(0..values.len())]
-}
-
-/// A value at, just below, just above or around one of the limits.
-fn near(rng: &mut SeededDiceRoller, limits: &[f64]) -> f64 {
-    let limit = pick(rng, limits);
-    match rng.gen_range(0..4) {
-        0 => limit,
-        1 => limit * 0.98,
-        2 => limit * 1.02,
-        _ => limit * rng.gen_range(0.6..1.5),
-    }
-}
 
 fn made_up_star(rng: &mut SeededDiceRoller) -> (StarSpectralType, StarLuminosityClass) {
     let kind = pick(
@@ -357,25 +342,8 @@ fn made_up_world(id: u32, systems: &[&SystemGenContext]) -> OrbitalPoint {
     )
 }
 
-/// The name of each step and the hash of all that it decided.
-#[derive(Default)]
-struct Steps(Vec<(&'static str, u64)>);
-
-impl Steps {
-    fn add(&mut self, name: &'static str, value: &impl Debug) {
-        let position = self.0.iter().position(|step| step.0 == name);
-        let position = position.unwrap_or_else(|| {
-            self.0.push((name, 0xcbf2_9ce4_8422_2325));
-            self.0.len() - 1
-        });
-        let hash = &mut self.0[position].1;
-        for byte in format!("{value:?};").bytes() {
-            *hash = (*hash ^ u64::from(byte)).wrapping_mul(0x0000_0100_0000_01b3);
-        }
-    }
-}
-
-fn hash_made_up_worlds() -> Vec<(&'static str, u64)> {
+#[test]
+fn made_up_worlds_match_the_stored_values() {
     let settings = GenerationSettings {
         seed: Rc::from("made-up-worlds"),
         ..Default::default()
@@ -423,24 +391,5 @@ fn hash_made_up_worlds() -> Vec<(&'static str, u64)> {
         steps.add("climate", &world.climate);
         steps.add("everything", &point);
     }
-    steps.0
-}
-
-#[test]
-fn made_up_worlds_match_the_stored_values() {
-    let actual = hash_made_up_worlds();
-    let different: Vec<&str> = actual
-        .iter()
-        .filter(|step| !STORED.contains(step))
-        .map(|step| step.0)
-        .collect();
-    let to_store: String = actual
-        .iter()
-        .map(|(name, hash)| format!("    (\"{name}\", {hash:#018x}),\n"))
-        .collect();
-    assert!(
-        different.is_empty(),
-        "The made-up worlds changed in: {}.\nIf a rule changed on purpose, store:\n{to_store}",
-        different.join(", ")
-    );
+    steps.assert_stored(STORED);
 }
