@@ -1,6 +1,5 @@
+use crate::system::celestial_body::giant::{complete_giant, Giant};
 use crate::system::celestial_body::icy::IcyBodyDetails;
-use crate::system::celestial_body::moon::types::ParentBodyInfo;
-use crate::system::celestial_body::moon::MoonGenerator;
 use crate::system::celestial_body::place::BodyPlace;
 use crate::system::celestial_body::telluric::generator::{
     generate_world_and_moons, RolledWorld, TelluricKind,
@@ -12,11 +11,6 @@ use crate::system::celestial_body::types::CelestialBodySize;
 use crate::system::celestial_body::world::types::CelestialBodyWorldType;
 use crate::system::celestial_body::CelestialBody;
 use crate::system::celestial_disk::belt::types::CelestialBeltType;
-use crate::system::contents::utils::{calculate_radius, calculate_surface_gravity};
-use crate::system::contents::zones::get_orbit_with_updated_zone;
-use crate::system::orbital_point::generator::{
-    generate_path, generate_turning, OrbitingBody, Primary,
-};
 use crate::system::orbital_point::types::AstronomicalObject;
 use crate::system::orbital_point::types::Orbit;
 use crate::system::orbital_point::OrbitalPoint;
@@ -171,70 +165,16 @@ fn generate_ice_giant(
         (min_density * 1000.0) as i32 - 1,
     ) as f32
         / 1000.0;
-    let radius = calculate_radius(mass, density as f64);
-    let name = place.name();
-    let BodyPlace {
-        ctx,
-        id,
-        populated_orbit_index,
-        own_orbit,
-        distance,
-        blackbody_temperature,
-        orbits,
-    } = place;
-
-    let body = OrbitingBody {
-        ctx,
-        id,
-        distance,
-        mass,
-        radius,
-        size,
-        is_gas_giant: true,
-        blackbody_temperature,
-        around: Primary::Star,
-    };
-    let mut orbit = generate_path(&body, own_orbit.unwrap_or_default());
-    orbit = get_orbit_with_updated_zone(orbit, blackbody_temperature);
-
-    let moons = MoonGenerator::generate_giants_moons(
-        ctx,
-        &ParentBodyInfo {
-            parent_orbit: orbit.clone(),
-            planet_id: id,
-            planet_size: size,
-            planet_mass: mass,
-            planet_density: density,
-            planet_radius: radius,
-            planet_orbital_period: orbit.orbital_period,
-            blackbody_temperature,
-        },
-        populated_orbit_index,
-        false,
-        next_id,
-    );
-
-    let mut special_traits = Vec::new();
-    orbit = generate_turning(&body, orbit, &moons, &mut special_traits);
-
-    let planet = CelestialBody::new(
-        None, // No need to fill it inside the object, a call to update_existing_orbits will be made at the end of the generation
-        id,
-        name,
-        mass,
-        radius,
-        density,
-        calculate_surface_gravity(density, radius),
-        blackbody_temperature,
-        0,
-        size,
-        CelestialBodyDetails::Icy(IcyBodyDetails::new(
-            CelestialBodyWorldType::VolatilesGiant,
-            special_traits,
-        )),
-    );
+    let Giant { body, orbit, moons } =
+        complete_giant(&place, size, mass, density, next_id, |special_traits| {
+            CelestialBodyDetails::Icy(IcyBodyDetails::new(
+                CelestialBodyWorldType::VolatilesGiant,
+                special_traits,
+            ))
+        });
+    let planet = AstronomicalObject::IcyBody(body);
     (
-        OrbitalPoint::new(id, Some(orbit), AstronomicalObject::IcyBody(planet), orbits),
+        OrbitalPoint::new(place.id, Some(orbit), planet, place.orbits),
         moons,
     )
 }

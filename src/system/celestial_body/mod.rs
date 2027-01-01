@@ -6,6 +6,7 @@ use smart_default::SmartDefault;
 use std::rc::Rc;
 pub mod gaseous;
 pub mod generator;
+mod giant;
 pub mod icy;
 pub mod moon;
 mod place;
