@@ -171,9 +171,6 @@ impl MoonGenerator {
             let orbit = Some(Orbit {
                 primary_body_id: parent.planet_id,
                 id: Some(moon_id),
-                average_distance_from_system_center: parent
-                    .parent_orbit
-                    .average_distance_from_system_center,
                 zone: parent.parent_orbit.zone,
                 ..Default::default()
             });
@@ -393,8 +390,14 @@ impl MoonGenerator {
                                 moon_distance,
                             },
                         };
-                        let path =
-                            generate_path(&body, moon_stub.own_orbit.clone().unwrap_or_default());
+                        let planet_orbit = &parent.parent_orbit;
+                        let given_orbit = Orbit {
+                            average_distance_from_system_center: planet_orbit
+                                .average_distance_from_system_center
+                                + moon_orbit_distance,
+                            ..moon_stub.own_orbit.clone().unwrap_or_default()
+                        };
+                        let path = generate_path(&body, given_orbit);
                         moon_stub.own_orbit =
                             Some(generate_turning(&body, path, &[], &mut special_traits));
 
