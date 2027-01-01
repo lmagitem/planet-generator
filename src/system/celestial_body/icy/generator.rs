@@ -1,4 +1,4 @@
-use crate::system::celestial_body::giant::{complete_giant, Giant};
+use crate::system::celestial_body::giant::complete_giant;
 use crate::system::celestial_body::icy::IcyBodyDetails;
 use crate::system::celestial_body::place::BodyPlace;
 use crate::system::celestial_body::telluric::generator::{
@@ -141,14 +141,14 @@ impl IcyBodyDetails {
             RolledIcyBody::World(world) => {
                 generate_world_and_moons(&ICY, place, world, is_moon, fixed_size, &mut rng, next_id)
             }
-            RolledIcyBody::Giant(giant) => generate_ice_giant(place, &giant, &mut rng, next_id),
+            RolledIcyBody::Giant(giant) => generate_ice_giant(&place, &giant, &mut rng, next_id),
         }
     }
 }
 
 /// Generates an ice giant and its moons.
 fn generate_ice_giant(
-    place: BodyPlace,
+    place: &BodyPlace,
     giant: &RolledGiant,
     rng: &mut SeededDiceRoller,
     next_id: &mut u32,
@@ -165,18 +165,13 @@ fn generate_ice_giant(
         (min_density * 1000.0) as i32 - 1,
     ) as f32
         / 1000.0;
-    let Giant { body, orbit, moons } =
-        complete_giant(&place, size, mass, density, next_id, |special_traits| {
-            CelestialBodyDetails::Icy(IcyBodyDetails::new(
-                CelestialBodyWorldType::VolatilesGiant,
-                special_traits,
-            ))
-        });
-    let planet = AstronomicalObject::IcyBody(body);
-    (
-        OrbitalPoint::new(place.id, Some(orbit), planet, place.orbits),
-        moons,
-    )
+    complete_giant(place, size, mass, density, next_id, |special_traits| {
+        CelestialBodyDetails::Icy(IcyBodyDetails::new(
+            CelestialBodyWorldType::VolatilesGiant,
+            special_traits,
+        ))
+    })
+    .into_point(AstronomicalObject::IcyBody)
 }
 
 /// The mass of an ice giant in Earth's masses.

@@ -253,6 +253,35 @@ fn distances_from_the_center_of_a_system_add_up() {
 }
 
 #[test]
+fn every_planet_lists_its_moons_and_rings() {
+    let mut ice_giants_with_moons = 0;
+    for_each_system(|system| {
+        for point in &system.all_objects {
+            let Some((body, _)) = get_body(point) else {
+                continue;
+            };
+            let mut moons: Vec<_> = system
+                .all_objects
+                .iter()
+                .filter(|other| {
+                    let orbit = other.own_orbit.as_ref();
+                    orbit.is_some_and(|orbit| orbit.primary_body_id == point.id)
+                })
+                .map(|moon| Some(moon.id))
+                .collect();
+            let mut listed: Vec<_> = point.orbits.iter().map(|orbit| orbit.id).collect();
+            moons.sort_unstable();
+            listed.sort_unstable();
+            assert_eq!(listed, moons, "{} lists the wrong moons", body.name);
+            if !moons.is_empty() && matches!(point.object, AstronomicalObject::IcyBody(_)) {
+                ice_giants_with_moons += 1;
+            }
+        }
+    });
+    assert!(ice_giants_with_moons > 0);
+}
+
+#[test]
 fn every_world_has_a_size_and_a_mass() {
     for_each_system(|system| {
         for point in &system.all_objects {
