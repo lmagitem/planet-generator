@@ -9,14 +9,31 @@ use crate::system::contents::zones::get_orbit_with_updated_zone;
 use crate::system::orbital_point::generator::{
     generate_path, generate_turning, OrbitingBody, Primary,
 };
-use crate::system::orbital_point::types::Orbit;
+use crate::system::orbital_point::types::{AstronomicalObject, Orbit};
 use crate::system::orbital_point::OrbitalPoint;
 
 /// A giant of gas or ice with its orbit and its moons.
 pub(crate) struct Giant {
-    pub body: CelestialBody,
-    pub orbit: Orbit,
-    pub moons: Vec<OrbitalPoint>,
+    body: CelestialBody,
+    orbit: Orbit,
+    moons: Vec<OrbitalPoint>,
+}
+
+impl Giant {
+    /// Puts the giant on its orbit, where it lists the orbits of its moons.
+    pub fn into_point(
+        self,
+        to_object: fn(CelestialBody) -> AstronomicalObject,
+    ) -> (OrbitalPoint, Vec<OrbitalPoint>) {
+        let moon_orbits = self.moons.iter().filter_map(|moon| moon.own_orbit.clone());
+        let point = OrbitalPoint::new(
+            self.body.orbital_point_id,
+            Some(self.orbit),
+            to_object(self.body),
+            moon_orbits.collect(),
+        );
+        (point, self.moons)
+    }
 }
 
 /// Generates the orbit, the moons and the rotation of a giant whose mass (in Earth's masses) and density (in g/cm³)

@@ -1,7 +1,7 @@
 use crate::generator::types::GenerationSettings;
 use crate::system::celestial_body::gaseous::constants::MASS_TO_DENSITY_DATASET;
 use crate::system::celestial_body::gaseous::GaseousBodyDetails;
-use crate::system::celestial_body::giant::{complete_giant, Giant};
+use crate::system::celestial_body::giant::complete_giant;
 use crate::system::celestial_body::place::BodyPlace;
 use crate::system::celestial_body::traits::CelestialBodySpecialTrait;
 use crate::system::celestial_body::types::CelestialBodyComposition;
@@ -117,7 +117,7 @@ impl GaseousBodyDetails {
             4,
         );
         // TODO: Atmospheric composition
-        let Giant { body, orbit, moons } = complete_giant(
+        complete_giant(
             &place,
             size,
             mass,
@@ -129,13 +129,8 @@ impl GaseousBodyDetails {
                 special_traits.append(&mut turning_traits);
                 CelestialBodyDetails::Gaseous(GaseousBodyDetails::new(special_traits))
             },
-        );
-        let planet = AstronomicalObject::GaseousBody(body);
-        let moon_orbits = moons.iter().filter_map(|o| o.own_orbit.clone()).collect();
-        (
-            OrbitalPoint::new(body_id, Some(orbit), planet, moon_orbits),
-            moons,
         )
+        .into_point(AstronomicalObject::GaseousBody)
     }
 
     fn get_gas_body_size_modifier(

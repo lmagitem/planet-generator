@@ -51,9 +51,9 @@ impl OrbitalPoint {
             AstronomicalObject::TelluricBody(ref mut body) => body.orbit = Some(orbit),
             AstronomicalObject::GaseousBody(ref mut body) => body.orbit = Some(orbit),
             AstronomicalObject::IcyBody(ref mut body) => body.orbit = Some(orbit),
-            AstronomicalObject::TelluricDisk(_ring) => {}
-            AstronomicalObject::GaseousDisk(_ring) => {}
-            AstronomicalObject::IcyDisk(_ring) => {}
+            AstronomicalObject::TelluricDisk(ref mut disk) => disk.orbit = Some(orbit),
+            AstronomicalObject::GaseousDisk(ref mut disk) => disk.orbit = Some(orbit),
+            AstronomicalObject::IcyDisk(ref mut disk) => disk.orbit = Some(orbit),
             AstronomicalObject::Spacecraft => {}
         }
     }
@@ -79,9 +79,12 @@ impl OrbitalPoint {
                 body.orbit = orbit;
                 body.orbital_point_id = self.id;
             }
-            AstronomicalObject::TelluricDisk(_ring) => {}
-            AstronomicalObject::GaseousDisk(_ring) => {}
-            AstronomicalObject::IcyDisk(_ring) => {}
+            AstronomicalObject::TelluricDisk(disk)
+            | AstronomicalObject::GaseousDisk(disk)
+            | AstronomicalObject::IcyDisk(disk) => {
+                disk.orbit = orbit;
+                disk.orbital_point_id = self.id;
+            }
             AstronomicalObject::Spacecraft => {}
         }
     }

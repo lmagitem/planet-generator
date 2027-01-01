@@ -327,10 +327,7 @@ pub(crate) fn generate_world_and_moons(
     if !is_moon {
         orbit = generate_path(&body, orbit);
     }
-    // Icy bodies keep the zone of their star until their air is made.
-    if kind.composition != TelluricBodyComposition::Icy {
-        orbit = get_orbit_with_updated_zone(orbit, blackbody_temperature);
-    }
+    orbit = get_orbit_with_updated_zone(orbit, blackbody_temperature);
 
     let moons = MoonGenerator::generate_planets_moons(
         ctx,

@@ -220,7 +220,7 @@ differs from what made the save, the galaxy can get other regions and
 systems. The library doesn't store the versions and features in the save
 and doesn't warn about a difference. Known differences between versions:
 
-- The release of this library after 0.0.8-pre-alpha corrects twenty-two of
+- The release of this library after 0.0.8-pre-alpha corrects twenty-six of
   its generation rules, such as the ones for the masses of stars, the
   distances between orbits and the rotation of worlds. The same settings
   give other systems than before.
